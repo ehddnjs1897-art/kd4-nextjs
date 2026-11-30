@@ -18,6 +18,7 @@ export interface CastingCard {
 
 /** 최신순 */
 export const CASTING_CARDS: CastingCard[] = [
+  { img: '/casting/cards/071bda9a9b.webp', name: '심려진', platform: 'KBS', title: '욕망의 덫', madeAt: '2026-11-30' },
   { img: '/casting/cards/3d8bb9431f.webp', name: '박우진', platform: 'KBS', title: '욕망의 덫', madeAt: '2026-11-23' },
   { img: '/casting/cards/cb5d01ea9d.webp', name: '권동원', platform: 'ENA', title: '그녀는 취급주의', madeAt: '2026-11-17' },
   { img: '/casting/cards/a4dd9d66d9.webp', name: '명승호', platform: 'tvN', title: '언내추럴', madeAt: '2026-11-17' },
