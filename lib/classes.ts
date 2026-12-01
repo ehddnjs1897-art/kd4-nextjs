@@ -62,7 +62,7 @@ const CLASS_DATA: ClassItem[] = [
     duration: "3시간",
     capacity: "6명",
     price: "250,000",
-    instructor: "박우진 액팅 코치",
+    instructor: "박우진·홍수민 액팅 코치", // 2026-12-01 대표: 낮반 박우진 · 저녁반 홍수민
     isNewMemberOpen: true,
     isHobby: true,
   },

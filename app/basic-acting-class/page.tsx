@@ -55,12 +55,18 @@ export const metadata: Metadata = {
 
 
 
+/** 반별 시간·코치 — 2026-12-01 대표 «저녁반은 홍수민 액팅코치» · 시간 정본 = KD4-HUB 클래스_요일_시간표.md (10/5 대표 «3:00-6:00») */
+const BASIC_SLOTS = [
+  { label: '낮반', time: '12:00–15:00', coach: '박우진 액팅코치' },
+  { label: '저녁반', time: '15:00–18:00', coach: '홍수민 액팅코치' },
+]
+
 const SPEC_ITEMS = [
-  { label: '일정', value: '매주 토요일' }, // 2026-10-05 대표: 요일만 표기
-  { label: '시간', value: BASIC.duration },
-  { label: '정원', value: BASIC.capacity },
+  { label: '일정', value: '매주 토요일' },
+  { label: '시간', value: `회당 ${BASIC.duration}` },
+  { label: '정원', value: `반별 ${BASIC.capacity}` },
   { label: '월 수강료', value: `₩${BASIC.price}` },
-  { label: '액팅 코치', value: BASIC.instructor ?? '' },
+  ...BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })),
 ]
 
 export default function BasicActingClassPage() {
@@ -121,7 +127,7 @@ export default function BasicActingClassPage() {
             연기를 처음 배우는 성인을 위한 취미 클래스입니다. 연기 경험이 없어도 시작할 수 있습니다.
           </p>
           <p className="section-desc" style={{ maxWidth: '640px', margin: '16px auto 0', textAlign: 'left' }}>
-            정원 {BASIC.capacity} 소수정예로 매주 토요일({BASIC.schedule}·회당 {BASIC.duration}) 진행하며, 월 수강료는 {BASIC.price}원, {BASIC.instructor}가 지도합니다. 수업 장소는 서울 서대문구 이화여대1안길 12 아리움3차 1층 101호 KD4 액팅 스튜디오 — 2호선 이대역 5번 출구에서 도보 약 3분입니다.
+            정원 {BASIC.capacity} 소수정예로 매주 토요일({BASIC.schedule}·회당 {BASIC.duration}) 진행하며, 월 수강료는 {BASIC.price}원입니다. 낮반({BASIC_SLOTS[0].time})은 {BASIC_SLOTS[0].coach}, 저녁반({BASIC_SLOTS[1].time})은 {BASIC_SLOTS[1].coach}가 지도합니다. 수업 장소는 서울 서대문구 이화여대1안길 12 아리움3차 1층 101호 KD4 액팅 스튜디오 — 2호선 이대역 5번 출구에서 도보 약 3분입니다.
           </p>
         </div>
       </section>
@@ -200,7 +206,7 @@ export default function BasicActingClassPage() {
             <p className="section-eyebrow" lang="en">03 — CLASS INFO</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>수업 방식과 수강료</h2>
             <p className="section-desc">
-              매주 토요일, 회당 {BASIC.duration}·정원 {BASIC.capacity} — 핵심 정보를 아래 표에 정리했습니다.
+              매주 토요일 낮반·저녁반, 회당 {BASIC.duration}·정원 {BASIC.capacity} — 핵심 정보를 아래 표에 정리했습니다.
             </p>
           </div>
           <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
