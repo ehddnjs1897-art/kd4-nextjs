@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { CLASSES, PROMO_DEADLINE } from '@/lib/classes'
-import { isMonthlyPrice, durationText, courseText } from '@/components/classes/ClassSpecCard'
+import { isMonthlyPrice, durationText, courseText, PAYMENT_METHODS } from '@/components/classes/ClassSpecCard'
 
 import { analytics } from '@/lib/analytics'
 
@@ -316,6 +316,7 @@ export default function ClassesPage() {
                   <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>오디션 테크닉 클래스</span><strong style={{ color: '#111111', fontWeight: 600 }}>{AUDITION_C?.price ?? ''}원</strong></li>
                   <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>개인 레슨</span><strong style={{ color: '#111111', fontWeight: 600 }}>{PERSONAL_C?.price ?? ''}원</strong></li>
                   <li>마이즈너 정규·출연영상 클래스는 일시납 시 10만원 추가 할인.</li>
+                  <li>결제는 {PAYMENT_METHODS} 모두 가능합니다.</li>
                 </ul>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

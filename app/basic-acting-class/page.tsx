@@ -136,7 +136,6 @@ export default function BasicActingClassPage() {
               extra: [
                 ...BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })),
                 { label: '장소', value: '이대역 5번 출구 도보 3분', note: '서대문구 이화여대1안길 12 아리움3차 1층 101호' },
-                { label: '납부', value: '월납·일시납 · 계좌이체·카드' },
               ],
             }}
           />

@@ -3,6 +3,9 @@ import type { ClassItem } from '@/lib/classes'
 
 export type SpecRow = { label: string; value: string; note?: string }
 
+/** 결제 수단 — 모든 클래스 공통 (2026-12-01 대표 «결제는 전체다 · 카드결제, 네이버페이, 토스페이, 카카오페이 가능으로») */
+export const PAYMENT_METHODS = '카드결제·네이버페이·토스페이·카카오페이'
+
 type SpecOptions = {
   /** 「일정」 칸 — 요일·시간이 정해진 반만 넘긴다(예: '매주 화요일 12:00–16:00'). 없으면 classes.ts schedule */
   schedule?: string
@@ -25,7 +28,7 @@ export const courseText = (course: string) => (course.endsWith('코스') ? cours
 
 /**
  * 클래스 상세 정보 표의 칸 — 6개 클래스 페이지 공통 규격 (2026-12-01 대표 «규격 통일»)
- * 순서: 일정 → 시간 → 정원 → 코스 → 수강료 → 지도 → 페이지 고유 칸
+ * 순서: 일정 → 시간 → 정원 → 코스 → 수강료 → 지도 → 페이지 고유 칸 → 결제
  * 형식: 시간 = 「회당 N시간」, 코스 = 「N개월 코스」, 시각 = 「12:00–16:00」(가운데 줄표), 수강료 = 「₩000,000」
  * 렌더할 때 계산한다 — price·priceChangeNote는 2027-01-01에 바뀌는 getter라 모듈 상수로 두면 옛 값이 남는다.
  */
@@ -38,7 +41,7 @@ export function classSpecRows(cls: ClassItem, o: SpecOptions = {}): SpecRow[] {
   rows.push({ label: isMonthlyPrice(cls) ? '월 수강료' : '클래스 비용', value: `₩${cls.price}` })
   const coach = o.coach === undefined ? cls.instructor : o.coach
   if (coach) rows.push({ label: '지도', value: coach })
-  return [...rows, ...(o.extra ?? [])]
+  return [...rows, ...(o.extra ?? []), { label: '결제', value: PAYMENT_METHODS }]
 }
 
 /** 남색 테두리 클래스 정보 카드 — 이름 → (불릿) → 정보 칸 → 2027 수강료 예고 */
