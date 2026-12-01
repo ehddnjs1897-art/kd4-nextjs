@@ -3,8 +3,8 @@ import type { ClassItem } from '@/lib/classes'
 
 export type SpecRow = { label: string; value: string; note?: string }
 
-/** 결제 수단 — 모든 클래스 공통 (2026-12-01 대표 «결제는 전체다 · 카드결제, 네이버페이, 토스페이, 카카오페이 가능으로») */
-export const PAYMENT_METHODS = '카드결제·네이버페이·토스페이·카카오페이'
+/** 결제 수단 — 모든 클래스 공통 (2026-12-01 대표 «결제는 전체다 · 카드결제, 네이버페이, 토스페이, 카카오페이 가능으로» + «계좌이체도 다 넣어야지») */
+export const PAYMENT_METHODS = '카드결제·계좌이체·네이버페이·토스페이·카카오페이'
 
 type SpecOptions = {
   /** 「일정」 칸 — 요일·시간이 정해진 반만 넘긴다(예: '매주 화요일 12:00–16:00'). 없으면 classes.ts schedule */
