@@ -6,6 +6,7 @@ import { CLASSES, SEBIN } from '@/lib/classes'
 import PageJsonLd from '@/components/seo/PageJsonLd'
 import JoinCTALink from '@/components/join/JoinCTALink'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
+import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 import { LAST_UPDATED } from '@/lib/last-updated'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
@@ -280,26 +281,8 @@ export default function AuditionTechniqueClassPage() {
         </div>
       </section>
 
-      {/* ===== 관련 페이지 ===== */}
-      <section aria-label="관련 페이지 바로가기" style={{ padding: '32px 24px', background: 'var(--bg2)', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'center', gap: '0 24px', flexWrap: 'wrap' }}>
-          <Link href="/classes" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            <span aria-hidden="true">← </span>전체 클래스 보기
-          </Link>
-          <Link href="/meisner-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            마이즈너 테크닉 정규 클래스 <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/reel-production-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            출연영상 클래스 <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/monologues" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            독백 대본 모음
-          </Link>
-          <Link href="/acting-coaches" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            액팅 코치 소개
-          </Link>
-        </div>
-      </section>
+      {/* 관련 페이지 — 6개 클래스 페이지 공통 모양 */}
+      <ClassCrossLinks classes={[{ href: '/meisner-technique-class', label: '마이즈너 테크닉 정규 클래스' }, { href: '/reel-production-class', label: '출연영상 클래스' }]} extras={[{ href: '/monologues', label: '독백 대본 모음' }, { href: '/acting-coaches', label: '액팅 코치 소개' }]} />
     </div>
   )
 }

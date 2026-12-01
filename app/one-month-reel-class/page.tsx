@@ -13,6 +13,7 @@ import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } fro
 import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
+import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const YouTubeFacade = dynamic(() => import('@/components/youtube/YouTubeFacade'))
@@ -391,27 +392,8 @@ export default function OneMonthReelPage() {
         </div>
       </section>
 
-      {/* CROSS-LINK */}
-      <section aria-label="관련 클래스 바로가기" style={{ padding: '14px 24px', background: 'var(--bg)', textAlign: 'center', borderTop: '1px solid var(--border)' }}>
-        <Link href="/reel-production-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          <span aria-hidden="true">← </span>출연영상 클래스
-        </Link>
-        <Link href="/meisner-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          마이즈너 정규 클래스
-        </Link>
-        <Link href="/advanced-reel-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          출연영상 심화 클래스
-        </Link>
-        <Link href="/acting-coaches" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          권동원 액팅 코치
-        </Link>
-        <Link href="/classes" style={{ fontSize: '0.9rem', color: 'var(--navy)', display: 'inline-block', padding: '10px 0' }}>
-          전체 클래스 보기 <span aria-hidden="true">→</span>
-        </Link>
-        <Link href="/benefits" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginLeft: '20px', display: 'inline-block', padding: '10px 0' }}>
-          멤버 혜택
-        </Link>
-      </section>
+      {/* 관련 페이지 — 6개 클래스 페이지 공통 모양 */}
+      <ClassCrossLinks classes={[{ href: '/reel-production-class', label: '출연영상 클래스' }, { href: '/meisner-technique-class', label: '마이즈너 테크닉 정규 클래스' }, { href: '/advanced-reel-class', label: '출연영상 심화 클래스' }]} extras={[{ href: '/acting-coaches', label: '권동원 액팅 코치' }, { href: '/benefits', label: '멤버 혜택' }]} />
     </div>
   )
 }

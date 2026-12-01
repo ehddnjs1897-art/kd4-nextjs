@@ -12,6 +12,7 @@ import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } fro
 import { SITE_URL } from '@/lib/constants'
 import { REEL_WHY as WHY_REEL, REEL_PROCESS as PROCESS, REEL_INCLUDES as INCLUDES, REEL_CURRICULUM as CURRICULUM_MONTHS, REEL_NOTICE as NOTICE_ITEMS, REEL_PORTFOLIO_VIDEOS as PORTFOLIO_VIDEOS, REEL_PORTFOLIO_PLAYLIST as PORTFOLIO_PLAYLIST } from '@/lib/class-landing-content'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
+import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const JoinForm = dynamic(() => import('@/components/contact/JoinForm'))
@@ -389,36 +390,8 @@ export default function ReelPage() {
         </div>
       </section>
 
-      {/* CROSS-LINK */}
-      <section aria-label="관련 클래스 바로가기" style={{ padding: '14px 24px', background: 'var(--bg)', textAlign: 'center', borderTop: '1px solid var(--border)' }}>
-        <Link href="/meisner-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          <span aria-hidden="true">← </span>마이즈너 정규 클래스
-        </Link>
-        <Link href="/advanced-reel-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          출연영상 심화 클래스 (수료 후)
-        </Link>
-        <Link href="/one-month-reel-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          출연영상 1달 완성 클래스 (수료 후)
-        </Link>
-        <Link href="/audition-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          오디션 테크닉 클래스
-        </Link>
-        <Link href="/acting-coaches" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          권동원 액팅 코치
-        </Link>
-        <Link href="/sinchon-acting-academy" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginRight: '20px', display: 'inline-block', padding: '10px 0' }}>
-          신촌 연기학원 오시는 길
-        </Link>
-        <Link href="/classes" style={{ fontSize: '0.9rem', color: 'var(--navy)', display: 'inline-block', padding: '10px 0' }}>
-          전체 클래스 보기 <span aria-hidden="true">→</span>
-        </Link>
-        <Link href="/about" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginLeft: '20px', display: 'inline-block', padding: '10px 0' }}>
-          KD4 소개
-        </Link>
-        <Link href="/benefits" style={{ fontSize: '0.9rem', color: 'var(--navy)', marginLeft: '20px', display: 'inline-block', padding: '10px 0' }}>
-          멤버 혜택
-        </Link>
-      </section>
+      {/* 관련 페이지 — 6개 클래스 페이지 공통 모양 */}
+      <ClassCrossLinks classes={[{ href: '/meisner-technique-class', label: '마이즈너 테크닉 정규 클래스' }, { href: '/advanced-reel-class', label: '출연영상 심화 클래스' }, { href: '/one-month-reel-class', label: '출연영상 1달 완성 클래스' }, { href: '/audition-technique-class', label: '오디션 테크닉 클래스' }]} extras={[{ href: '/acting-coaches', label: '권동원 액팅 코치' }, { href: '/sinchon-acting-academy', label: '신촌 연기학원 오시는 길' }, { href: '/about', label: 'KD4 소개' }, { href: '/benefits', label: '멤버 혜택' }]} />
 
       <style>{`
         /* 모바일: 커리큘럼 타임라인 — 세로 레일 해제하고 월 헤더를 가로로 스택 */

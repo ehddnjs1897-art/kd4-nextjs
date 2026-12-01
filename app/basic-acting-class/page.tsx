@@ -10,6 +10,7 @@ import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import { BASIC_CURRICULUM, BASIC_FAQ, BASIC_AUDIENCE as AUDIENCE } from '@/lib/class-landing-content'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
+import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const JoinForm = dynamic(() => import('@/components/contact/JoinForm'))
@@ -271,26 +272,8 @@ export default function BasicActingClassPage() {
         </div>
       </section>
 
-      {/* 관련 페이지 크로스링크 */}
-      <section aria-label="관련 페이지 바로가기" style={{ padding: '32px 24px', background: 'var(--bg2)', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'center', gap: '0 24px', flexWrap: 'wrap' }}>
-          <Link href="/classes" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            <span aria-hidden="true">← </span>전체 클래스 보기
-          </Link>
-          <Link href="/meisner-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            마이즈너 테크닉 정규 클래스 <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/audition-technique-class" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            오디션 테크닉 클래스 <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/sinchon-acting-academy" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            신촌 스튜디오 오시는 길
-          </Link>
-          <Link href="/faq" style={{ fontSize: '0.9rem', color: 'var(--navy)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-            자주 묻는 질문
-          </Link>
-        </div>
-      </section>
+      {/* 관련 페이지 — 6개 클래스 페이지 공통 모양 */}
+      <ClassCrossLinks classes={[{ href: '/meisner-technique-class', label: '마이즈너 테크닉 정규 클래스' }, { href: '/audition-technique-class', label: '오디션 테크닉 클래스' }]} extras={[{ href: '/sinchon-acting-academy', label: '신촌 스튜디오 오시는 길' }, { href: '/faq', label: '자주 묻는 질문' }]} />
     </div>
   )
 }
