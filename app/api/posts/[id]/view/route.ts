@@ -5,6 +5,7 @@
  */
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -43,7 +44,8 @@ export async function POST(
       }
     }
 
-    const { error: rpcErr } = await supabase.rpc('increment_views', { post_id: id })
+    // 조회수 함수는 서버 키로만 호출 (2026-12-02 — DB 보안 패치로 브라우저 직접 호출을 막아, 로그인 세션 권한으로는 실패할 수 있음)
+    const { error: rpcErr } = await supabaseAdmin.rpc('increment_views', { post_id: id })
     if (rpcErr) console.warn('[view rpc] increment_views 실패:', rpcErr.message)
     return NextResponse.json({ ok: true })
   } catch (err) {

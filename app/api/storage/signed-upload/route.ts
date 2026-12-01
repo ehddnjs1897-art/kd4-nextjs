@@ -26,7 +26,7 @@ const BUCKET_LIMITS: Record<string, number> = {
 
 const PHOTO_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'avif'])
 const DOC_EXTS = new Set(['pptx', 'pdf'])
-const UPLOAD_LIMIT_PER_HOUR = 30
+const UPLOAD_LIMIT_PER_HOUR = 80 // 12/02 실측: 한 시간에 33장 올린 멤버가 있어 30→80 (누적 300개·300MB 한도는 그대로)
 const UPLOAD_LIMIT_TOTAL_FILES = 300
 const UPLOAD_LIMIT_TOTAL_BYTES = 300 * 1024 * 1024
 
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 🔒 계정당 업로드 한도 (2026-12-01 보안 점검 — 계정 하나로 무료 저장공간 1GB를 채워 사이트 업로드를 마비시키던 구멍)
-  //    한 시간 30개·누적 300개·누적 300MB. 평소 배우 한 명은 사진 10~20장 수준이라 넉넉함.
+  //    한 시간 80개·누적 300개·누적 300MB. 실측(12/02) 최대: 한 시간 33장·한 사람 51MB.
   //    운영 계정(관리자·편집자·크루)은 여러 배우 자료를 대신 올리므로 한도 제외.
   const { data: uploaderProfile } = await supabaseAdmin
     .from('profiles').select('role').eq('id', user.id).maybeSingle()
