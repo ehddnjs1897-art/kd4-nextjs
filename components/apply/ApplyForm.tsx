@@ -1,15 +1,22 @@
 'use client'
 
 /**
- * 매달 수업 신청 폼 (/apply) — 구글폼 대체 (2026-12-02)
- * 질문·클래스 목록은 lib/apply-config.ts 에서만 고친다.
- * 톤: OnboardingForm 의 Apple식 카드 리스트 (흰 카드 · 얇은 구분선 · 네이비 한 색)
+ * 매달 수업 신청 페이지 (/apply) — 구글폼 대체 (2026-12-02)
+ * 질문·클래스·이번 달 소식은 lib/apply-config.ts 에서만 고친다. 클래스 자세한 설명은 lib/classes.ts 그대로.
+ * 톤: Apple식 카드 리스트 (흰 카드 · 얇은 구분선 · 네이비 한 색) + 수업 사진 · 순서 그림 · 팝업
  */
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import Image from 'next/image'
+import s from './apply.module.css'
+import Sheet from './Sheet'
+import { CLASSES, type ClassItem } from '@/lib/classes'
 import {
   APPLY_TITLE,
+  APPLY_YEAR_MONTH,
   APPLY_DEADLINE_LABEL,
-  APPLY_NOTICES,
+  APPLY_DETAIL_URL,
+  APPLY_NEWS,
+  type ApplyNews,
   CLASS_OPTIONS,
   KEEP_GOING,
   CONSULT_OPTIONS,
@@ -17,6 +24,7 @@ import {
   ACTIVITY_OPTIONS,
   MEISNER_OPTIONS,
   TIME_OPTIONS,
+  WEEKDAYS,
   EXTRA_SERVICE_OPTIONS,
   OTHER_SERVICE_OPTIONS,
   SOURCE_OPTIONS,
@@ -25,6 +33,8 @@ import {
 
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
+interface ClassRow extends Option { photo?: string; tile?: string; detailClass?: string; detailNews?: string }
+type Detail = { kind: 'class'; item: ClassItem } | { kind: 'news'; item: ApplyNews } | { kind: 'path' }
 
 const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 
@@ -35,14 +45,19 @@ const TRACKS: { value: Track; label: string }[] = [
 ]
 
 const opts = (list: readonly string[]): Option[] => list.map((v) => ({ value: v }))
-const classOpts = (t: 'new' | 'member'): Option[] =>
-  CLASS_OPTIONS.filter((c) => c.tracks.includes(t)).map((c) => ({ value: c.name, note: c.note }))
+const classRows = (t: 'new' | 'member'): ClassRow[] =>
+  CLASS_OPTIONS.filter((c) => c.tracks.includes(t)).map((c) => ({
+    value: c.name, note: c.note, photo: c.photo, tile: c.tile, detailClass: c.detailClass, detailNews: c.detailNews,
+  }))
 
-const NEW_CLASS_OPTIONS: Option[] = [
-  ...CONSULT_OPTIONS.map((v) => ({ value: v, note: '수업 신청 전에 먼저 이야기 나눠요' })),
-  ...classOpts('new'),
+const NEW_CLASS_ROWS: ClassRow[] = [
+  ...CONSULT_OPTIONS.map((v) => ({ value: v, note: '수업 신청 전에 먼저 이야기 나눠요', tile: '상담' })),
+  ...classRows('new'),
 ]
-const MEMBER_CLASS_OPTIONS: Option[] = [{ value: KEEP_GOING }, ...classOpts('member')]
+const MEMBER_CLASS_ROWS: ClassRow[] = [{ value: KEEP_GOING, tile: '유지' }, ...classRows('member')]
+
+const HERO_PHOTOS = CLASSES.filter((c) => c.photo).map((c) => ({ src: c.photo as string, name: c.nameKo }))
+const [, MONTH] = APPLY_YEAR_MONTH.split('-')
 
 export default function ApplyForm() {
   const uid = useId()
@@ -58,13 +73,15 @@ export default function ApplyForm() {
   const [source, setSource] = useState('')
   const [referrer, setReferrer] = useState('')
   const [time, setTime] = useState('')
-  const [unavailable, setUnavailable] = useState('')
+  const [days, setDays] = useState<string[]>([])
+  const [dayMemo, setDayMemo] = useState('')
   const [feedback, setFeedback] = useState('')
   const [consent, setConsent] = useState(false)
   const [website, setWebsite] = useState('') // 봇 차단용 숨은 칸
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [detail, setDetail] = useState<Detail | null>(null)
 
   function switchTrack(t: Track) {
     setTrack(t)
@@ -74,6 +91,17 @@ export default function ApplyForm() {
 
   function toggle(list: string[], set: (v: string[]) => void, v: string) {
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+  }
+
+  function openRowDetail(r: ClassRow) {
+    if (r.detailNews) {
+      const n = APPLY_NEWS.find((x) => x.key === r.detailNews)
+      if (n) return setDetail({ kind: 'news', item: n })
+    }
+    if (r.detailClass) {
+      const c = CLASSES.find((x) => x.nameKo === r.detailClass)
+      if (c) setDetail({ kind: 'class', item: c })
+    }
   }
 
   async function submit() {
@@ -93,6 +121,8 @@ export default function ApplyForm() {
       return setError('원하시는 서비스를 선택해 주세요.')
     }
     if (!consent) return setError('개인정보 수집·이용에 동의해 주세요.')
+
+    const unavailable = [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
 
     setLoading(true)
     try {
@@ -120,156 +150,266 @@ export default function ApplyForm() {
   }
 
   if (done) {
+    const picked = track === 'other' ? services : classes
     return (
       <Shell>
-        <h1 style={st.title}>신청이 접수됐어요</h1>
-        <p style={{ ...st.lead, marginBottom: 26 }}>
-          {name.trim()}님, 신청해 주셔서 고마워요.<br />
-          수강료는 아래 계좌로 보내 주시면 됩니다.
-        </p>
-        <PaymentCard />
-        <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" style={{ ...st.primary, display: 'block', textAlign: 'center', textDecoration: 'none' }}>
+        <div style={{ textAlign: 'center', marginBottom: 26 }}>
+          <svg width="72" height="72" viewBox="0 0 56 56" fill="none" aria-hidden="true" style={{ marginBottom: 14 }}>
+            <circle className={s.doneCircle} cx="28" cy="28" r="25" stroke="var(--navy)" strokeWidth="3" />
+            <path className={s.doneCheck} d="M17 29l7.5 7.5L40 21" stroke="var(--navy)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <h1 style={{ ...st.title, marginBottom: 10 }}>신청이 접수됐어요</h1>
+          <p style={st.lead}>
+            {name.trim()}님, 신청해 주셔서 고마워요.
+            {track !== 'other' && <><br />수강료는 아래 계좌로 보내 주시면 됩니다.</>}
+          </p>
+        </div>
+        <p style={st.caption}>신청한 내용</p>
+        <div style={{ ...st.card, padding: '6px 16px' }}>
+          {picked.map((v, i) => (
+            <div key={v}>
+              {i > 0 && <div style={{ ...st.sep, marginLeft: 0 }} />}
+              <p style={{ margin: 0, padding: '12px 0', fontSize: 15, color: 'var(--white)', lineHeight: 1.5 }}>{v}</p>
+            </div>
+          ))}
+        </div>
+        {track !== 'other' && <PaymentCard />}
+        <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
+          style={{ ...st.primary, display: 'block', textAlign: 'center', textDecoration: 'none' }}>
           카카오 채널로 문의하기
         </a>
       </Shell>
     )
   }
 
-  const classList = track === 'new' ? NEW_CLASS_OPTIONS : MEMBER_CLASS_OPTIONS
+  const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
 
   return (
     <Shell>
+      {/* ── 첫 화면 ─────────────────────────────── */}
+      <p style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
       <h1 style={st.title}>{APPLY_TITLE}</h1>
+      <p style={{ ...st.lead, margin: '0 0 6px' }}>
+        처음 오시는 분도, 지금 수업을 듣는 멤버도 여기서 {Number(MONTH)}월 수업을 신청해요.
+      </p>
       {APPLY_DEADLINE_LABEL && <p style={st.deadline}>마감 {APPLY_DEADLINE_LABEL}</p>}
-      {APPLY_NOTICES.length > 0 && (
-        <ul style={st.notices}>
-          {APPLY_NOTICES.map((n) => <li key={n} style={st.notice}>{n}</li>)}
-        </ul>
-      )}
+      <a href="#apply-form" className={s.focusable}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 15, fontWeight: 600, color: 'var(--navy)', textDecoration: 'none', marginBottom: 14 }}>
+        신청서로 바로 가기
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 4.5l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </a>
 
-      {/* 기본 정보 */}
-      <p style={st.caption}>기본 정보</p>
-      <div style={st.card}>
-        <label style={st.row} htmlFor={`${uid}-name`}>
-          <span style={st.rowLabel}>이름</span>
-          <input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={50}
-            autoComplete="name" placeholder="홍길동" style={st.inlineInput} />
-        </label>
-        <div style={st.sep} />
-        <label style={st.row} htmlFor={`${uid}-phone`}>
-          <span style={st.rowLabel}>연락처</span>
-          <input id={`${uid}-phone`} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20}
-            inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} />
-        </label>
+      <Hero />
+
+      {/* ── 신청 순서 ───────────────────────────── */}
+      <p style={{ ...st.caption, marginTop: 28 }}>신청은 이렇게 진행돼요</p>
+      <div className={s.steps} role="list" aria-label="신청 순서">
+        <div className={s.stepsLine} aria-hidden="true"><div className={s.stepsLineFill} /></div>
+        <Step n={1} title="신청서 작성" sub="지금 이 페이지에서" />
+        <Step n={2} title="수강료 입금" sub="매월 10일까지" />
+        <Step n={3} title="수업 시작" sub="클래스별 첫 수업" />
       </div>
 
-      {/* 구분 */}
-      <p style={st.caption}>어떤 신청인가요?</p>
-      <div role="radiogroup" aria-label="신청 구분" style={st.segment}>
-        {TRACKS.map((t) => {
-          const on = track === t.value
-          return (
-            <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => switchTrack(t.value)}
-              style={{ ...st.segBtn, ...(on ? st.segOn : null) }}>
-              {t.label}
-            </button>
-          )
-        })}
-      </div>
-
-      {track === 'new' && (
+      {/* ── 이번 달 소식 ────────────────────────── */}
+      {APPLY_NEWS.length > 0 && (
         <>
-          <Group caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
-            onPick={setActivity} single />
-          <Group caption="희망 클래스" hint="여러 개 선택할 수 있어요" options={classList} selected={classes}
-            onPick={(v) => toggle(classes, setClasses, v)} />
-          <Group caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
-            onPick={setMeisner} single />
-        </>
-      )}
-
-      {track === 'member' && (
-        <>
-          <Group caption="지금 듣고 있는 클래스" hint="여러 개 선택할 수 있어요" options={opts(CURRENT_CLASS_OPTIONS)}
-            selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
-          <Group caption="이번 달 수강할 클래스" hint="여러 개 선택할 수 있어요" options={classList} selected={classes}
-            onPick={(v) => toggle(classes, setClasses, v)} />
-          <Group caption="추가로 원하는 서비스" hint="없으면 넘어가세요" options={opts(EXTRA_SERVICE_OPTIONS)}
-            selected={extras} onPick={(v) => toggle(extras, setExtras, v)} />
-        </>
-      )}
-
-      {track === 'other' && (
-        <Group caption="원하는 서비스" hint="여러 개 선택할 수 있어요" options={opts(OTHER_SERVICE_OPTIONS)}
-          selected={services} onPick={(v) => toggle(services, setServices, v)} />
-      )}
-
-      {track !== 'other' && (
-        <>
-          <Group caption="희망 시간대" options={TIME_OPTIONS.map((t) => ({ value: t.value, note: t.note || undefined }))}
-            selected={time ? [time] : []} onPick={(v) => setTime(time === v ? '' : v)} single />
-          <p style={st.caption}>안 되는 요일 <span style={st.opt}>선택</span></p>
-          <div style={{ ...st.card, padding: '4px 16px' }}>
-            <input value={unavailable} onChange={(e) => setUnavailable(e.target.value)} maxLength={300}
-              aria-label="수업이 불가능한 요일" placeholder="예: 화요일, 목요일 저녁"
-              style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
+          <p style={st.caption}>이번 달 소식 <span style={st.opt}>눌러서 자세히 보기</span></p>
+          <div className={s.newsGrid}>
+            {APPLY_NEWS.map((n, i) => (
+              <button key={n.key} type="button" className={s.newsCard} onClick={() => setDetail({ kind: 'news', item: n })}
+                aria-haspopup="dialog">
+                <span className={s.newsPhoto}>
+                  <Image src={n.photo} alt="" fill sizes="(max-width: 560px) 50vw, 270px" priority={i < 2}
+                    style={{ objectFit: 'cover', objectPosition: n.photo.includes('headshot') ? 'center 22%' : 'center' }} />
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '11px 12px 13px' }}>
+                  <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', lineHeight: 1.35, wordBreak: 'keep-all' }}>{n.title}</span>
+                  <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.45, wordBreak: 'keep-all' }}>{n.short}</span>
+                </span>
+              </button>
+            ))}
           </div>
-        </>
-      )}
-
-      {track === 'new' && (
-        <>
-          <Group caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
-            onPick={setSource} single />
-          {source === '지인소개' && (
-            <>
-              <p style={st.caption}>추천해 준 분 <span style={st.opt}>선택</span></p>
-              <div style={{ ...st.card, padding: '4px 16px' }}>
-                <input value={referrer} onChange={(e) => setReferrer(e.target.value)} maxLength={50}
-                  aria-label="추천해 준 분 이름" placeholder="이름"
-                  style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
-              </div>
-            </>
+          {APPLY_DETAIL_URL && (
+            <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 50, padding: '0 16px', background: '#fff', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--white)', textDecoration: 'none', fontSize: 15, marginBottom: 34 }}>
+              <span>2027 클래스 개편·수강료 안내 전체 보기</span>
+              <ExternalIcon />
+            </a>
           )}
         </>
       )}
 
-      {track !== 'new' && (
-        <>
-          <p style={st.caption}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
-          <div style={{ ...st.card, padding: '4px 16px' }}>
-            <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
-              aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
-              style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
-          </div>
-        </>
-      )}
+      {/* ── 신청서 ─────────────────────────────── */}
+      <div id="apply-form" style={{ scrollMarginTop: 80 }}>
+        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--white)', margin: '0 6px 16px' }}>신청서</h2>
 
-      {track !== 'other' && <PaymentCard />}
+        <p style={st.caption}>기본 정보</p>
+        <div style={st.card}>
+          <label style={st.row} htmlFor={`${uid}-name`}>
+            <span style={st.rowLabel}>이름</span>
+            <input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={50}
+              autoComplete="name" placeholder="홍길동" style={st.inlineInput} />
+          </label>
+          <div style={st.sep} />
+          <label style={st.row} htmlFor={`${uid}-phone`}>
+            <span style={st.rowLabel}>연락처</span>
+            <input id={`${uid}-phone`} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20}
+              inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} />
+          </label>
+        </div>
 
-      {/* 봇 차단용 — 화면·스크린리더에서 숨김 */}
-      <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
-        style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
+        <p style={st.caption}>어떤 신청인가요?</p>
+        <div role="radiogroup" aria-label="신청 구분" style={st.segment}>
+          {TRACKS.map((t) => {
+            const on = track === t.value
+            return (
+              <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => switchTrack(t.value)}
+                className={s.focusable} style={{ ...st.segBtn, ...(on ? st.segOn : null) }}>
+                {t.label}
+              </button>
+            )
+          })}
+        </div>
 
-      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '4px 6px 22px', cursor: 'pointer' }}>
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-          style={{ width: 20, height: 20, marginTop: 1, accentColor: 'var(--navy)', flexShrink: 0 }} />
-        <span style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6 }}>
-          <strong>[필수]</strong> 개인정보 수집·이용에 동의합니다.
-          <br />
-          <span style={{ fontSize: 13, color: 'var(--gray)' }}>
-            수업 신청·안내 목적으로만 사용됩니다 ·{' '}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)' }}>처리방침</a>
+        {track === 'new' && (
+          <>
+            <Group caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
+              onPick={setActivity} single />
+            <ClassGroup caption="희망 클래스" rows={rows} selected={classes}
+              onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
+            <Group caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
+              onPick={setMeisner} single />
+          </>
+        )}
+
+        {track === 'member' && (
+          <>
+            <Group caption="지금 듣고 있는 클래스" hint="여러 개 선택할 수 있어요" options={opts(CURRENT_CLASS_OPTIONS)}
+              selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
+            <ClassGroup caption="이번 달 수강할 클래스" rows={rows} selected={classes}
+              onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
+            <Group caption="추가로 원하는 서비스" hint="없으면 넘어가세요" options={opts(EXTRA_SERVICE_OPTIONS)}
+              selected={extras} onPick={(v) => toggle(extras, setExtras, v)} />
+          </>
+        )}
+
+        {track === 'other' && (
+          <Group caption="원하는 서비스" hint="여러 개 선택할 수 있어요" options={opts(OTHER_SERVICE_OPTIONS)}
+            selected={services} onPick={(v) => toggle(services, setServices, v)} />
+        )}
+
+        {track !== 'other' && (
+          <>
+            <p style={st.caption}>희망 시간대 <span style={st.opt}>하나만 골라 주세요</span></p>
+            <div role="radiogroup" aria-label="희망 시간대" className={s.tiles}>
+              {TIME_OPTIONS.map((t, i) => {
+                const on = time === t.value
+                return (
+                  <button key={t.value} type="button" role="radio" aria-checked={on} aria-label={`${t.value} ${t.note}`}
+                    onClick={() => setTime(on ? '' : t.value)} className={`${s.tile} ${on ? s.tileOn : ''} ${s.focusable}`}>
+                    <TimeIcon kind={i === 0 ? 'sun' : i === 1 ? 'moon' : 'both'} on={on} />
+                    <span style={{ fontSize: 16, fontWeight: 600 }}>{t.label}</span>
+                    <span style={{ fontSize: 12, color: 'var(--gray)' }}>{t.note}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--gray)', margin: '0 6px 22px', lineHeight: 1.6 }}>
+              베이직 클래스는 토요일 낮 12:00~15:00 · 저녁 15:00~18:00
+            </p>
+
+            <p style={st.caption}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
+            <div style={st.card}>
+              <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
+                {WEEKDAYS.map((d) => {
+                  const on = days.includes(d)
+                  return (
+                    <button key={d} type="button" aria-pressed={on} aria-label={`${d}요일 안 됨`}
+                      onClick={() => toggle(days, setDays, d)} className={`${s.day} ${on ? s.dayOn : ''} ${s.focusable}`}>
+                      {d}
+                    </button>
+                  )
+                })}
+              </div>
+              <div style={st.sep} />
+              <div style={{ padding: '2px 16px' }}>
+                <input value={dayMemo} onChange={(e) => setDayMemo(e.target.value)} maxLength={200}
+                  aria-label="안 되는 요일·시간 추가 설명" placeholder="기타 (예: 화요일 저녁만 안 돼요)"
+                  style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {track === 'new' && (
+          <>
+            <Group caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
+              onPick={setSource} single />
+            {source === '지인소개' && (
+              <>
+                <p style={st.caption}>추천해 준 분 <span style={st.opt}>선택</span></p>
+                <div style={{ ...st.card, padding: '4px 16px' }}>
+                  <input value={referrer} onChange={(e) => setReferrer(e.target.value)} maxLength={50}
+                    aria-label="추천해 준 분 이름" placeholder="이름"
+                    style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {track !== 'new' && (
+          <>
+            <p style={st.caption}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
+            <div style={{ ...st.card, padding: '4px 16px' }}>
+              <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
+                aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
+                style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
+            </div>
+          </>
+        )}
+
+        {track !== 'other' && <PaymentCard />}
+
+        {/* 봇 차단용 — 화면·스크린리더에서 숨김 */}
+        <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
+          style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
+
+        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '4px 6px 22px', cursor: 'pointer' }}>
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+            style={{ width: 20, height: 20, marginTop: 1, accentColor: 'var(--navy)', flexShrink: 0 }} />
+          <span style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6 }}>
+            <strong>[필수]</strong> 개인정보 수집·이용에 동의합니다.
+            <br />
+            <span style={{ fontSize: 13, color: 'var(--gray)' }}>
+              수업 신청·안내 목적으로만 사용됩니다 ·{' '}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)' }}>처리방침</a>
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
 
-      {error && <p role="alert" style={st.err}>{error}</p>}
+        {error && <p role="alert" style={st.err}>{error}</p>}
 
-      <button type="button" onClick={submit} disabled={loading} aria-busy={loading}
-        style={{ ...st.primary, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
-        {loading ? '신청하는 중…' : '신청하기'}
-      </button>
+        <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={s.focusable}
+          style={{ ...st.primary, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
+          {loading ? '신청하는 중…' : '신청하기'}
+        </button>
+
+        <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--gray)', margin: '22px 0 0', lineHeight: 1.7 }}>
+          궁금한 점은{' '}
+          <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)', fontWeight: 600 }}>카카오 채널</a>
+          로 물어봐 주세요.
+        </p>
+      </div>
+
+      <Sheet open={detail !== null} onClose={() => setDetail(null)}
+        title={detail?.kind === 'class' ? detail.item.nameKo : detail?.kind === 'news' ? detail.item.title : '나에게 맞는 클래스 찾기'}>
+        {detail?.kind === 'class' && <ClassDetail item={detail.item} />}
+        {detail?.kind === 'news' && <NewsDetail item={detail.item} />}
+        {detail?.kind === 'path' && <PathDetail />}
+      </Sheet>
     </Shell>
   )
 }
@@ -277,23 +417,99 @@ export default function ApplyForm() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingTop: 64 }}>
-      <div style={{ maxWidth: 520, margin: '0 auto', padding: 'clamp(36px,8vw,72px) 16px 80px', fontFamily: 'var(--font-sans)' }}>
+      <div style={{ maxWidth: 560, margin: '0 auto', padding: 'clamp(28px,7vw,64px) 16px 88px', fontFamily: 'var(--font-sans)' }}>
         {children}
       </div>
     </div>
   )
 }
 
+/** 수업 사진이 천천히 바뀌는 첫 화면 — 움직임 줄이기 설정이면 첫 장만 */
+function Hero() {
+  const [idx, setIdx] = useState(0)
+  useEffect(() => {
+    if (HERO_PHOTOS.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => {
+      if (!document.hidden) setIdx((i) => (i + 1) % HERO_PHOTOS.length)
+    }, 4500)
+    return () => clearInterval(t)
+  }, [])
+  if (HERO_PHOTOS.length === 0) return null
+  return (
+    <div className={s.hero} role="img" aria-label="KD4 수업 현장 사진">
+      {HERO_PHOTOS.map((p, i) => (
+        <div key={p.src} className={`${s.heroImg} ${i === idx ? s.heroImgOn : ''}`} aria-hidden="true">
+          <Image src={p.src} alt="" fill sizes="(max-width: 600px) 100vw, 560px" priority={i === 0} style={{ objectFit: 'cover' }} />
+        </div>
+      ))}
+      <div className={s.heroShade} aria-hidden="true" />
+      <p className={s.heroCaption} aria-hidden="true">{HERO_PHOTOS[idx].name}</p>
+      <div className={s.dots} aria-hidden="true">
+        {HERO_PHOTOS.map((p, i) => <span key={p.src} className={`${s.dot} ${i === idx ? s.dotOn : ''}`} />)}
+      </div>
+    </div>
+  )
+}
+
+function Step({ n, title, sub }: { n: number; title: string; sub: string }) {
+  return (
+    <div className={s.step} role="listitem">
+      <span className={s.stepNum} aria-hidden="true">{n}</span>
+      <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', marginTop: 2 }}>
+        <span className="sr-only" style={srOnly}>{n}단계 </span>{title}
+      </span>
+      <span style={{ fontSize: 12, color: 'var(--gray)', lineHeight: 1.4 }}>{sub}</span>
+    </div>
+  )
+}
+
 function PaymentCard() {
+  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(PAYMENT_INFO.bank)
+      setCopied('ok')
+    } catch {
+      setCopied('fail')
+    }
+    setTimeout(() => setCopied(''), 2200)
+  }
   return (
     <>
       <p style={st.caption}>수강료 안내</p>
       <div style={{ ...st.card, padding: '14px 16px' }}>
-        <p style={{ fontSize: 16, color: 'var(--white)', margin: 0 }}>{PAYMENT_INFO.bank}</p>
-        <p style={{ fontSize: 14, color: 'var(--gray)', margin: '4px 0 0' }}>예금주 {PAYMENT_INFO.holder}</p>
-        <p style={{ fontSize: 13, color: 'var(--gray)', margin: '8px 0 0', lineHeight: 1.6 }}>{PAYMENT_INFO.note}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ fontSize: 16, color: 'var(--white)', margin: 0 }}>{PAYMENT_INFO.bank}</p>
+            <p style={{ fontSize: 14, color: 'var(--gray)', margin: '4px 0 0' }}>예금주 {PAYMENT_INFO.holder}</p>
+          </div>
+          <button type="button" onClick={copy} className={s.focusable}
+            style={{ flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 10, border: '1px solid var(--navy)', background: copied === 'ok' ? 'var(--navy)' : '#fff', color: copied === 'ok' ? '#fff' : 'var(--navy)', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s, color 0.2s' }}>
+            {copied === 'ok' ? '복사했어요' : '계좌 복사'}
+          </button>
+        </div>
+        <p role="status" style={{ fontSize: 13, color: 'var(--gray)', margin: '8px 0 0', lineHeight: 1.6 }}>
+          {copied === 'fail' ? '복사가 안 되면 계좌번호를 길게 눌러 복사해 주세요.' : PAYMENT_INFO.note}
+        </p>
       </div>
     </>
+  )
+}
+
+function Check({ on, round }: { on: boolean; round?: boolean }) {
+  return (
+    <span aria-hidden="true" style={{
+      flexShrink: 0, width: 22, height: 22, borderRadius: round ? 11 : 6,
+      border: on ? 'none' : '1.5px solid #C7C3B9', background: on ? 'var(--navy)' : 'transparent',
+      color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s',
+    }}>
+      {on && (
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
   )
 }
 
@@ -318,22 +534,12 @@ function Group({ caption, hint, options, selected, onPick, single }: {
             <div key={o.value}>
               {i > 0 && <div style={st.sep} />}
               <button type="button" role={single ? 'radio' : 'checkbox'} aria-checked={on} onClick={() => onPick(o.value)}
-                style={st.rowBtn}>
+                className={s.focusable} style={st.rowBtn}>
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontSize: 16, color: 'var(--white)' }}>{o.value}</span>
                   {o.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5 }}>{o.note}</span>}
                 </span>
-                <span aria-hidden="true" style={{
-                  flexShrink: 0, width: 22, height: 22, borderRadius: single ? 11 : 6,
-                  border: on ? 'none' : '1.5px solid #C7C3B9', background: on ? 'var(--navy)' : 'transparent',
-                  color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  {on && (
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </span>
+                <Check on={on} round={single} />
               </button>
             </div>
           )
@@ -343,13 +549,280 @@ function Group({ caption, hint, options, selected, onPick, single }: {
   )
 }
 
+/** 클래스 고르기 — 사진 · 이름 · ⓘ 자세히 */
+function ClassGroup({ caption, rows, selected, onPick, onInfo, onPath }: {
+  caption: string
+  rows: ClassRow[]
+  selected: string[]
+  onPick: (v: string) => void
+  onInfo: (r: ClassRow) => void
+  onPath: () => void
+}) {
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, margin: '0 6px 8px' }}>
+        <p style={{ ...st.caption, margin: 0 }}>{caption}<span style={st.opt}>여러 개 선택할 수 있어요</span></p>
+        <button type="button" onClick={onPath} aria-haspopup="dialog" className={s.focusable}
+          style={{ flexShrink: 0, border: 'none', background: 'none', padding: '6px 0', color: 'var(--navy)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+          어떤 클래스가 맞을까요?
+        </button>
+      </div>
+      <div role="group" aria-label={caption} style={st.card}>
+        {rows.map((r, i) => {
+          const on = selected.includes(r.value)
+          const hasInfo = Boolean(r.detailClass || r.detailNews)
+          return (
+            <div key={r.value}>
+              {i > 0 && <div style={{ ...st.sep, marginLeft: 50 }} />}
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
+                  className={s.focusable} style={{ ...st.rowBtn, flex: 1, minWidth: 0, gap: 12, paddingRight: hasInfo ? 4 : 16 }}>
+                  <Check on={on} />
+                  <Thumb photo={r.photo} tile={r.tile} />
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <span style={{ fontSize: 16, color: 'var(--white)', lineHeight: 1.4, wordBreak: 'keep-all' }}>{r.value}</span>
+                    {r.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{r.note}</span>}
+                  </span>
+                </button>
+                {hasInfo && (
+                  <button type="button" onClick={() => onInfo(r)} aria-label={`${r.value} 자세히 보기`} aria-haspopup="dialog"
+                    className={s.focusable}
+                    style={{ flexShrink: 0, width: 44, height: 44, marginRight: 6, border: 'none', background: 'none', color: 'var(--navy)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 22 }}>
+                    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                      <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                      <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+function Thumb({ photo, tile }: { photo?: string; tile?: string }) {
+  const box: React.CSSProperties = { position: 'relative', flexShrink: 0, width: 64, height: 44, borderRadius: 8, overflow: 'hidden' }
+  if (photo) {
+    return (
+      <span style={{ ...box, background: '#E6E4DA' }} aria-hidden="true">
+        <Image src={photo} alt="" fill sizes="64px" style={{ objectFit: 'cover' }} />
+      </span>
+    )
+  }
+  return (
+    <span aria-hidden="true" style={{ ...box, background: '#E9EEF6', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+      {tile ?? ''}
+    </span>
+  )
+}
+
+function TimeIcon({ kind, on }: { kind: 'sun' | 'moon' | 'both'; on: boolean }) {
+  const c = on ? 'var(--navy)' : '#8A877F'
+  const sun = (
+    <g stroke={c} strokeWidth="1.7" strokeLinecap="round">
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" />
+    </g>
+  )
+  const moon = <path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
+  if (kind === 'both') {
+    return (
+      <svg width="30" height="26" viewBox="0 0 34 26" fill="none" aria-hidden="true">
+        <g transform="translate(0,2) scale(0.85)">{sun}</g>
+        <g transform="translate(14,4) scale(0.8)">{moon}</g>
+      </svg>
+    )
+  }
+  return <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">{kind === 'sun' ? sun : moon}</svg>
+}
+
+function ExternalIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: 'var(--navy)' }}>
+      <path d="M6 3H3.5A1.5 1.5 0 002 4.5v8A1.5 1.5 0 003.5 14h8a1.5 1.5 0 001.5-1.5V10M9 2h5v5M14 2L7.5 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// ─── 팝업 안 내용 ────────────────────────────────────────────────
+
+function ClassDetail({ item }: { item: ClassItem }) {
+  const facts = [
+    ['수업', item.schedule],
+    ['시간', item.duration],
+    ['정원', item.capacity],
+    ['기간', item.course],
+  ].filter((f): f is [string, string] => Boolean(f[1]))
+  return (
+    <>
+      {item.photo && (
+        <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', marginBottom: 16, background: '#E6E4DA' }}>
+          <Image src={item.photo} alt={item.photoAlt ?? item.nameKo} fill sizes="(max-width: 560px) 100vw, 472px" style={{ objectFit: 'cover' }} />
+        </div>
+      )}
+      <p style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 10px' }}>
+        <Badge>{item.step}</Badge>
+        {item.subtitle && <Badge muted>{item.subtitle}</Badge>}
+      </p>
+      <p style={{ fontFamily: 'var(--font-serif)', fontSize: 18, lineHeight: 1.55, color: 'var(--white)', margin: '0 0 14px', wordBreak: 'keep-all' }}>{item.quote}</p>
+      {item.note && <p style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 12px' }}>{item.note}</p>}
+      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 16px' }}>
+        {item.bullets.map((b) => (
+          <li key={b} style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--white)', lineHeight: 1.55, padding: '5px 0', wordBreak: 'keep-all' }}>
+            <span aria-hidden="true" style={{ flexShrink: 0, width: 6, height: 6, borderRadius: 3, background: 'var(--navy)', marginTop: 9 }} />
+            {b}
+          </li>
+        ))}
+      </ul>
+      {facts.length > 0 && (
+        <dl style={{ display: 'grid', gridTemplateColumns: `repeat(${facts.length}, 1fr)`, gap: 0, margin: 0, background: '#fff', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden' }}>
+          {facts.map(([k, v], i) => (
+            <div key={k} style={{ padding: '12px 8px', textAlign: 'center', borderLeft: i > 0 ? '1px solid #ECEAE0' : 'none' }}>
+              <dt style={{ fontSize: 12, color: 'var(--gray)', marginBottom: 4 }}>{k}</dt>
+              <dd style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--white)', wordBreak: 'keep-all' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
+  )
+}
+
+function NewsDetail({ item }: { item: ApplyNews }) {
+  return (
+    <>
+      {!item.coach || item.photo !== item.coach.photo ? (
+        <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', marginBottom: 16, background: '#E6E4DA' }}>
+          <Image src={item.photo} alt={item.photoAlt} fill sizes="(max-width: 560px) 100vw, 472px" style={{ objectFit: 'cover' }} />
+        </div>
+      ) : null}
+      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px' }}>
+        {item.lines.map((l) => (
+          <li key={l} style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--white)', lineHeight: 1.6, padding: '5px 0', wordBreak: 'keep-all' }}>
+            <span aria-hidden="true" style={{ flexShrink: 0, width: 6, height: 6, borderRadius: 3, background: 'var(--navy)', marginTop: 9 }} />
+            {l}
+          </li>
+        ))}
+      </ul>
+      {item.flow && (
+        <>
+          <p style={st.caption}>진행 흐름</p>
+          <div style={{ ...st.card, padding: '16px 18px' }}>
+            <ol className={s.flow}>
+              {item.flow.map((f) => <li key={f} className={s.flowItem}>{f}</li>)}
+            </ol>
+          </div>
+        </>
+      )}
+      {item.coach && (
+        <>
+          <p style={st.caption}>진행 코치</p>
+          <div style={{ ...st.card, padding: 16 }}>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
+              <span style={{ position: 'relative', flexShrink: 0, width: 72, height: 90, borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
+                <Image src={item.coach.photo} alt={item.coach.name} fill sizes="72px" style={{ objectFit: 'cover' }} />
+              </span>
+              <span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{item.coach.name}</span>
+                <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 3 }}>{item.coach.role}</span>
+              </span>
+            </div>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {item.coach.career.map((c) => (
+                <li key={c} style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6, padding: '4px 0 4px 12px', borderLeft: '2px solid #CFD8E6', margin: '4px 0', wordBreak: 'keep-all' }}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+      {item.gallery && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 18 }}>
+          {item.gallery.map((g) => (
+            <figure key={g.src} style={{ margin: 0 }}>
+              <span style={{ position: 'relative', display: 'block', aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
+                <Image src={g.src} alt={g.alt} fill sizes="(max-width: 560px) 50vw, 232px" style={{ objectFit: 'cover' }} />
+              </span>
+              <figcaption style={{ fontSize: 12, color: 'var(--gray)', marginTop: 6 }}>{g.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      {APPLY_DETAIL_URL && (
+        <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 12, border: '1px solid var(--navy)', color: 'var(--navy)', textDecoration: 'none', fontSize: 15, fontWeight: 600 }}>
+          개편 안내 전체 보기 <ExternalIcon />
+        </a>
+      )}
+    </>
+  )
+}
+
+const STEP_LABEL: Record<string, string> = {
+  'STEP 1': '처음 시작',
+  'STEP 2': '출연영상 수료 후',
+  'STEP 3': '선발 멤버',
+}
+
+function PathDetail() {
+  const groups = Object.keys(STEP_LABEL).map((step) => ({ step, items: CLASSES.filter((c) => c.step === step) })).filter((g) => g.items.length)
+  const extra = CLASSES.filter((c) => !STEP_LABEL[c.step])
+  return (
+    <>
+      <p style={{ fontSize: 15, color: 'var(--white)', lineHeight: 1.7, margin: '0 0 18px', wordBreak: 'keep-all' }}>
+        KD4 클래스는 단계로 이어져요. 연기가 처음이면 <strong>베이직 클래스</strong>부터 시작해도 좋아요. 연기 경험 없어도 OK.
+      </p>
+      <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 18px' }}>
+        {groups.map((g, gi) => (
+          <li key={g.step} style={{ position: 'relative', paddingLeft: 52, paddingBottom: gi < groups.length - 1 ? 20 : 0 }}>
+            <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, background: gi === groups.length - 1 ? 'var(--navy)' : '#fff', border: '2px solid var(--navy)', color: gi === groups.length - 1 ? '#fff' : 'var(--navy)', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+              {gi + 1}
+            </span>
+            {gi < groups.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', left: 19, top: 42, bottom: 2, width: 2, background: '#CFD8E6' }} />}
+            <p style={{ margin: '0 0 8px', paddingTop: 9, fontSize: 14, fontWeight: 700, color: 'var(--navy)' }}>
+              {g.step} · {STEP_LABEL[g.step]}
+            </p>
+            <div style={{ ...st.card, marginBottom: 0 }}>
+              {g.items.map((c, i) => (
+                <div key={c.nameKo}>
+                  {i > 0 && <div style={st.sep} />}
+                  <div style={{ padding: '11px 14px' }}>
+                    <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--white)' }}>{c.nameKo}</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{c.quote}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {extra.length > 0 && (
+        <p style={{ fontSize: 14, color: 'var(--gray)', lineHeight: 1.6, margin: 0 }}>
+          언제든 따로: {extra.map((c) => c.nameKo).join(', ')}
+        </p>
+      )}
+    </>
+  )
+}
+
+function Badge({ children, muted }: { children: React.ReactNode; muted?: boolean }) {
+  return (
+    <span style={{ display: 'inline-block', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: muted ? '#E6E4DA' : 'var(--navy)', color: muted ? 'var(--white)' : '#fff' }}>
+      {children}
+    </span>
+  )
+}
+
+const srOnly: React.CSSProperties = { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }
+
 // ─── Apple식 스타일 (OnboardingForm 과 같은 값) ─────────────────────────────
 const st: Record<string, React.CSSProperties> = {
-  title: { fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.6rem,5vw,2rem)', fontWeight: 700, color: 'var(--white)', margin: '0 0 8px' },
-  lead: { fontSize: 15, color: 'var(--gray)', lineHeight: 1.7 },
-  deadline: { fontSize: 15, color: 'var(--navy)', fontWeight: 600, margin: '0 0 14px' },
-  notices: { listStyle: 'none', padding: '14px 16px', margin: '14px 0 28px', background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 14 },
-  notice: { fontSize: 14, color: 'var(--white)', lineHeight: 1.7, paddingLeft: 12, borderLeft: '2px solid var(--navy)', margin: '6px 0' },
+  title: { fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.75rem,6vw,2.25rem)', fontWeight: 700, color: 'var(--white)', margin: '0 0 10px', lineHeight: 1.25 },
+  lead: { fontSize: 15, color: 'var(--gray)', lineHeight: 1.7, wordBreak: 'keep-all' },
+  deadline: { fontSize: 15, color: 'var(--navy)', fontWeight: 600, margin: '0 0 8px' },
   caption: { fontSize: 13, color: 'var(--gray)', margin: '0 6px 8px', fontWeight: 500 },
   opt: { fontSize: 12, fontWeight: 400, color: 'var(--gray)', marginLeft: 6 },
   card: { background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 22 },
@@ -359,7 +832,7 @@ const st: Record<string, React.CSSProperties> = {
   rowBtn: { display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '13px 16px', minHeight: 54, boxSizing: 'border-box', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit' },
   inlineInput: { flex: 1, minWidth: 0, border: 'none', background: 'transparent', textAlign: 'right', fontSize: 16, color: 'var(--white)', fontFamily: 'inherit', padding: '4px 2px', borderRadius: 6, boxSizing: 'border-box' },
   segment: { display: 'flex', gap: 4, padding: 4, background: '#E6E4DA', borderRadius: 12, marginBottom: 26 },
-  segBtn: { flex: 1, padding: '11px 4px', fontSize: 15, color: 'var(--white)', background: 'transparent', border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'inherit' },
+  segBtn: { flex: 1, padding: '11px 4px', minHeight: 44, fontSize: 15, color: 'var(--white)', background: 'transparent', border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'inherit' },
   segOn: { background: '#FFFFFF', fontWeight: 600, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
   err: { color: '#C0392B', fontSize: 15, marginBottom: 14, padding: '13px 16px', background: 'rgba(192,57,43,0.07)', border: '1px solid rgba(192,57,43,0.2)', borderRadius: 12 },
   primary: { width: '100%', padding: '17px 0', background: 'var(--navy)', color: '#fff', fontWeight: 600, fontSize: 17, borderRadius: 14, border: 'none', fontFamily: 'var(--font-display)' },

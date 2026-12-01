@@ -3,7 +3,7 @@
  *
  * 매달 이 파일 한 곳만 고친다:
  *   1) YEAR_MONTH · TITLE · DEADLINE_LABEL
- *   2) NOTICES (이번 달 공지 몇 줄)
+ *   2) APPLY_NEWS (이번 달 소식 카드 · 팝업 내용)
  *   3) CLASS_OPTIONS (이번 달 신청 받는 클래스)
  *
  * 신청은 Supabase `enrollments` 테이블에 클래스 1개당 1행으로 저장된다
@@ -23,12 +23,104 @@ export const APPLY_DEADLINE_LABEL: string | null = null
 /** 신청을 받는 중인지 — false 면 폼 대신 마감 안내만 보인다 */
 export const APPLY_OPEN = true
 
-/** 이번 달 공지 (짧게, 한 줄씩) */
-export const APPLY_NOTICES: string[] = [
-  '마이즈너 정규 6기 특별 클래스 (이인영 액팅코치) · 12/28(월) 개강',
-  '리더클래스 시즌4 · 테스트 8주',
-  '마이즈너 액팅코치 육성 과정 신설',
-  '출연영상 1달 클래스 3만 원 할인 (동시수강·1년 이상 멤버, 중복 할인 불가)',
+/** 개편·수강료 자세한 안내 (노션 공개 페이지) — 없으면 null */
+export const APPLY_DETAIL_URL: string | null = 'https://puzzle-pick-ffc.notion.site/42971cf4488e81089091e6084cbbcf71'
+
+/**
+ * 이번 달 소식 — 카드 한 장씩, 누르면 자세한 내용이 팝업으로 뜬다.
+ * photo 는 public/ 아래 경로. 금액은 적지 않는다(노션 안내 페이지가 기준).
+ */
+export interface ApplyNews {
+  key: string
+  title: string
+  short: string
+  photo: string
+  photoAlt: string
+  /** 팝업 본문 — 한 줄씩 */
+  lines: string[]
+  /** 팝업 안 흐름 그림 (화살표로 이어짐) */
+  flow?: string[]
+  /** 팝업 안 코치 소개 */
+  coach?: { name: string; role: string; photo: string; career: string[] }
+  /** 팝업 아래 사진 몇 장 */
+  gallery?: { src: string; alt: string; caption: string }[]
+}
+
+const COACH_LEE = {
+  name: '이인영 액팅코치',
+  role: '영국 마이즈너 테크닉 헤드코치',
+  photo: '/apply/coach-headshot.webp',
+  career: [
+    '영국 로열 센트럴 스쿨(Royal Central School of Speech and Drama) 배우 트레이닝·코칭 석사(MFA)',
+    '영국 East 15 Acting School, 로열 센트럴 액팅 코치',
+    '런던 The ActorTects 설립 · 2017년부터 영국과 한국에서 액팅 코치로 활동',
+    '더블케이 연극학교, 세종대, 동국대, 경희대 워크숍·특강 진행',
+  ],
+}
+
+const COACH_GALLERY = [
+  { src: '/apply/coach-uk-class.webp', alt: '이인영 코치의 영국 수업 현장 단체 사진', caption: '영국 수업 현장' },
+  { src: '/apply/coach-korea-workshop.webp', alt: '이인영 코치의 한국 워크숍 현장', caption: '한국 워크숍 현장 (2026)' },
+]
+
+export const APPLY_NEWS: ApplyNews[] = [
+  {
+    key: 'meisner6',
+    title: '마이즈너 정규 6기',
+    short: '특별 클래스 · 12/28(월) 개강',
+    photo: '/apply/coach-headshot.webp',
+    photoAlt: '이인영 액팅코치',
+    lines: [
+      '영국에서 마이즈너 테크닉 헤드코치로 활동하는 이인영 코치님이 직접 진행하는 특별 클래스예요.',
+      '12월 28일(월) 개강 · 매주 월 18:00~21:00',
+      '3개월 · 12회 과정 · 3월 29일 종강 (2/8 · 3/1 휴강)',
+      '최대 정원 8명',
+      '기수제 원팀 수업이라 중간 드랍은 어려워요.',
+    ],
+    coach: COACH_LEE,
+    gallery: COACH_GALLERY,
+  },
+  {
+    key: 'leader4',
+    title: '리더클래스 시즌4',
+    short: '테스트 8주 · 이인영 코치 워크숍',
+    photo: '/class-photos/leader-1120.jpg',
+    photoAlt: '리더클래스 — 멤버들 앞에서 장면 연기를 하는 멤버',
+    lines: [
+      '테스트 기간 8주를 이인영 코치님 워크숍으로 진행해요. (씬 연기 포함)',
+      '매주 화 18:00',
+      '시작일은 코치님과 확정한 뒤 안내드려요.',
+    ],
+    flow: ['뷰포인트 · 미하일 체홉', '마이즈너 테크닉 심화', '씬 연기', '8주 뒤 평가'],
+    coach: COACH_LEE,
+  },
+  {
+    key: 'coach',
+    title: '액팅코치 육성 과정',
+    short: '신설 · 오직 1기수',
+    photo: '/apply/coach-uk-class.webp',
+    photoAlt: '이인영 코치의 영국 수업 현장 단체 사진',
+    lines: [
+      '영국 로열 센트럴 드라마 스쿨의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 코치님이 진행해요.',
+      '12주 · 총 36시간 (주 1회 3시간)',
+      '수료하면 KD4 마이즈너 테크닉·출연영상 클래스의 공식 파트너 강사로 수업을 진행해요.',
+      '요일은 수요일 또는 목요일 낮 시간으로, 확정한 뒤 안내드려요.',
+    ],
+    flow: ['12주 코치 과정', '수료', 'KD4 파트너 강사'],
+    coach: COACH_LEE,
+  },
+  {
+    key: 'reel1m',
+    title: '출연영상 1달 클래스',
+    short: '조건 맞으면 3만 원 할인',
+    photo: '/class-photos/reel-1120.jpg',
+    photoAlt: '출연영상 클래스 — 카메라 앞에서 연기하는 멤버',
+    lines: [
+      '1달 클래스를 고퀄리티 영상 제작으로 강화했어요.',
+      '다른 수업과 동시수강하거나, 1년 이상 수강한 멤버는 각 3만 원 할인돼요.',
+      '중복 할인은 되지 않아요.',
+    ],
+  },
 ]
 
 export type ApplyTrack = 'new' | 'member'
@@ -40,18 +132,26 @@ export interface ApplyClassOption {
   note?: string
   /** 어느 구분에서 보일지 */
   tracks: ApplyTrack[]
+  /** 목록 작은 사진 (public/ 경로) — 없으면 글자 타일 */
+  photo?: string
+  /** 사진 없을 때 타일 글자 */
+  tile?: string
+  /** ⓘ 자세히 — lib/classes.ts 의 nameKo */
+  detailClass?: string
+  /** ⓘ 자세히 — APPLY_NEWS 의 key */
+  detailNews?: string
 }
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
-  { name: '베이직 클래스', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'] },
-  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'] },
-  { name: '출연영상 클래스', tracks: ['new', 'member'] },
-  { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'] },
-  { name: '출연영상 1달 완성 클래스', note: '출연영상 1회 이상 수료자', tracks: ['member'] },
-  { name: '액터스 리더 클래스 시즌4', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'] },
-  { name: '오디션 테크닉 클래스', tracks: ['member'] },
-  { name: '개인 레슨', note: '1:1', tracks: ['member'] },
-  { name: '마이즈너 테크닉 액팅코치 육성 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'] },
+  { name: '베이직 클래스', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], photo: '/class-photos/basic-1120.jpg', detailClass: '베이직 클래스' },
+  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], photo: '/class-photos/meisner-repetition-1120.jpg', detailNews: 'meisner6' },
+  { name: '출연영상 클래스', tracks: ['new', 'member'], photo: '/class-photos/reel-1120.jpg', detailClass: '출연영상 클래스' },
+  { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: 'STEP 2', detailClass: '출연영상 심화 클래스' },
+  { name: '출연영상 1달 완성 클래스', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
+  { name: '액터스 리더 클래스 시즌4', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'], photo: '/class-photos/leader-1120.jpg', detailNews: 'leader4' },
+  { name: '오디션 테크닉 클래스', tracks: ['member'], photo: '/class-photos/audition-1120.jpg', detailClass: '오디션 테크닉 클래스' },
+  { name: '개인 레슨', note: '1:1', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
+  { name: '마이즈너 테크닉 액팅코치 육성 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'], photo: '/apply/coach-uk-class.webp', detailNews: 'coach' },
 ]
 
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */
@@ -78,10 +178,13 @@ export const MEISNER_OPTIONS = ['6개월 이상 훈련했음', '접해본 적 �
 
 /** 희망 시간대 — 낮 = 12:00 시작, 저녁 = 18:00 시작 (베이직은 토 12:00 / 15:00) */
 export const TIME_OPTIONS = [
-  { value: '낮 타임', note: '12:00 시작 · 베이직은 토 12:00~15:00' },
-  { value: '저녁 타임', note: '18:00 시작 · 베이직은 토 15:00~18:00' },
-  { value: '둘 다 상관없음', note: '' },
+  { value: '낮 타임', label: '낮', note: '12:00 시작', basic: '베이직 토 12:00~15:00' },
+  { value: '저녁 타임', label: '저녁', note: '18:00 시작', basic: '베이직 토 15:00~18:00' },
+  { value: '둘 다 상관없음', label: '둘 다 OK', note: '아무 때나', basic: '' },
 ]
+
+/** 안 되는 요일 고르기 */
+export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
 
 export const EXTRA_SERVICE_OPTIONS = ['프로필·출연영상 수정 서비스 (출연영상 5만 · 프로필 3만)', '레피티션 스터디']
 export const OTHER_SERVICE_OPTIONS = ['1:1 개인 상담 (무료)', ...EXTRA_SERVICE_OPTIONS]

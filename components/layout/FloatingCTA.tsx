@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { analytics } from '@/lib/analytics'
 
 /** 배우DB · 커뮤니티 · 대본분석 · 인증 · 상담신청 페이지에서는 CTA 표시 안 함 */
-const HIDE_ON: string[] = ['/actors', '/board', '/ai-tools', '/auth', '/dashboard', '/admin', '/join']
+const HIDE_ON: string[] = ['/actors', '/board', '/ai-tools', '/auth', '/dashboard', '/admin', '/join', '/apply']
 
 export default function FloatingCTA() {
   const pathname = usePathname()

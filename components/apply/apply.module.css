@@ -1,0 +1,346 @@
+/* /apply 수업 신청 — 움직임·팝업·반응형만 여기. 색·글꼴은 KD4 토큰(var(--navy) 등) 그대로 */
+
+/* ── 첫 화면 사진 (천천히 바뀌는 수업 사진) ───────────────────── */
+.hero {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #1d2733;
+}
+.heroImg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.heroImgOn {
+  opacity: 1;
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 18, 30, 0) 38%, rgba(10, 18, 30, 0.72) 100%);
+  pointer-events: none;
+}
+.heroCaption {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  right: 76px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.dots {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  display: flex;
+  gap: 6px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: width 0.4s ease, background 0.4s ease;
+}
+.dotOn {
+  width: 18px;
+  background: #fff;
+}
+
+/* ── 신청 순서 그림 (1 → 2 → 3) ───────────────────────────── */
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 18px 10px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 26px;
+}
+.stepsLine {
+  position: absolute;
+  top: 37px;
+  left: calc(100% / 6 + 6px);
+  right: calc(100% / 6 + 6px);
+  height: 2px;
+  background: #e2dfd4;
+  overflow: hidden;
+}
+.stepsLineFill {
+  position: absolute;
+  inset: 0;
+  background: var(--navy);
+  transform-origin: left center;
+  animation: drawLine 1.6s 0.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes drawLine {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.stepNum {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background: #fff;
+  border: 2px solid var(--navy);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  animation: popIn 0.5s both;
+}
+.step:nth-child(2) .stepNum { animation-delay: 0.2s; }
+.step:nth-child(3) .stepNum { animation-delay: 0.8s; }
+.step:nth-child(4) .stepNum { animation-delay: 1.4s; background: var(--navy); color: #fff; }
+@keyframes popIn {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ── 이번 달 소식 카드 ─────────────────────────────────────── */
+.newsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.newsCard {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.newsCard:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  .newsCard:hover {
+    box-shadow: 0 4px 16px rgba(21, 72, 138, 0.12);
+  }
+}
+.newsPhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #e6e4da;
+}
+
+/* ── 공통: 키보드 초점 ───────────────────────────────────── */
+.focusable:focus-visible,
+.newsCard:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* ── 시간대 타일 ─────────────────────────────────────────── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 6px 14px;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--white);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.tileOn {
+  border-color: var(--navy);
+  background: #eef2f8;
+}
+
+/* ── 안 되는 요일 칩 ─────────────────────────────────────── */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 12px;
+}
+.day {
+  height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 15px;
+  color: var(--white);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.dayOn {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* ── 팝업 (휴대폰: 아래에서 올라옴 · 넓은 화면: 가운데) ───────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(17, 17, 17, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.25s ease both;
+}
+.panel {
+  position: relative;
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-radius: 20px 20px 0 0;
+  padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  animation: slideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.grab {
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: #cfcbc0;
+  margin: 0 auto 10px;
+}
+@media (min-width: 640px) {
+  .overlay {
+    align-items: center;
+    padding: 24px;
+  }
+  .panel {
+    max-width: 520px;
+    border-radius: 20px;
+    padding: 20px 24px 28px;
+    animation-name: rise;
+  }
+  .grab {
+    display: none;
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes rise {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 팝업 안 흐름 그림 */
+.flow {
+  list-style: none;
+  margin: 4px 0 18px;
+  padding: 0;
+}
+.flowItem {
+  position: relative;
+  padding: 0 0 18px 30px;
+  font-size: 15px;
+  color: var(--white);
+  line-height: 1.5;
+}
+.flowItem::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  border: 2px solid var(--navy);
+  background: #fff;
+  box-sizing: border-box;
+}
+.flowItem::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  bottom: 2px;
+  width: 2px;
+  background: #cfd8e6;
+}
+.flowItem:last-child {
+  padding-bottom: 0;
+}
+.flowItem:last-child::before {
+  background: var(--navy);
+}
+.flowItem:last-child::after {
+  display: none;
+}
+
+/* ── 신청 완료 체크 ──────────────────────────────────────── */
+.doneCircle {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: draw 0.7s ease-out forwards;
+}
+.doneCheck {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 0.4s 0.6s ease-out forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* 움직임 줄이기 설정을 켠 분에게는 움직임 없이 */
+@media (prefers-reduced-motion: reduce) {
+  .heroImg,
+  .dot,
+  .newsCard,
+  .tile,
+  .day {
+    transition: none;
+  }
+  .stepsLineFill,
+  .stepNum,
+  .overlay,
+  .panel {
+    animation: none;
+  }
+  .doneCircle,
+  .doneCheck {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
