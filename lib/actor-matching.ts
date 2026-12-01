@@ -92,6 +92,20 @@ export async function matchActorOnSignup(
     return { matched: false, pendingSameName }
   }
 
+  // 🔒 다른 계정이 이미 연결한 배우면 자동연결 금지 (2026-12-01 보안 점검).
+  //    전화번호는 인증하지 않으므로, 배우 이름+번호를 아는 사람이 가입만 해도 공동 주인이 되던 구멍.
+  //    (본인이 새 계정으로 다시 가입한 경우는 관리자가 수동 연결)
+  const { data: alreadyClaimed } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .eq('actor_id', matched.id)
+    .neq('id', profileId)
+    .limit(1)
+  if (alreadyClaimed && alreadyClaimed.length > 0) {
+    console.warn('[actor-matching] 이미 다른 계정에 연결된 배우 — 자동연결 거부:', matched.id)
+    return { matched: false }
+  }
+
   // 3. profiles 업데이트 — actor_id 연결 + '일반 회원'(user) 잔재면 '배우 멤버'(actor)로 정리.
   //    editor 같은 편집 권한 승급은 여전히 관리자 수동 승인만 (사칭 가입 방어 유지)
   const { data: prof } = await supabaseAdmin
@@ -172,9 +186,11 @@ export async function matchActorForIntake(
     if (sameName.length === 1) {
       const c = sameName[0]
       const cPhone = normalizePhone(c.phone ?? '')
-      // 🔒 전화가 둘 다 있는데 서로 다르면 사칭 위험 → 자동병합 거부(관리자 검토).
-      //    한쪽이라도 전화가 없으면(입력 누락 등) 본인 업로드로 보고 허용 — 박우진/김이영 케이스.
-      if (cPhone && inputPhone && cPhone !== inputPhone) {
+      // 🔒 전화가 양쪽 다 있고 서로 같을 때만 자동병합 (2026-12-01 보안 점검).
+      //    종전엔 한쪽 전화가 비어 있으면 허용했는데(박우진/김이영 케이스), 가입자가 전화를 비워 두고
+      //    공개 배우 이름만 적으면 그 배우 프로필의 주인이 되는 탈취 구멍이었음.
+      //    → 2026-08-12 대표 지시(이름 단독 자동연결 폐지)와 같은 기준. 확인 안 되면 비공개 신규행 + 관리자 수동 연결.
+      if (!cPhone || !inputPhone || cPhone !== inputPhone) {
         return { matched: false, reason: 'phone_conflict' }
       }
       candidate = c

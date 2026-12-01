@@ -263,6 +263,8 @@ export async function POST(request: NextRequest) {
   let actorId = profile.actor_id as string | null
   /** 새로 만든 프로필이 수강 미확인으로 비공개 보관됐는지 — 응답·대표 알림에 사용 */
   let pendingEnrollment = false
+  /** 이번 요청에서 새로 만든 배우 행인지 — 연결 실패 시 정리(삭제)는 새로 만든 행만 (기존 실제 배우 행 삭제 사고 방지, 2026-12-01) */
+  let createdNewActor = false
   if (!actorId) {
     // 온보딩 직전 마지막 매칭 시도 — 서린 케이스 재발 방지
     // (on-signup 시점에 phone 없어서 실패했을 수 있음 → 이름 단독 폴백으로 재시도)
@@ -313,6 +315,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: '프로필 생성에 실패했습니다.' }, { status: 500 })
         }
         actorId = created.id
+        createdNewActor = true
       }
     }
 
@@ -327,12 +330,12 @@ export async function POST(request: NextRequest) {
       console.error('[profile/intake] actor_id 연결 실패 — 생성된 actor row 정리:', linkErr.message)
       // 고아 row 방지: 방금 생성한 actor row best-effort 삭제 후 500 반환
       // (재시도 시 profile.actor_id가 여전히 null이므로 중복 생성 방지)
-      try { await supabaseAdmin.from('actors').delete().eq('id', actorId) } catch { /* ignore */ }
+      if (createdNewActor) { try { await supabaseAdmin.from('actors').delete().eq('id', actorId) } catch { /* ignore */ } }
       return NextResponse.json({ error: '프로필 생성에 실패했습니다.' }, { status: 500 })
     }
     if (!linked) {
       console.error('[profile/intake] profiles row 소실 — actor row 정리 후 500 반환. user.id:', user.id)
-      try { await supabaseAdmin.from('actors').delete().eq('id', actorId) } catch { /* ignore */ }
+      if (createdNewActor) { try { await supabaseAdmin.from('actors').delete().eq('id', actorId) } catch { /* ignore */ } }
       return NextResponse.json({ error: '프로필 생성에 실패했습니다.' }, { status: 500 })
     }
   }

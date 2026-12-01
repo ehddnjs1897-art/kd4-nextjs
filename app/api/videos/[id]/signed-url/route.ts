@@ -79,7 +79,9 @@ export async function GET(
 
   const role = profile?.role
   // 운영 역할: 모든 영상(비공개 배우 포함) 시청 가능
-  const elevated = role === 'admin' || role === 'crew' || role === 'editor' || role === 'director' || role === 'member'
+  // 🔒 'member'(승인 전 디렉터 신청자 — 가입 때 누구나 고를 수 있음)는 제외 (2026-12-01 보안 점검).
+  //    승인 전엔 일반 회원처럼 공개 배우 영상만 시청.
+  const elevated = role === 'admin' || role === 'crew' || role === 'editor' || role === 'director'
 
   if (videoError || !video) {
     return NextResponse.json({ error: '영상을 찾을 수 없습니다.' }, { status: 404 })

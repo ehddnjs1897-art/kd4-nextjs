@@ -14,6 +14,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { SITE_URL } from '@/lib/constants'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -60,6 +61,15 @@ const ipHits = new Map<string, number[]>()
 
 export async function POST(req: NextRequest) {
   const id = req.nextUrl.searchParams.get('id')?.trim() ?? ''
+  // 🔒 다른 사이트에서 몰래 이 버튼을 누르게 하는 공격(CSRF) 차단 — 우리 사이트 확인 페이지에서 누른 것만 (2026-12-01 보안 점검)
+  //    Origin 헤더가 없는 옛 브라우저는 그대로 통과(수신거부가 막히면 안 되므로)
+  const reqOrigin = req.headers.get('origin')
+  if (reqOrigin && reqOrigin !== SITE_URL && reqOrigin !== SITE_URL.replace(/^https:\/\//, 'https://www.')) {
+    return new NextResponse(htmlPage('<p>잘못된 요청입니다.</p>'), {
+      status: 403,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    })
+  }
   const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
   const recent = (ipHits.get(ip) ?? []).filter((t) => Date.now() - t < 10 * 60_000)
   if (recent.length >= 5) {

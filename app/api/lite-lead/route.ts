@@ -102,6 +102,21 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // 🔒 IP당 1시간 30건 (DB 기준 — 서버가 여러 대여도 같이 셈) (2026-12-01 보안 점검)
+    //    자동 공격으로 무료 DB 500MB를 채우거나 유입 통계를 오염시키는 것 방지. 넘으면 저장 없이 조용히 성공 응답.
+    if (ip) {
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+      const { count: ipHourCount, error: ipHourErr } = await getSupabaseAdmin()
+        .from('consultations')
+        .select('id', { count: 'exact', head: true })
+        .eq('name', '__external_cta__')
+        .eq('raw_payload->>ip', ip)
+        .gte('created_at', hourAgo)
+      if (!ipHourErr && (ipHourCount ?? 0) >= 30) {
+        return NextResponse.json({ ok: true, deduped: true })
+      }
+    }
+
     // consultations 스키마상 name/phone 은 NOT NULL → placeholder 로 채움
     // (스키마 변경은 별도 마이그레이션 + 대표 승인 사항)
     const motivation = '리드 의도 — 외부 채널 이동'

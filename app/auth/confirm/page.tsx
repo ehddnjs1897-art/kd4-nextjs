@@ -57,6 +57,14 @@ async function verifyAction(formData: FormData) {
     const valid = given.length === expected.length && timingSafeEqual(given, expected)
     if (!valid) redirect('/auth/update-password')
 
+    // 🔒 발급 24시간이 지난 링크는 거절 (2026-12-01 보안 점검 — 유출된 옛 문자 링크가 영원히 살아 있던 구멍).
+    //    하루 여유를 둬 다음 날 눌러도 되게 함. 발급 시각이 없는(옛) 토큰도 거절 → 새로 요청하면 됨.
+    const issuedAtRaw = (userData?.user?.app_metadata as Record<string, unknown> | undefined)?.reset_token_at
+    const issuedAt = typeof issuedAtRaw === 'string' ? Date.parse(issuedAtRaw) : NaN
+    if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > 24 * 60 * 60 * 1000) {
+      redirect('/auth/update-password')
+    }
+
     // 버튼을 누른 "지금" Supabase recovery 토큰을 발급해 즉시 검증 — 만료 창이 초 단위라
     // 문자 속 링크 자체는 시간 제한이 없다
     const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
