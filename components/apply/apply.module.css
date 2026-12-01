@@ -109,9 +109,11 @@
 .step:nth-child(2) .stepNum { animation-delay: 0.2s; }
 .step:nth-child(3) .stepNum { animation-delay: 0.8s; }
 .step:nth-child(4) .stepNum { animation-delay: 1.4s; background: var(--navy); color: #fff; }
+/* 숫자는 처음부터 보이게 — 움직임이 멈춰 있어도 내용이 숨지 않도록 크기만 바뀜 */
 @keyframes popIn {
-  from { transform: scale(0.6); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from { transform: scale(0.55); }
+  60% { transform: scale(1.08); }
+  to { transform: scale(1); }
 }
 
 /* ── 이번 달 소식 카드 ─────────────────────────────────────── */

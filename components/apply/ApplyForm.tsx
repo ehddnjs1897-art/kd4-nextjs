@@ -107,8 +107,19 @@ export default function ApplyForm() {
   async function submit() {
     setError('')
     const digits = phone.replace(/\D/g, '')
-    if (!name.trim()) return setError('이름을 적어 주세요.')
-    if (!/^01[016789]\d{7,8}$/.test(digits)) return setError('연락처를 확인해 주세요. (예: 010-1234-5678)')
+    const focusField = (id: string) => {
+      const el = document.getElementById(id)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el?.focus({ preventScroll: true })
+    }
+    if (!name.trim()) {
+      focusField(`${uid}-name`)
+      return setError('이름을 적어 주세요.')
+    }
+    if (!/^01[016789]\d{7,8}$/.test(digits)) {
+      focusField(`${uid}-phone`)
+      return setError('연락처를 확인해 주세요. (예: 010-1234-5678)')
+    }
     if (track === 'new') {
       if (!activity) return setError('지금 활동 상태를 선택해 주세요.')
       if (classes.length === 0) return setError('희망 클래스를 하나 이상 선택해 주세요.')
@@ -631,9 +642,9 @@ function TimeIcon({ kind, on }: { kind: 'sun' | 'moon' | 'both'; on: boolean }) 
   const moon = <path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" stroke={c} strokeWidth="1.7" strokeLinejoin="round" />
   if (kind === 'both') {
     return (
-      <svg width="30" height="26" viewBox="0 0 34 26" fill="none" aria-hidden="true">
-        <g transform="translate(0,2) scale(0.85)">{sun}</g>
-        <g transform="translate(14,4) scale(0.8)">{moon}</g>
+      <svg width="40" height="26" viewBox="0 0 38 26" fill="none" aria-hidden="true">
+        <g transform="translate(0,1) scale(1)">{sun}</g>
+        <g transform="translate(17,2) scale(0.9)">{moon}</g>
       </svg>
     )
   }
