@@ -13,6 +13,7 @@ interface Enrollment {
   status: string
   payment_status: string
   created_at: string
+  memo?: string | null
 }
 
 function ymLabel(s: string): string {
@@ -131,6 +132,9 @@ export default function AdminEnrollments({ enrollments }: { enrollments: Enrollm
                 <div style={{ flex: 1, minWidth: 130 }}>
                   <div style={{ fontSize: '0.9rem', fontWeight: 700 }}>{e.name || '(이름없음)'} · {e.class_name}</div>
                   <div style={{ fontSize: '0.76rem', color: '#4A4A4A' }}>{e.phone || '-'} · {e.amount.toLocaleString()}원</div>
+                  {e.memo && (
+                    <div style={{ fontSize: '0.74rem', color: '#6b6560', marginTop: 4, lineHeight: 1.5, wordBreak: 'keep-all' }}>{e.memo}</div>
+                  )}
                 </div>
                 {editingStatusId === e.id ? (
                   <div style={{ display: 'flex', gap: 4 }}>
