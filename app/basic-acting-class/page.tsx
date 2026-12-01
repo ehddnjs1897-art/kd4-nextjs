@@ -9,7 +9,8 @@ import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } fro
 import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import { BASIC_CURRICULUM, BASIC_FAQ, BASIC_AUDIENCE as AUDIENCE } from '@/lib/class-landing-content'
-import ClassSpecCard from '@/components/classes/ClassSpecCard'
+import ClassSpecCard, { courseText } from '@/components/classes/ClassSpecCard'
+import ClassListCard from '@/components/classes/ClassListCard'
 import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
@@ -64,6 +65,12 @@ const BASIC_SLOTS = [
 ]
 
 
+/** «1주차 · 어색함 깨기 — 핑거태그 · …» → 왼쪽 «1주차» / 굵게 «어색함 깨기» / 작게 활동 목록. 주차가 없는 줄은 그대로 */
+const weekRow = (it: string) => {
+  const m = it.match(/^(\d+주차) · (.+?) — (.+)$/)
+  return m ? { n: m[1], h: m[2], d: m[3] } : { h: it }
+}
+
 export default function BasicActingClassPage() {
   return (
     <div style={{ paddingTop: '80px', background: 'var(--bg)', minHeight: '100vh', color: '#111111' }}>
@@ -115,122 +122,79 @@ export default function BasicActingClassPage() {
         </div>
       </section>
 
-      {/* 직답 리드 */}
+      {/* 한눈에 — 2026-12-01 대표 «텍스트 가독성 떨어져»: 긴 문단 → 정보 카드 한 장(오디션 페이지와 같은 자리). 아래 «수업 방식과 수강료» 섹션은 이 카드로 합침 */}
       <section aria-label="베이직 클래스 한눈에" style={{ padding: 'clamp(48px, 8vw, 72px) 0 clamp(24px, 4vw, 32px)', background: 'var(--bg)' }}>
-        <div className="container">
-          <p className="section-desc" style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }}>
+        <div className="container" style={{ maxWidth: '760px' }}>
+          <p className="section-desc" style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             연기를 처음 배우는 성인을 위한 취미 클래스입니다. 연기 경험이 없어도 시작할 수 있습니다.
           </p>
-          <p className="section-desc" style={{ maxWidth: '640px', margin: '16px auto 0', textAlign: 'left' }}>
-            정원 {BASIC.capacity} 소수정예로 매주 토요일({BASIC.schedule}·회당 {BASIC.duration}) 진행하며, 월 수강료는 {BASIC.price}원입니다. 낮반({BASIC_SLOTS[0].time})은 {BASIC_SLOTS[0].coach}, 저녁반({BASIC_SLOTS[1].time})은 {BASIC_SLOTS[1].coach}가 지도합니다. 수업 장소는 서울 서대문구 이화여대1안길 12 아리움3차 1층 101호 KD4 액팅 스튜디오 — 2호선 이대역 5번 출구에서 도보 약 3분입니다.
-          </p>
+          <ClassSpecCard
+            cls={BASIC}
+            options={{
+              schedule: '매주 토요일',
+              coach: null,
+              extra: [
+                ...BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })),
+                { label: '장소', value: '이대역 5번 출구 도보 3분', note: '서대문구 이화여대1안길 12 아리움3차 1층 101호' },
+                { label: '납부', value: '월납·일시납 · 계좌이체·카드' },
+              ],
+            }}
+          />
         </div>
       </section>
 
-      {/* 01 — WHO */}
+      {/* 01 — WHO — 2026-12-01 대표 «텍스트로 가급적 적지 말고»: 설명 카드 3장 → 목록 카드 한 장 */}
       <section aria-label="누구를 위한 클래스인가" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
-        <div className="container">
-          <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
+        <div className="container" style={{ maxWidth: '860px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
             <p className="section-eyebrow" lang="en">01 — WHO</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>누구를 위한 클래스인가</h2>
-            <p className="section-desc">
-              베이직 클래스는 배우를 직업으로 준비하는 트랙이 아니라, 연기를 처음 접해보고 싶은 성인을 위한 입문 트랙입니다.
-            </p>
+            <p className="section-desc">배우 준비가 아닌, 연기를 처음 접하는 성인을 위한 입문 트랙.</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', maxWidth: '960px', margin: '0 auto' }}>
-            {AUDIENCE.map(({ title, desc }) => (
-              <div key={title} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 700, marginBottom: '8px', wordBreak: 'keep-all' }}>{title}</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7, wordBreak: 'keep-all' }}>{desc}</p>
-              </div>
-            ))}
-          </div>
+          <ClassListCard bg="var(--bg)" rows={AUDIENCE.map(({ title, desc }) => ({ h: title, d: desc }))} />
         </div>
       </section>
 
-      {/* 02 — CURRICULUM */}
+      {/* 02 — CURRICULUM — 오디션 A to Z 카드 모양으로 월별 카드 */}
       <section aria-label="무엇을 배우나" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg)' }}>
-        <div className="container">
-          <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
+        <div className="container" style={{ maxWidth: '860px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
             <p className="section-eyebrow" lang="en">02 — CURRICULUM</p>
-            <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>무엇을 배우나</h2>
-            <p className="section-desc">
-              감정 해방 훈련에서 시작해 마이즈너 테크닉 기초, 독백과 장면연기까지 다룹니다. 정원 {BASIC.capacity} 소수정예라 매 회차 직접 해보는 시간이 충분합니다.
-            </p>
+            <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>3개월 동안 무엇을 배우나</h2>
+            <p className="section-desc">감정 해방 · 마이즈너 테크닉 기초 · 독백 · 장면연기</p>
           </div>
-          <ul role="list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', maxWidth: '900px', margin: '0 auto', listStyle: 'none', padding: 0 }}>
-            {BASIC.bullets.map((b, i) => (
-              <li key={b} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '14px', alignItems: 'start', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '10px', padding: '18px 20px' }}>
-                <span aria-hidden="true" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', background: 'var(--navy-tint-1)', borderRadius: '999px', width: '24px', height: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
-                  {i + 1}
-                </span>
-                <span style={{ fontSize: 'clamp(0.88rem, 2.1vw, 0.92rem)', color: 'var(--gray-light)', lineHeight: 1.7, wordBreak: 'keep-all' }}>{b}</span>
-              </li>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {BASIC_CURRICULUM.map(({ month, theme, lead, items }) => (
+              <ClassListCard key={month} label={month} title={theme} lead={lead} rows={items.map(weekRow)} />
             ))}
-          </ul>
-          <div style={{ maxWidth: '900px', margin: '40px auto 0' }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 700, textAlign: 'center', marginBottom: '8px' }}>3개월 커리큘럼</h3>
-            <p className="section-desc" style={{ textAlign: 'center', marginBottom: '20px' }}>
-              PLAY → PARTNER → SCENE — 놀면서 연기와 친해지고, 상대와 실제로 연기하고, 하나의 장면을 완성합니다.
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-              {BASIC_CURRICULUM.map(({ month, theme, lead, items }) => (
-                <div key={month} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                  <p lang="en" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', marginBottom: '4px' }}>{month}</p>
-                  <h4 lang="en" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 700, marginBottom: '8px' }}>{theme}</h4>
-                  <p style={{ fontSize: '0.88rem', color: '#111', lineHeight: 1.7, marginBottom: '12px', wordBreak: 'keep-all' }}>{lead}</p>
-                  <ul role="list" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '6px' }}>
-                    {items.map((it) => (
-                      <li key={it} style={{ fontSize: '0.85rem', color: 'var(--gray-light)', lineHeight: 1.65, wordBreak: 'keep-all' }}>· {it}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--gray-light)', lineHeight: 1.7, textAlign: 'center', marginTop: '16px', wordBreak: 'keep-all' }}>
-              첫 달에는 장면을 만들거나 대본 연기를 시키지 않습니다. 연기 이론이나 대본 분석보다 몸을 쓰고, 표현하고, 상대와 반응하며 노는 경험에 집중합니다.
-            </p>
           </div>
-        </div>
-      </section>
-
-      {/* 03 — DETAILS */}
-      <section aria-label="수업 방식과 수강료" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
-        <div className="container">
-          <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
-            <p className="section-eyebrow" lang="en">03 — DETAILS</p>
-            <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>수업 방식과 수강료</h2>
-            <p className="section-desc">
-              매주 토요일 낮반·저녁반, 회당 {BASIC.duration}·정원 {BASIC.capacity} — 핵심 정보를 아래 표에 정리했습니다.
-            </p>
-          </div>
-          <ClassSpecCard cls={BASIC} options={{ schedule: '매주 토요일', coach: null, extra: BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })) }} />
-          <p className="section-desc" style={{ maxWidth: '640px', margin: '16px auto 0', textAlign: 'left', fontSize: '0.92rem' }}>
-            납부는 월납 또는 전체 수강료 일시납 중 선택할 수 있고, 계좌이체·카드결제 모두 가능합니다.
+          <p style={{ fontSize: '0.85rem', color: 'var(--gray-light)', lineHeight: 1.7, textAlign: 'center', marginTop: '16px', wordBreak: 'keep-all' }}>
+            첫 달은 대본 연기 없이 — 몸을 쓰고, 표현하고, 상대와 반응하며 놉니다.
           </p>
         </div>
       </section>
 
-      {/* 04 — NEXT STEP */}
+      {/* 03 — NEXT STEP */}
       <section aria-label="베이직 다음 단계" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg)' }}>
         <div className="container">
           <div style={{ maxWidth: '720px', margin: '0 auto 28px', textAlign: 'center' }}>
-            <p className="section-eyebrow" lang="en">04 — NEXT STEP</p>
+            <p className="section-eyebrow" lang="en">03 — NEXT STEP</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>베이직 다음 단계</h2>
-            <p className="section-desc">
-              베이직에서 감정 해방과 마이즈너 기초를 경험한 뒤, 연기를 더 진지하게 배우고 싶다면 마이즈너 테크닉 정규 클래스로 이어가시길 추천드립니다.
-            </p>
+            <p className="section-desc">더 진지하게 배우고 싶다면 — 마이즈너 테크닉 정규 클래스.</p>
           </div>
-          <div style={{ maxWidth: '640px', margin: '0 auto 28px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '20px 24px', textAlign: 'left' }}>
-            <p style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: '10px', wordBreak: 'keep-all' }}>
-              KD4 클래스 구조 — STEP 1 베이직·마이즈너 정규·출연영상·오디션 테크닉 → STEP 2 출연영상 심화 → STEP 3 액터스 리더
-            </p>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 700, marginBottom: '8px' }}>마이즈너 테크닉 정규 클래스</p>
-            <ul role="list" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '4px', fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7 }}>
-              <li>{MEISNER.instructor} 직강 · {MEISNER.course}</li>
-              <li>{MEISNER.schedule} · 회당 {MEISNER.duration} · 정원 {MEISNER.capacity}</li>
-              <li>월 {MEISNER.price}원</li>
-            </ul>
+          <div style={{ maxWidth: '640px', margin: '0 auto 28px' }}>
+            <ClassListCard
+              title={MEISNER.nameKo}
+              lead="STEP 1 베이직·마이즈너 정규·출연영상·오디션 테크닉 → STEP 2 출연영상 심화 → STEP 3 액터스 리더"
+              labelWidth={72}
+              rows={[
+                { n: '지도', h: `${MEISNER.instructor} 직강` },
+                ...(MEISNER.course ? [{ n: '코스', h: courseText(MEISNER.course) }] : []),
+                { n: '일정', h: `${MEISNER.schedule} · 회당 ${MEISNER.duration}` },
+                { n: '정원', h: MEISNER.capacity },
+                { n: '월 수강료', h: `₩${MEISNER.price}` },
+              ]}
+            />
           </div>
           <nav aria-label="다음 단계 클래스 바로가기" style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/meisner-technique-class" style={{ display: 'inline-block', padding: '11px 22px', background: 'var(--bg2)', border: '1px solid var(--border-strong)', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: 'var(--navy)', textDecoration: 'none' }}>

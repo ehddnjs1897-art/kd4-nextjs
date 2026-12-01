@@ -22,9 +22,9 @@ const CLASS_PAGE_URLS: Record<string, string> = {
 }
 
 export const metadata: Metadata = {
-  title: '연기 클래스 9개 — 베이직·마이즈너·출연영상·1:1 연기 레슨',
+  title: '연기 클래스 8개 — 베이직·마이즈너·출연영상·1:1 연기 레슨',
   description:
-    '베이직·마이즈너 테크닉 정규·출연영상·오디션 테크닉·움직임·개인 레슨까지 마이즈너 테크닉 기반 9개 연기 클래스. 현역 배우가 직접 지도하는 소수정예 수업의 수강료·일정·커리큘럼을 한눈에 비교하세요. 서울 신촌 이대역 도보 3분.',
+    '베이직·마이즈너 테크닉 정규·출연영상·오디션 테크닉·개인 레슨까지 마이즈너 테크닉 기반 8개 연기 클래스. 현역 배우가 직접 지도하는 소수정예 수업의 수강료·일정·커리큘럼을 한눈에 비교하세요. 서울 신촌 이대역 도보 3분.',
   keywords: [
     '연기 클래스',
     '마이즈너 클래스',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     title: '연기 클래스 전체 보기 — KD4 액팅 스튜디오',
     description:
-      '베이직부터 액터스 리더까지 9개 클래스. 마이즈너 테크닉 기반 연기 훈련 · 출연영상 · 캐스팅 연계.',
+      '베이직부터 액터스 리더까지 8개 클래스. 마이즈너 테크닉 기반 연기 훈련 · 출연영상 · 캐스팅 연계.',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: 'KD4 액팅 스튜디오 — 연기 클래스', type: 'image/jpeg' }],
     locale: 'ko_KR',
     siteName: 'KD4 액팅 스튜디오',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: '연기 클래스 전체 보기 — KD4',
-    description: '베이직부터 출연영상·오디션까지 9개 클래스. 마이즈너 테크닉 기반 소수정예 연기 훈련.',
+    description: '베이직부터 출연영상·오디션까지 8개 클래스. 마이즈너 테크닉 기반 소수정예 연기 훈련.',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: 'KD4 액팅 스튜디오 — 연기 클래스', type: 'image/jpeg' }],
   },
 }
@@ -89,7 +89,7 @@ export default function ClassesLayout({ children }: { children: React.ReactNode 
           idPath: '/classes#webpage',
           url: PAGE_URL,
           name: '연기 클래스 전체 보기 — KD4 액팅 스튜디오',
-          description: '베이직·마이즈너 정규·출연영상·심화·오디션·움직임·개인 레슨. 마이즈너 테크닉 기반 9개 클래스.',
+          description: '베이직·마이즈너 정규·출연영상·심화·오디션·개인 레슨. 마이즈너 테크닉 기반 8개 클래스.',
           dateModified: LAST_UPDATED.classes,
           speakableCssSelectors: ['h1', 'h2'],
         }),

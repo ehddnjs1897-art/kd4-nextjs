@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { Clapperboard, Scissors, Users, Check } from 'lucide-react'
 import { CLASSES } from '@/lib/classes'
 import type { FaqItem } from '@/lib/landing-faqs'
 import PageJsonLd from '@/components/seo/PageJsonLd'
@@ -14,6 +13,7 @@ import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
 import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
+import ClassListCard, { type ListRow } from '@/components/classes/ClassListCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const YouTubeFacade = dynamic(() => import('@/components/youtube/YouTubeFacade'))
@@ -25,7 +25,6 @@ const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 const ONE_MONTH = CLASSES.find((c) => c.nameKo === '출연영상 1달 완성 클래스')!
 
 /** 신청 자격 — 2026-10-06 대표: «마이즈너 테크닉 정규 및 출연영상 클래스 수료한 배우들만 신청가능, *훈련된 배우들의 포트폴리오 만들기 프로젝트» */
-const ELIGIBILITY = '마이즈너 테크닉 정규 클래스 및 출연영상 클래스를 수료한 배우만 신청할 수 있습니다.'
 const TAGLINE = '훈련된 배우들의 포트폴리오 만들기 프로젝트'
 
 export const metadata: Metadata = {
@@ -61,45 +60,33 @@ export const metadata: Metadata = {
 }
 
 /** 노션 원본 「출연영상 1달」·단톡방 안내 공지 기준 */
-const WHAT_IS = [
-  {
-    Icon: Clapperboard,
-    title: '수업 없이 촬영만',
-    desc: '별도의 정규 수업 없이 포트폴리오 촬영에만 집중하는 워크숍입니다. 마이즈너 테크닉 정규·출연영상 클래스에서 이미 훈련을 마친 배우가 대상입니다.',
-  },
-  {
-    Icon: Scissors,
-    title: '컷 편집 / 롱테이크 택 1',
-    desc: '컷을 나눠 편집하는 스타일과 한 호흡으로 이어 찍는 롱테이크 형식 중 하나를 골라 촬영합니다.',
-  },
-  {
-    Icon: Users,
-    title: '레퍼런스로 파트너 결정',
-    desc: '제출한 레퍼런스를 바탕으로 가장 좋은 시너지를 낼 파트너가 정해집니다. 파트너와 호흡을 맞춰 한 편을 완성합니다.',
-  },
+const WHAT_IS: ListRow[] = [
+  { n: '수업', h: '수업 없이 촬영만', d: '마이즈너 테크닉 정규·출연영상 클래스 수료 배우 대상' },
+  { n: '형식', h: '컷 편집 / 롱테이크 택 1', d: '둘 중 하나를 골라 촬영' },
+  { n: '파트너', h: '레퍼런스로 파트너 결정', d: '시너지가 맞는 파트너와 한 편 완성' },
 ]
 
-/** 진행 순서 — 노션 「과정 안내」·「테스트 촬영 안내」·「레퍼런스 제출」 그대로 */
-const PROCESS = [
-  { num: '01', title: '레퍼런스 취합', desc: '원하는 방향의 영상·대본 레퍼런스를 구글독스로 정리해 전달합니다. 공유 권한은 「링크가 있는 모든 사용자 · 편집자」로 설정해 주세요.' },
-  { num: '02', title: '맞춤형 시나리오 전달 · 파트너 결정', desc: '레퍼런스를 바탕으로 본인 전용 시나리오를 쓰고, 시너지가 맞는 파트너를 정합니다.' },
-  { num: '03', title: '테스트 촬영 1회', desc: '본 촬영 전 스튜디오에서 테스트 촬영을 한 번 진행합니다. 일정은 대본이 나온 뒤 안내합니다.' },
-  { num: '04', title: '본 촬영', desc: '컷 편집 스타일 또는 롱테이크 형식 중 선택한 방식으로 촬영합니다.' },
+/** 진행 순서 — 노션 「과정 안내」·「테스트 촬영 안내」·「레퍼런스 제출」 기준 */
+const PROCESS: ListRow[] = [
+  { n: '01', h: '레퍼런스 취합', d: '구글독스로 전달 · 공유 권한은 「링크가 있는 모든 사용자 · 편집자」' },
+  { n: '02', h: '맞춤형 시나리오 전달 · 파트너 결정', d: '레퍼런스 기반 본인 전용 시나리오' },
+  { n: '03', h: '테스트 촬영 1회', d: '스튜디오 진행 · 일정은 대본이 나온 뒤 안내' },
+  { n: '04', h: '본 촬영', d: '컷 편집 또는 롱테이크 중 선택한 방식' },
 ]
 
-const INCLUDES = [
-  '본인 레퍼런스 기반 맞춤형 시나리오',
-  '레퍼런스에 맞춘 파트너 매칭',
-  '스튜디오 테스트 촬영 1회',
-  '본 촬영 (컷 편집 스타일 / 롱테이크 형식 택 1)',
-  '한 달 안에 완성하는 출연영상 한 편',
+const INCLUDES: ListRow[] = [
+  { h: '본인 레퍼런스 기반 맞춤형 시나리오' },
+  { h: '레퍼런스에 맞춘 파트너 매칭' },
+  { h: '스튜디오 테스트 촬영 1회' },
+  { h: '본 촬영 (컷 편집 스타일 / 롱테이크 형식 택 1)' },
+  { h: '한 달 안에 완성하는 출연영상 한 편' },
 ]
 
 /** 유의사항 — 노션 원본·단톡방 공지 기준, 신청 자격은 2026-10-06 대표 지시 */
-const NOTICE_ITEMS: { text: string; note?: string }[] = [
-  { text: ELIGIBILITY, note: `*${TAGLINE}` },
-  { text: '1개월 집중 과정이며, 파트너와 함께 호흡을 맞추는 촬영 특성상 중간 드랍이 어렵습니다.' },
-  { text: '레퍼런스는 구글독스로 취합해 전달해 주세요. 공유 권한이 「링크가 있는 모든 사용자 · 편집자」가 아니면 검토가 어렵습니다.' },
+const NOTICE_ROWS: ListRow[] = [
+  { n: '자격', h: '마이즈너 테크닉 정규·출연영상 클래스 수료 배우만 신청 가능', d: `*${TAGLINE}` },
+  { n: '진행', h: '1개월 집중 과정 · 중간 드랍이 어렵습니다', d: '파트너와 호흡을 맞추는 촬영 특성상' },
+  { n: '레퍼런스', h: '구글독스로 취합해 전달', d: '공유 권한이 「링크가 있는 모든 사용자 · 편집자」가 아니면 검토가 어렵습니다' },
 ]
 
 const ONE_MONTH_FAQ: FaqItem[] = [
@@ -218,18 +205,10 @@ export default function OneMonthReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">01 — WHAT IS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>수업 없이, 영상 한 편만</h2>
-            <p className="section-desc">
-              {TAGLINE}입니다. 마이즈너 테크닉 정규·출연영상 클래스를 마친 배우가 정규 수업 없이, 한 달 동안 촬영 준비와 촬영에만 집중합니다.
-            </p>
+            <p className="section-desc">{TAGLINE}</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', maxWidth: '1040px', margin: '0 auto' }}>
-            {WHAT_IS.map(({ Icon, title, desc }) => (
-              <div key={title} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <Icon aria-hidden={true} size={22} color="var(--navy)" strokeWidth={1.8} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '8px' }}>{title}</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7, wordBreak: 'keep-all' }}>{desc}</p>
-              </div>
-            ))}
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard rows={WHAT_IS} bg="var(--bg2)" />
           </div>
         </div>
       </section>
@@ -240,7 +219,7 @@ export default function OneMonthReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">02 — PORTFOLIO</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>1달 완성 클래스 결과물</h2>
-            <p className="section-desc">출연영상 1달 완성 클래스 멤버가 촬영한 출연영상입니다.</p>
+            <p className="section-desc">1달 완성 클래스 멤버의 출연영상</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', maxWidth: '1040px', margin: '0 auto' }}>
             {PORTFOLIO_VIDEOS.map((v) => (
@@ -263,18 +242,10 @@ export default function OneMonthReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">03 — PROCESS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>한 달, 4단계</h2>
-            <p className="section-desc">레퍼런스 취합에서 본 촬영까지. 중간에 스튜디오 테스트 촬영을 한 번 거칩니다.</p>
+            <p className="section-desc">레퍼런스 취합에서 본 촬영까지 · 중간 테스트 촬영 1회</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', maxWidth: '1040px', margin: '0 auto' }}>
-            {PROCESS.map(({ num, title, desc }) => (
-              <div key={num} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', fontWeight: 700, color: 'var(--navy-tint-3)', lineHeight: 1, display: 'block', marginBottom: '12px', letterSpacing: '0.02em' }}>
-                  {num}
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', fontWeight: 700, marginBottom: '8px', wordBreak: 'keep-all' }}>{title}</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.65, wordBreak: 'keep-all' }}>{desc}</p>
-              </div>
-            ))}
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard rows={PROCESS} bg="var(--bg2)" />
           </div>
         </div>
       </section>
@@ -282,24 +253,15 @@ export default function OneMonthReelPage() {
       {/* NOTICE */}
       <section aria-label="신청 전 유의사항" style={{ padding: '0 0 clamp(64px, 10vw, 96px)', background: 'var(--bg)' }}>
         <div className="container">
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderLeft: '3px solid var(--navy)', borderRadius: '10px', padding: 'clamp(20px, 3.5vw, 26px)' }}>
-            <p className="section-eyebrow" lang="en" style={{ marginBottom: '12px' }}>NOTICE</p>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', color: '#111' }}>신청 전 유의사항</h2>
-            <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '16px' }}>
-              {NOTICE_ITEMS.map((item, i) => (
-                <li key={i} style={{ fontSize: 'clamp(0.86rem, 2.1vw, 0.9rem)', color: 'var(--gray-light)', lineHeight: 1.75, paddingLeft: '16px', position: 'relative', wordBreak: 'keep-all' }}>
-                  <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: '0.6em', width: '8px', height: '1px', background: 'var(--navy)' }} />
-                  {item.text}
-                  {item.note && (
-                    <span style={{ display: 'block', fontSize: '0.82rem', color: 'var(--navy)', fontWeight: 600, marginTop: '2px' }}>{item.note}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <JoinCTALink href={KAKAO_URL} kind="external" channel="kakao" location="one-month-reel-notice" label="카카오채널 문의" style={KAKAO_BUTTON}>
-              <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
-              카카오채널로 문의하기
-            </JoinCTALink>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard label="NOTICE" title="신청 전 유의사항" rows={NOTICE_ROWS} bg="var(--bg2)" labelWidth={72}>
+              <div style={{ marginTop: '16px' }}>
+                <JoinCTALink href={KAKAO_URL} kind="external" channel="kakao" location="one-month-reel-notice" label="카카오채널 문의" style={KAKAO_BUTTON}>
+                  <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
+                  카카오채널로 문의하기
+                </JoinCTALink>
+              </div>
+            </ClassListCard>
           </div>
         </div>
       </section>
@@ -312,14 +274,9 @@ export default function OneMonthReelPage() {
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
           <ClassSpecCard cls={ONE_MONTH} options={{ course: '1개월', extra: [{ label: '촬영 형식', value: '컷 편집 / 롱테이크 택 1' }, { label: '신청 자격', value: '마이즈너 정규·출연영상 수료자' }] }}>
-            <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-              {ONE_MONTH.bullets.map((b, i) => (
-                <li key={i} style={{ fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7, paddingLeft: '16px', position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 0, top: '0.55em', width: '8px', height: '1px', background: 'var(--navy)' }} />
-                  {b}
-                </li>
-              ))}
-            </ul>
+            <div style={{ marginBottom: '20px' }}>
+              <ClassListCard rows={ONE_MONTH.bullets.map((b) => ({ h: b }))} bg="var(--bg2)" />
+            </div>
             </ClassSpecCard>
         </div>
       </section>
@@ -331,17 +288,9 @@ export default function OneMonthReelPage() {
             <p className="section-eyebrow" lang="en">05 — INCLUDES</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>포함 사항</h2>
           </div>
-          <ul role="list" style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {INCLUDES.map((text, i) => (
-              <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '8px' }}>
-                <Check aria-hidden={true} size={18} color="var(--navy)" strokeWidth={2.2} />
-                <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>
-                  <span className="sr-only">포함:</span>
-                  {text}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard rows={INCLUDES} bg="var(--bg2)" />
+          </div>
         </div>
       </section>
 
@@ -365,7 +314,7 @@ export default function OneMonthReelPage() {
               신청은 카카오채널로
             </h2>
             <p className="section-desc" style={{ marginBottom: '24px' }}>
-              마이즈너 테크닉 정규·출연영상 클래스를 수료한 배우 전용 클래스라, 상담 폼 대신 카카오채널로 신청을 받습니다.
+              수료 배우 전용 · 상담 폼 대신 카카오채널로 신청
             </p>
             <JoinCTALink href={KAKAO_URL} kind="external" channel="kakao" location="one-month-reel-apply" label="카카오채널로 신청하기" style={KAKAO_BUTTON}>
               <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />

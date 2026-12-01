@@ -9,7 +9,8 @@ import { LAST_UPDATED } from '@/lib/last-updated'
 import JoinCTALink from '@/components/join/JoinCTALink'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
-import { MEISNER_PILLARS as PILLARS, MEISNER_GOALS as CLASS_GOALS, MEISNER_CURRICULUM as CURRICULUM_MONTHS, MEISNER_NOTICE as NOTICE_ITEMS, MEISNER_QUOTES as OPEN_CLASS_QUOTES } from '@/lib/class-landing-content'
+import { MEISNER_CURRICULUM as CURRICULUM_MONTHS, MEISNER_QUOTES as OPEN_CLASS_QUOTES } from '@/lib/class-landing-content'
+import ClassListCard from '@/components/classes/ClassListCard'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
 import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
 
@@ -151,16 +152,16 @@ export default function MeisnerPage() {
             <p className="section-eyebrow" lang="en">01 — GOALS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>수업 목표</h2>
           </div>
-          <ol role="list" style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px', listStyle: 'none' }}>
-            {CLASS_GOALS.map((goal, i) => (
-              <li key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '16px', alignItems: 'start', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '12px', padding: 'clamp(18px, 3vw, 24px)' }}>
-                <span aria-hidden="true" style={{ fontFamily: 'var(--font-display)', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--navy)', background: 'var(--navy-tint-1)', border: '1px solid var(--navy-tint-3)', borderRadius: '999px', width: '30px', height: '30px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span style={{ fontSize: 'clamp(0.9rem, 2.2vw, 0.95rem)', color: 'var(--gray-light)', lineHeight: 1.8, wordBreak: 'keep-all' }}>{goal}</span>
-              </li>
-            ))}
-          </ol>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard
+              bg="var(--bg)"
+              rows={[
+                { h: '자의식을 넘어 상대에게 온전히 집중', d: '“연기는 하는 것이 아니라 반응하는 것이다”' },
+                { h: '가상의 상황 속에서도 ‘실제로 존재하는’ 감각 체득', d: '레피티션 3단계 · Activity & Door 훈련' },
+                { h: '분석이 아닌 충동으로 움직이는 장면 연기 완성', d: '4개월 과정' },
+              ]}
+            />
+          </div>
         </div>
       </section>
 
@@ -170,23 +171,25 @@ export default function MeisnerPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">02 — METHOD</p>
             <h2 className="section-title-serif" style={{ marginBottom: '16px' }}>마이즈너 테크닉이란</h2>
-            <p className="section-desc">
-              샌포드 마이즈너가 정립한 연기 훈련 방법. 핵심은 &ldquo;연기하지 않는 연기&rdquo;. 상대에 정직하게 반응하는 훈련으로 가짜 감정과 정형화된 습관을 해체하고 배우의 본능을 회복시킵니다.
-            </p>
+            <p className="section-desc">샌포드 마이즈너의 훈련법 · 핵심은 &ldquo;연기하지 않는 연기&rdquo;</p>
             <p style={{ fontSize: '0.9rem', marginTop: '12px' }}>
               더 깊이: <Link href="/meisner-technique" style={{ color: 'var(--navy)', fontWeight: 600 }}>마이즈너 테크닉 완전 정리 <span aria-hidden="true">→</span></Link>
               <span aria-hidden="true" style={{ margin: '0 10px', color: 'var(--border)' }}>|</span>
               <Link href="/meisner-technique/repetition-emotion-words" style={{ color: 'var(--navy)', fontWeight: 600 }}>레피티션 감정 어휘표 <span aria-hidden="true">→</span></Link>
             </p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', maxWidth: '960px', margin: '0 auto' }}>
-            {PILLARS.map(({ Icon, title, desc }) => (
-              <div key={title} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <Icon aria-hidden={true} size={22} color="var(--navy)" strokeWidth={1.8} style={{ marginBottom: '12px' }} />
-                <h3 lang="en" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '8px' }}>{title}</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7, wordBreak: 'keep-all' }}>{desc}</p>
-              </div>
-            ))}
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard
+              bg="var(--bg2)"
+              label="3 CORE TRAININGS"
+              title="세 가지 핵심 훈련"
+              lead="상대에 정직하게 반응해 가짜 감정과 습관을 해체하고 본능을 회복합니다."
+              rows={[
+                { h: 'Repetition', d: '두 명이 짧은 대사를 반복하며 상대의 미세한 변화에 반응 · 레피티션 3단계로 시작해 Activity & Door로 확장' },
+                { h: 'Activity & Door', d: '활동에 몰입한 상태에서 상대의 갑작스러운 등장에 반응' },
+                { h: 'Emotional Preparation', d: '장면 직전 상상력으로 필요한 감정을 미리 준비' },
+              ]}
+            />
           </div>
         </div>
       </section>
@@ -199,55 +202,17 @@ export default function MeisnerPage() {
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>4개월 정규 코스</h2>
           </div>
 
-          {/* 월별 타임라인 */}
-          <div className="meisner-timeline" style={{ maxWidth: '820px', margin: '0 auto 40px', position: 'relative' }}>
-            <span className="meisner-timeline-line" aria-hidden="true" style={{ position: 'absolute', left: '104px', top: '12px', bottom: '12px', width: '1px', background: 'var(--border)' }} />
+          {/* 월별 커리큘럼 */}
+          <div style={{ maxWidth: '860px', margin: '0 auto 40px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {CURRICULUM_MONTHS.map((m, mi) => (
-              <div key={m.month} className="meisner-month" style={{ display: 'grid', gridTemplateColumns: '104px 1fr', marginBottom: mi === CURRICULUM_MONTHS.length - 1 ? 0 : 'clamp(32px, 5vw, 48px)' }}>
-                <div className="meisner-month-rail" style={{ position: 'relative', textAlign: 'right', paddingRight: '28px' }}>
-                  <div aria-hidden="true" style={{ fontSize: '1.5rem', lineHeight: 1 }}>{m.emoji}</div>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', fontWeight: 700, marginTop: '10px', color: '#111' }}>{m.month}</div>
-                  <div lang="en" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--gray)', marginTop: '2px' }}>MONTH {mi + 1}</div>
-                  <span className="meisner-month-dot" aria-hidden="true" style={{ position: 'absolute', right: '-4px', top: '0.5rem', width: '9px', height: '9px', borderRadius: '50%', background: 'var(--navy)', border: '2px solid var(--bg2)', boxSizing: 'content-box' }} />
-                </div>
-                <div className="meisner-month-body" style={{ paddingLeft: '28px' }}>
-                  {m.goal && (
-                    <p style={{ fontSize: 'clamp(0.86rem, 2.1vw, 0.92rem)', color: 'var(--navy)', lineHeight: 1.7, marginBottom: '16px', wordBreak: 'keep-all' }}>
-                      <span lang="en" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--gray)', display: 'block', marginBottom: '4px' }}>GOAL</span>
-                      {m.goal}
-                    </p>
-                  )}
-                  <ol role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', listStyle: 'none' }}>
-                    {m.sessions.map((s, si) => (
-                      <li
-                        key={si}
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'auto 1fr',
-                          gap: '14px',
-                          alignItems: 'start',
-                          background: s.highlight ? 'var(--navy-tint-1)' : 'var(--bg)',
-                          border: `1px solid ${s.highlight ? 'var(--navy-tint-3)' : 'var(--border)'}`,
-                          borderRadius: '10px',
-                          padding: '14px 16px',
-                        }}
-                      >
-                        <span aria-hidden="true" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', background: s.highlight ? 'var(--navy-tint-2)' : 'var(--navy-tint-1)', borderRadius: '999px', width: '24px', height: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
-                          {si + 1}
-                        </span>
-                        <span>
-                          <span style={{ display: 'block', fontSize: 'clamp(0.88rem, 2.1vw, 0.92rem)', fontWeight: 600, color: '#111', lineHeight: 1.6, wordBreak: 'keep-all' }}>
-                            <span className="sr-only">{si + 1}회차 — </span>{s.title}
-                          </span>
-                          {s.detail && (
-                            <span style={{ display: 'block', fontSize: '0.82rem', color: 'var(--gray-light)', lineHeight: 1.65, marginTop: '4px', wordBreak: 'keep-all' }}>{s.detail}</span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
+              <ClassListCard
+                key={m.month}
+                bg="var(--bg)"
+                label={`MONTH ${mi + 1}`}
+                title={m.month}
+                lead={m.goal ?? undefined}
+                rows={m.sessions.map((s, si) => ({ n: `${si + 1}회차`, h: s.title, d: s.detail ?? undefined }))}
+              />
             ))}
           </div>
 
@@ -259,19 +224,21 @@ export default function MeisnerPage() {
       {/* NOTICE — 수강 유의사항 (커리큘럼 밴드 연장선상) */}
       <section aria-label="수강 유의사항" style={{ padding: '0 0 clamp(64px, 10vw, 96px)', background: 'var(--bg2)' }}>
         <div className="container">
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1px solid var(--border)', borderLeft: '3px solid var(--navy)', borderRadius: '10px', padding: 'clamp(20px, 3.5vw, 26px)' }}>
-            <p className="section-eyebrow" lang="en" style={{ marginBottom: '12px' }}>NOTICE</p>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', color: '#111' }}>수강 전 유의사항</h2>
-            <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '16px' }}>
-              {NOTICE_ITEMS.map((item, i) => (
-                <li key={i} style={{ fontSize: 'clamp(0.86rem, 2.1vw, 0.9rem)', color: 'var(--gray-light)', lineHeight: 1.75, paddingLeft: '16px', position: 'relative', wordBreak: 'keep-all' }}>
-                  <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: '0.6em', width: '8px', height: '1px', background: 'var(--navy)' }} />
-                  {item}
-                </li>
-              ))}
-            </ul>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+          <ClassListCard
+            bg="var(--bg)"
+            label="NOTICE"
+            title="수강 전 유의사항"
+            labelWidth={84}
+            rows={[
+              { n: '원팀', h: '4개월간 원팀으로 진행' },
+              { n: '중도 하차', h: '협의 없는 중도 하차는 원칙적으로 불가', d: '불가피한 경우 규정에 따라 패널티 부과' },
+              { n: '불참 연락', h: '수업일 5일 전까지 카카오채널로 연락', d: '일정이 생겨 참여가 어려울 때' },
+              { n: '보강', h: '스케줄표에 있는 다른 클래스에서 보강 가능' },
+            ]}
+          >
             {/* 동의서 다운로드 — 수강 전 확인 서류 (2026-07-28 대표 지시) */}
-            <p style={{ fontSize: '0.86rem', paddingTop: '14px', borderTop: '1px solid var(--border)', marginBottom: '10px' }}>
+            <p style={{ fontSize: '0.86rem', marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border)', marginBottom: '10px' }}>
               <a
                 href="/docs/meisner-class-consent.docx"
                 download="마이즈너 정규 클래스 동의서.docx"
@@ -307,6 +274,7 @@ export default function MeisnerPage() {
               <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
               카카오채널로 문의하기
             </JoinCTALink>
+          </ClassListCard>
           </div>
         </div>
       </section>
@@ -389,7 +357,7 @@ export default function MeisnerPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">07 — REVIEWS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>오픈클래스에 다녀간 멤버들의 말</h2>
-            <p className="section-desc">정규 클래스에 앞서 진행하는 오픈클래스(마이즈너 테크닉 맛보기 수업) 참여 멤버들이 직접 남긴 후기 중 일부입니다. 정규 클래스 후기가 아닙니다.</p>
+            <p className="section-desc">오픈클래스(마이즈너 테크닉 맛보기 수업) 참여 멤버 후기 · 정규 클래스 후기 아님</p>
           </div>
           <div className="meisner-quote-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', maxWidth: '1080px', margin: '0 auto' }}>
             {OPEN_CLASS_QUOTES.map((quote) => (
@@ -455,23 +423,6 @@ export default function MeisnerPage() {
         /* 모바일: 비교표 셀 좌우 여백 축소 — 좁은 칸 글자 세로깨짐 완화 (데스크톱 무영향) */
         @media (max-width: 480px) {
           [role="table"] [role="row"] > div { padding: 12px 8px !important; }
-        }
-        /* 모바일: 커리큘럼 타임라인 — 세로 레일 해제하고 월 헤더를 가로로 스택 */
-        @media (max-width: 640px) {
-          .meisner-timeline-line { display: none !important; }
-          .meisner-month { grid-template-columns: 1fr !important; }
-          .meisner-month-rail {
-            text-align: left !important;
-            padding-right: 0 !important;
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-          }
-          .meisner-month-dot { display: none !important; }
-          .meisner-month-body { padding-left: 0 !important; }
         }
       `}</style>
     </div>

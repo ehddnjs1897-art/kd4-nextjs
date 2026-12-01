@@ -78,9 +78,9 @@ const FEATURED_CLASSES = FEATURED_CLASS_NAMES
   .map((name) => CLASSES.find((c) => c.nameKo === name))
   .filter((c): c is NonNullable<typeof c> => Boolean(c))
 
-const MORE_CLASS_NAMES = ['움직임 클래스']
+// 움직임 클래스는 2026-12-01 운영 중단으로 칩에서 뺌 — 지금은 «기타 / 상담 후 결정» 하나
 const ETC_OPTION = '기타 / 상담 후 결정'
-const MORE_OPTIONS = [...MORE_CLASS_NAMES, ETC_OPTION]
+const MORE_OPTIONS: string[] = [ETC_OPTION]
 
 /* 클래스별 카드 태그 — 취미/정규 구분 */
 function classTag(cls: (typeof CLASSES)[number]): string {

@@ -210,22 +210,7 @@ const CLASS_DATA: ClassItem[] = [
     instructor: "주세빈 액팅 코치",
     isNewMemberOpen: true,
   },
-  {
-    step: "별도",
-    nameKo: "움직임 클래스",
-    category: "extra",
-    nameEn: "Movement Class",
-    quote: "몸과 마음의 연동",
-    bullets: [
-      "바디컨디셔닝 / 이완된 몸",
-      "감정 해방 / 마음과 몸의 연동"
-    ],
-    schedule: "월 3회",
-    duration: "3시간",
-    capacity: "8명",
-    price: "150,000",
-    instructor: "고서현 액팅 코치"
-  },
+  // 움직임 클래스 — 2026-12-01 대표 «지금 운영 안 함»으로 사이트에서 삭제 (다시 열면 이 자리에 복구)
   {
     step: "별도",
     nameKo: "개인 레슨",

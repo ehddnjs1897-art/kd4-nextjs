@@ -24,13 +24,11 @@ const BASIC_C = findClass('베이직 클래스')
 const MEISNER_C = findClass('마이즈너 테크닉 정규 클래스')
 const REEL_C = findClass('출연영상 클래스')
 const AUDITION_C = findClass('오디션 테크닉 클래스')
-const MOVEMENT_C = findClass('움직임 클래스')
 const PERSONAL_C = findClass('개인 레슨')
 
 /** 카카오 채널 — 수료 멤버 전용 클래스(STEP 2·3)는 상담 폼이 아니라 카카오로 신청 (2026-10-06 대표) */
 const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 
-/** 2026-11-20 대표 «움직임 클래스 내려놓고» — 별도 코스 안에서 맨 뒤로 */
 const CTA_STYLE: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '12px 0', minHeight: 44,
   background: 'var(--gold)', color: '#fff', fontWeight: 700,
@@ -38,9 +36,6 @@ const CTA_STYLE: React.CSSProperties = {
   borderRadius: 'var(--radius)', textDecoration: 'none',
   transition: 'opacity 0.2s', boxShadow: '0 4px 16px rgba(21,72,138,0.25)',
 }
-
-const MOVEMENT_LAST =(a: (typeof CLASSES)[0], b: (typeof CLASSES)[0]) =>
-  (a.nameKo === '움직임 클래스' ? 1 : 0) - (b.nameKo === '움직임 클래스' ? 1 : 0)
 
 function ClassCard({ cls, showPhoto = false, kakaoApply = false }: { cls: (typeof CLASSES)[0]; showPhoto?: boolean; kakaoApply?: boolean }) {
   // useEffect로 client-only 계산 — SSR/hydration mismatch 방지 (PROMO_DEADLINE 경계 순간)
@@ -261,7 +256,7 @@ export default function ClassesPage() {
             { key: 'step1', label: 'STEP 1', title: '신규 멤버 클래스', desc: '지금 바로 신청할 수 있어요', items: CLASSES.filter(c => c.isNewMemberOpen), photo: true, kakao: false },
             { key: 'step2', label: 'STEP 2', title: '수료 멤버 클래스', desc: '출연영상 클래스를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step2'), photo: false, kakao: true },
             { key: 'step3', label: 'STEP 3', title: '리더 클래스', desc: 'STEP 2를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step3'), photo: false, kakao: true },
-            { key: 'extra', label: 'EXTRA', title: '별도 코스', desc: '단계와 따로 운영하는 클래스예요', items: CLASSES.filter(c => c.category === 'extra').sort(MOVEMENT_LAST), photo: false, kakao: false },
+            { key: 'extra', label: 'EXTRA', title: '별도 코스', desc: '단계와 따로 운영하는 클래스예요', items: CLASSES.filter(c => c.category === 'extra'), photo: false, kakao: false },
           ].map(({ key, label, title, desc, items, photo, kakao }) => (
             <div key={key} id={`class-cards-${key}`} style={{ marginBottom: '64px', scrollMarginTop: 80 }}>
               <div style={{
@@ -320,7 +315,6 @@ export default function ClassesPage() {
                   <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>출연영상 클래스 ({REEL_C?.course ?? ''})</span><strong style={{ color: '#111111', fontWeight: 600 }}>{REEL_C?.price ?? ''}원</strong></li>
                   <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>오디션 테크닉 클래스</span><strong style={{ color: '#111111', fontWeight: 600 }}>{AUDITION_C?.price ?? ''}원</strong></li>
                   <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>개인 레슨</span><strong style={{ color: '#111111', fontWeight: 600 }}>{PERSONAL_C?.price ?? ''}원</strong></li>
-                  <li style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}><span>움직임 클래스</span><strong style={{ color: '#111111', fontWeight: 600 }}>{MOVEMENT_C?.price ?? ''}원</strong></li>
                   <li>마이즈너 정규·출연영상 클래스는 일시납 시 10만원 추가 할인.</li>
                 </ul>
               </div>

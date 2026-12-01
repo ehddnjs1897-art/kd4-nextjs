@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { Film, Clapperboard, Repeat, Check } from 'lucide-react'
 import { CLASSES } from '@/lib/classes'
 import type { FaqItem } from '@/lib/landing-faqs'
 import PageJsonLd from '@/components/seo/PageJsonLd'
@@ -13,6 +12,7 @@ import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import ClassSpecCard from '@/components/classes/ClassSpecCard'
 import ClassCrossLinks from '@/components/classes/ClassCrossLinks'
+import ClassListCard from '@/components/classes/ClassListCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const YouTubeFacade = dynamic(() => import('@/components/youtube/YouTubeFacade'))
@@ -56,37 +56,26 @@ export const metadata: Metadata = {
 
 /** 노션 원본 「출연영상 심화 클래스 안내」 안내 callout 기준 */
 const WHY_ADVANCED = [
-  {
-    Icon: Clapperboard,
-    title: '롱테이크 촬영',
-    desc: '마이즈너 테크닉과 가장 잘 어울리는 촬영 기법입니다. 컷을 나누지 않고 긴 호흡으로 찍어 영상의 퀄리티를 끌어올립니다.',
-  },
-  {
-    Icon: Repeat,
-    title: '마이즈너 테크닉 심화 훈련',
-    desc: 'DEEP Repetition · Perspective Repetition · Text Repetition. 긴 호흡 안에서 매 순간 살아있는 연기를 훈련합니다.',
-  },
-  {
-    Icon: Film,
-    title: 'AI가 모방할 수 없는 영상',
-    desc: '롱테이크 연기는 AI가 흉내 낼 수 없습니다. 미래에도 살아남는 연기 영상을 만듭니다.',
-  },
+  { h: '롱테이크 촬영', d: '컷을 나누지 않고 긴 호흡으로 촬영 · 마이즈너 테크닉과 가장 잘 어울리는 기법' },
+  { h: '마이즈너 테크닉 심화 훈련', d: 'DEEP · Perspective · Text Repetition' },
+  { h: 'AI가 모방할 수 없는 영상', d: '롱테이크 연기는 AI가 흉내 낼 수 없습니다' },
 ]
 
-/** 사전준비 — 노션 원본 그대로 */
+/** 사전준비 — 노션 원본 기준 */
 const PREP_ITEMS = [
-  '원하는 대본의 방향성·소재·키워드·레퍼런스 (첫 수업 전까지 구글독스로 전달)',
-  '독백(자유연기) 선정 및 개인 서사 분석 (첫 수업 전까지 구글독스로 전달)',
+  { h: '원하는 대본의 방향성·소재·키워드·레퍼런스', d: '첫 수업 전까지 구글독스로 전달' },
+  { h: '독백(자유연기) 선정 및 개인 서사 분석', d: '첫 수업 전까지 구글독스로 전달' },
 ]
 
-type CurriculumSession = { title: string; detail: string | null; highlight?: boolean }
-type CurriculumMonth = { month: string; emoji: string; sessions: CurriculumSession[] }
+type CurriculumSession = { title: string; detail: string | null }
+type CurriculumMonth = { month: string; theme: string; lead: string; sessions: CurriculumSession[] }
 
-/** 8회차 커리큘럼 — 노션 원본("출연영상 심화 클래스 안내") 그대로. 2개월 코스 월 4회. highlight = 촬영 회차 */
+/** 8회차 커리큘럼 — 노션 원본("출연영상 심화 클래스 안내") 그대로. 2개월 코스 월 4회. 8회차 = 촬영 */
 const CURRICULUM_MONTHS: CurriculumMonth[] = [
   {
     month: '첫째 달',
-    emoji: '🌒',
+    theme: '심화 훈련 · 장면 연기',
+    lead: '마이즈너 심화 훈련과 장면 연기',
     sessions: [
       { title: 'DEEP Repetition', detail: '레퍼런스 · 독백 서사 점검' },
       { title: 'DEEP Repetition with Monologue', detail: '파트너 선정' },
@@ -96,12 +85,13 @@ const CURRICULUM_MONTHS: CurriculumMonth[] = [
   },
   {
     month: '둘째 달',
-    emoji: '🌔',
+    theme: '대본 분석 · 장면 만들기 · 촬영',
+    lead: '대본 분석과 장면 만들기, 마지막 회차에 촬영',
     sessions: [
       { title: '대본 전달 · 대본 분석', detail: 'Perspective Repetition' },
       { title: 'Perspective Repetition · Text Repetition', detail: '장면 만들기' },
       { title: '장면 만들기', detail: null },
-      { title: '촬영', detail: '로케이션 — 파주 인근', highlight: true },
+      { title: '촬영', detail: '로케이션 — 파주 인근' },
     ],
   },
 ]
@@ -115,10 +105,10 @@ const INCLUDES = [
 
 /** 수강 유의사항 — 노션 Step4 안내 + 수강료 할인규정(04-ops/playbooks) 기준 */
 const NOTICE_ITEMS = [
-  '출연영상 클래스를 1회 이상 수료한 멤버만 신청할 수 있습니다.',
-  '정원(6명)이 모이면 개설되는 클래스입니다. 신청 인원이 적으면 개강이 미뤄질 수 있습니다.',
-  '재수강 할인·일시납 할인은 적용되지 않습니다.',
-  '제작된 영상은 KD4 액팅 스튜디오의 홍보·광고에 사용될 수 있습니다.',
+  { h: '출연영상 클래스를 1회 이상 수료한 멤버만 신청 가능' },
+  { h: '정원(6명)이 모이면 개설', d: '신청 인원이 적으면 개강이 미뤄질 수 있습니다.' },
+  { h: '재수강 할인·일시납 할인은 적용되지 않습니다' },
+  { h: '제작된 영상은 KD4 액팅 스튜디오의 홍보·광고에 사용될 수 있습니다' },
 ]
 
 const ADVANCED_FAQ: FaqItem[] = [
@@ -218,18 +208,10 @@ export default function AdvancedReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">01 — WHY ADVANCED</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>연기의 꽃, 롱테이크</h2>
-            <p className="section-desc">
-              이미 출연영상을 찍어 본 멤버가 연기 밀도를 한 단계 올리는 과정입니다. 컷 없이 이어지는 긴 호흡 안에서 매 순간 살아있는 연기를 훈련하고, 그대로 촬영합니다.
-            </p>
+            <p className="section-desc">긴 호흡 · 살아있는 연기 · 그대로 촬영</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', maxWidth: '1040px', margin: '0 auto' }}>
-            {WHY_ADVANCED.map(({ Icon, title, desc }) => (
-              <div key={title} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
-                <Icon aria-hidden={true} size={22} color="var(--navy)" strokeWidth={1.8} style={{ marginBottom: '12px' }} />
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '8px' }}>{title}</h3>
-                <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7, wordBreak: 'keep-all' }}>{desc}</p>
-              </div>
-            ))}
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard label="WHY ADVANCED" title="심화 클래스의 3가지 특징" rows={WHY_ADVANCED} bg="var(--bg2)" />
           </div>
         </div>
       </section>
@@ -263,18 +245,11 @@ export default function AdvancedReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">03 — PREPARATION</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>첫 수업 전 준비</h2>
-            <p className="section-desc">두 가지를 첫 수업 전까지 구글독스로 전달해 주세요. 이 자료가 본인 전용 시나리오의 출발점이 됩니다.</p>
+            <p className="section-desc">첫 수업 전까지 구글독스로 전달 · 본인 전용 시나리오의 출발점</p>
           </div>
-          <ol role="list" style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px', listStyle: 'none' }}>
-            {PREP_ITEMS.map((item, i) => (
-              <li key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '14px', alignItems: 'start', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px 16px' }}>
-                <span aria-hidden="true" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', background: 'var(--navy-tint-1)', borderRadius: '999px', width: '24px', height: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
-                  {i + 1}
-                </span>
-                <span style={{ fontSize: 'clamp(0.88rem, 2.1vw, 0.92rem)', color: '#111', lineHeight: 1.65, wordBreak: 'keep-all' }}>{item}</span>
-              </li>
-            ))}
-          </ol>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard label="CHECKLIST" title="구글독스로 전달할 2가지" rows={PREP_ITEMS} bg="var(--bg2)" />
+          </div>
         </div>
       </section>
 
@@ -284,56 +259,18 @@ export default function AdvancedReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">04 — CURRICULUM</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>2개월 · 8회차</h2>
-            <p className="section-desc">
-              월 4회 · 회당 {ADVANCED.duration}. 첫째 달은 심화 훈련과 장면 연기, 둘째 달은 대본 분석과 장면 만들기를 거쳐 마지막 회차에 촬영합니다.
-            </p>
+            <p className="section-desc">월 4회 · 회당 {ADVANCED.duration} · 마지막 회차에 촬영</p>
           </div>
-
-          <div className="reel-timeline" style={{ maxWidth: '820px', margin: '0 auto', position: 'relative' }}>
-            <span className="reel-timeline-line" aria-hidden="true" style={{ position: 'absolute', left: '104px', top: '12px', bottom: '12px', width: '1px', background: 'var(--border)' }} />
+          <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {CURRICULUM_MONTHS.map((m, mi) => (
-              <div key={m.month} className="reel-month" style={{ display: 'grid', gridTemplateColumns: '104px 1fr', marginBottom: mi === CURRICULUM_MONTHS.length - 1 ? 0 : 'clamp(32px, 5vw, 48px)' }}>
-                <div className="reel-month-rail" style={{ position: 'relative', textAlign: 'right', paddingRight: '28px' }}>
-                  <div aria-hidden="true" style={{ fontSize: '1.5rem', lineHeight: 1 }}>{m.emoji}</div>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', fontWeight: 700, marginTop: '10px', color: '#111' }}>{m.month}</div>
-                  <div lang="en" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--gray)', marginTop: '2px' }}>MONTH {mi + 1}</div>
-                  <span className="reel-month-dot" aria-hidden="true" style={{ position: 'absolute', right: '-4px', top: '0.5rem', width: '9px', height: '9px', borderRadius: '50%', background: 'var(--navy)', border: '2px solid var(--bg2)', boxSizing: 'content-box' }} />
-                </div>
-                <div className="reel-month-body" style={{ paddingLeft: '28px' }}>
-                  <ol role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', listStyle: 'none' }}>
-                    {m.sessions.map((s, si) => {
-                      const n = mi * 4 + si + 1
-                      return (
-                        <li
-                          key={si}
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'auto 1fr',
-                            gap: '14px',
-                            alignItems: 'start',
-                            background: s.highlight ? 'var(--navy-tint-1)' : 'var(--bg)',
-                            border: `1px solid ${s.highlight ? 'var(--navy-tint-3)' : 'var(--border)'}`,
-                            borderRadius: '10px',
-                            padding: '14px 16px',
-                          }}
-                        >
-                          <span aria-hidden="true" style={{ fontFamily: 'var(--font-display)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', background: s.highlight ? 'var(--navy-tint-2)' : 'var(--navy-tint-1)', borderRadius: '999px', width: '24px', height: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
-                            {n}
-                          </span>
-                          <span>
-                            <span style={{ display: 'block', fontSize: 'clamp(0.88rem, 2.1vw, 0.92rem)', fontWeight: 600, color: '#111', lineHeight: 1.6, wordBreak: 'keep-all' }}>
-                              <span className="sr-only">{n}회차 — </span>{s.title}
-                            </span>
-                            {s.detail && (
-                              <span style={{ display: 'block', fontSize: '0.82rem', color: 'var(--gray-light)', lineHeight: 1.65, marginTop: '4px', wordBreak: 'keep-all' }}>{s.detail}</span>
-                            )}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </div>
-              </div>
+              <ClassListCard
+                key={m.month}
+                label={`MONTH ${mi + 1}`}
+                title={`${m.month} — ${m.theme}`}
+                lead={m.lead}
+                rows={m.sessions.map((s, si) => ({ n: `${mi * 4 + si + 1}회차`, h: s.title, d: s.detail ?? undefined }))}
+                bg="var(--bg)"
+              />
             ))}
           </div>
         </div>
@@ -342,43 +279,37 @@ export default function AdvancedReelPage() {
       {/* NOTICE */}
       <section aria-label="수강 유의사항" style={{ padding: '0 0 clamp(64px, 10vw, 96px)', background: 'var(--bg2)' }}>
         <div className="container">
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1px solid var(--border)', borderLeft: '3px solid var(--navy)', borderRadius: '10px', padding: 'clamp(20px, 3.5vw, 26px)' }}>
-            <p className="section-eyebrow" lang="en" style={{ marginBottom: '12px' }}>NOTICE</p>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', color: '#111' }}>신청 전 유의사항</h2>
-            <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '16px' }}>
-              {NOTICE_ITEMS.map((item, i) => (
-                <li key={i} style={{ fontSize: 'clamp(0.86rem, 2.1vw, 0.9rem)', color: 'var(--gray-light)', lineHeight: 1.75, paddingLeft: '16px', position: 'relative', wordBreak: 'keep-all' }}>
-                  <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: '0.6em', width: '8px', height: '1px', background: 'var(--navy)' }} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <JoinCTALink
-              href="https://pf.kakao.com/_ximxdqn"
-              kind="external"
-              channel="kakao"
-              location="advanced-reel-notice"
-              label="카카오채널 문의"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                minHeight: 48,
-                padding: '12px 20px',
-                background: '#FEE500',
-                color: '#3C1E1E',
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.9rem',
-                fontWeight: 700,
-                borderRadius: 10,
-                textDecoration: 'none',
-                letterSpacing: '0.01em',
-              }}
-            >
-              <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
-              카카오채널로 문의하기
-            </JoinCTALink>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard label="NOTICE" title="신청 전 유의사항" rows={NOTICE_ITEMS} bg="var(--bg)">
+              <div style={{ marginTop: '18px' }}>
+                <JoinCTALink
+                  href="https://pf.kakao.com/_ximxdqn"
+                  kind="external"
+                  channel="kakao"
+                  location="advanced-reel-notice"
+                  label="카카오채널 문의"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    minHeight: 48,
+                    padding: '12px 20px',
+                    background: '#FEE500',
+                    color: '#3C1E1E',
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: '0.9rem',
+                    fontWeight: 700,
+                    borderRadius: 10,
+                    textDecoration: 'none',
+                    letterSpacing: '0.01em',
+                  }}
+                >
+                  <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
+                  카카오채널로 문의하기
+                </JoinCTALink>
+              </div>
+            </ClassListCard>
           </div>
         </div>
       </section>
@@ -391,14 +322,9 @@ export default function AdvancedReelPage() {
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
           <ClassSpecCard cls={ADVANCED} cardBg="var(--bg2)" options={{ extra: [{ label: '신청 자격', value: '출연영상 클래스 수료자' }] }}>
-            <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-              {ADVANCED.bullets.map((b, i) => (
-                <li key={i} style={{ fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7, paddingLeft: '16px', position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 0, top: '0.55em', width: '8px', height: '1px', background: 'var(--navy)' }} />
-                  {b}
-                </li>
-              ))}
-            </ul>
+            <div style={{ marginBottom: '20px' }}>
+              <ClassListCard rows={ADVANCED.bullets.map((h) => ({ h }))} bg="var(--bg)" />
+            </div>
             </ClassSpecCard>
         </div>
       </section>
@@ -409,19 +335,11 @@ export default function AdvancedReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">06 — INCLUDES</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>포함 사항</h2>
-            <p className="section-desc">영상 소유권은 KD4가 보유하되 멤버는 캐스팅 활동에 자유롭게 사용 가능합니다.</p>
+            <p className="section-desc">영상 소유권은 KD4 보유 · 캐스팅 활동엔 멤버가 자유롭게 사용</p>
           </div>
-          <ul role="list" style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {INCLUDES.map((text, i) => (
-              <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '8px' }}>
-                <Check aria-hidden={true} size={18} color="var(--navy)" strokeWidth={2.2} />
-                <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>
-                  <span className="sr-only">포함:</span>
-                  {text}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+            <ClassListCard label="INCLUDES" rows={INCLUDES.map((h) => ({ h }))} bg="var(--bg)" />
+          </div>
         </div>
       </section>
 
@@ -445,7 +363,7 @@ export default function AdvancedReelPage() {
               신청은 카카오채널로
             </h2>
             <p className="section-desc" style={{ marginBottom: '24px' }}>
-              출연영상 클래스를 수료한 멤버 전용 클래스라, 상담 폼 대신 카카오채널로 신청을 받습니다.
+              수료 멤버 전용이라 상담 폼 대신 카카오채널로 신청받습니다.
             </p>
             <JoinCTALink
               href="https://pf.kakao.com/_ximxdqn"
@@ -493,25 +411,6 @@ export default function AdvancedReelPage() {
 
       {/* 관련 페이지 — 6개 클래스 페이지 공통 모양 */}
       <ClassCrossLinks classes={[{ href: '/reel-production-class', label: '출연영상 클래스' }, { href: '/meisner-technique-class', label: '마이즈너 테크닉 정규 클래스' }, { href: '/one-month-reel-class', label: '출연영상 1달 완성 클래스' }]} extras={[{ href: '/acting-coaches', label: '권동원 액팅 코치' }, { href: '/benefits', label: '멤버 혜택' }]} />
-
-      <style>{`
-        @media (max-width: 640px) {
-          .reel-timeline-line { display: none !important; }
-          .reel-month { grid-template-columns: 1fr !important; }
-          .reel-month-rail {
-            text-align: left !important;
-            padding-right: 0 !important;
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-          }
-          .reel-month-dot { display: none !important; }
-          .reel-month-body { padding-left: 0 !important; }
-        }
-      `}</style>
     </div>
   )
 }
