@@ -1,55 +1,12 @@
 /* /apply 수업 신청 — 움직임·팝업·반응형만 여기. 색·글꼴은 KD4 토큰(var(--navy) 등) 그대로 */
 
-/* ── 첫 화면 사진 (천천히 바뀌는 수업 사진) ───────────────────── */
+/* ── 첫 화면 사진 (허락된 사진 한 장) ─────────────────────────── */
 .hero {
   position: relative;
   aspect-ratio: 16 / 9;
   border-radius: 20px;
   overflow: hidden;
   background: #1d2733;
-}
-.heroImg {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-.heroImgOn {
-  opacity: 1;
-}
-.heroShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 18, 30, 0) 38%, rgba(10, 18, 30, 0.72) 100%);
-  pointer-events: none;
-}
-.heroCaption {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  right: 76px;
-  color: #fff;
-  font-size: 13px;
-  line-height: 1.4;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-}
-.dots {
-  position: absolute;
-  right: 14px;
-  bottom: 16px;
-  display: flex;
-  gap: 6px;
-}
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.5);
-  transition: width 0.4s ease, background 0.4s ease;
-}
-.dotOn {
-  width: 18px;
-  background: #fff;
 }
 
 /* ── 신청 순서 그림 (1 → 2 → 3) ───────────────────────────── */
@@ -144,10 +101,17 @@
     box-shadow: 0 4px 16px rgba(21, 72, 138, 0.12);
   }
 }
-.newsPhoto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: #e6e4da;
+.newsBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  background: #e9eef6;
+  color: var(--navy);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* ── 공통: 키보드 초점 ───────────────────────────────────── */
@@ -327,8 +291,6 @@
 
 /* 움직임 줄이기 설정을 켠 분에게는 움직임 없이 */
 @media (prefers-reduced-motion: reduce) {
-  .heroImg,
-  .dot,
   .newsCard,
   .tile,
   .day {

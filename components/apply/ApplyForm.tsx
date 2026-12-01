@@ -5,7 +5,7 @@
  * 질문·클래스·이번 달 소식은 lib/apply-config.ts 에서만 고친다. 클래스 자세한 설명은 lib/classes.ts 그대로.
  * 톤: Apple식 카드 리스트 (흰 카드 · 얇은 구분선 · 네이비 한 색) + 수업 사진 · 순서 그림 · 팝업
  */
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import Image from 'next/image'
 import s from './apply.module.css'
 import Sheet from './Sheet'
@@ -15,6 +15,8 @@ import {
   APPLY_YEAR_MONTH,
   APPLY_DEADLINE_LABEL,
   APPLY_DETAIL_URL,
+  APPLY_HERO_PHOTO,
+  APPLY_OK_PHOTOS,
   APPLY_NEWS,
   type ApplyNews,
   CLASS_OPTIONS,
@@ -33,7 +35,7 @@ import {
 
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
-interface ClassRow extends Option { photo?: string; tile?: string; detailClass?: string; detailNews?: string }
+interface ClassRow extends Option { tile?: string; detailClass?: string; detailNews?: string }
 type Detail = { kind: 'class'; item: ClassItem } | { kind: 'news'; item: ApplyNews } | { kind: 'path' }
 
 const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
@@ -47,7 +49,7 @@ const TRACKS: { value: Track; label: string }[] = [
 const opts = (list: readonly string[]): Option[] => list.map((v) => ({ value: v }))
 const classRows = (t: 'new' | 'member'): ClassRow[] =>
   CLASS_OPTIONS.filter((c) => c.tracks.includes(t)).map((c) => ({
-    value: c.name, note: c.note, photo: c.photo, tile: c.tile, detailClass: c.detailClass, detailNews: c.detailNews,
+    value: c.name, note: c.note, tile: c.tile, detailClass: c.detailClass, detailNews: c.detailNews,
   }))
 
 const NEW_CLASS_ROWS: ClassRow[] = [
@@ -56,7 +58,8 @@ const NEW_CLASS_ROWS: ClassRow[] = [
 ]
 const MEMBER_CLASS_ROWS: ClassRow[] = [{ value: KEEP_GOING, tile: '유지' }, ...classRows('member')]
 
-const HERO_PHOTOS = CLASSES.filter((c) => c.photo).map((c) => ({ src: c.photo as string, name: c.nameKo }))
+/** 허락된 사진만 화면에 (lib/apply-config.ts APPLY_OK_PHOTOS) */
+const okPhoto = (src?: string): src is string => Boolean(src && APPLY_OK_PHOTOS.includes(src))
 const [, MONTH] = APPLY_YEAR_MONTH.split('-')
 
 export default function ApplyForm() {
@@ -228,13 +231,10 @@ export default function ApplyForm() {
         <>
           <p style={st.caption}>이번 달 소식 <span style={st.opt}>눌러서 자세히 보기</span></p>
           <div className={s.newsGrid}>
-            {APPLY_NEWS.map((n, i) => (
+            {APPLY_NEWS.map((n) => (
               <button key={n.key} type="button" className={s.newsCard} onClick={() => setDetail({ kind: 'news', item: n })}
                 aria-haspopup="dialog">
-                <span className={s.newsPhoto}>
-                  <Image src={n.photo} alt="" fill sizes="(max-width: 560px) 50vw, 270px" priority={i < 2}
-                    style={{ objectFit: 'cover', objectPosition: n.photo.includes('headshot') ? 'center 22%' : 'center' }} />
-                </span>
+                <span className={s.newsBadge} aria-hidden="true">{n.badge}</span>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '11px 12px 13px' }}>
                   <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', lineHeight: 1.35, wordBreak: 'keep-all' }}>{n.title}</span>
                   <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.45, wordBreak: 'keep-all' }}>{n.short}</span>
@@ -435,30 +435,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** 수업 사진이 천천히 바뀌는 첫 화면 — 움직임 줄이기 설정이면 첫 장만 */
+/** 첫 화면 사진 한 장 — 허락된 사진일 때만 */
 function Hero() {
-  const [idx, setIdx] = useState(0)
-  useEffect(() => {
-    if (HERO_PHOTOS.length < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => {
-      if (!document.hidden) setIdx((i) => (i + 1) % HERO_PHOTOS.length)
-    }, 4500)
-    return () => clearInterval(t)
-  }, [])
-  if (HERO_PHOTOS.length === 0) return null
+  if (!okPhoto(APPLY_HERO_PHOTO.src)) return null
   return (
-    <div className={s.hero} role="img" aria-label="KD4 수업 현장 사진">
-      {HERO_PHOTOS.map((p, i) => (
-        <div key={p.src} className={`${s.heroImg} ${i === idx ? s.heroImgOn : ''}`} aria-hidden="true">
-          <Image src={p.src} alt="" fill sizes="(max-width: 600px) 100vw, 560px" priority={i === 0} style={{ objectFit: 'cover' }} />
-        </div>
-      ))}
-      <div className={s.heroShade} aria-hidden="true" />
-      <p className={s.heroCaption} aria-hidden="true">{HERO_PHOTOS[idx].name}</p>
-      <div className={s.dots} aria-hidden="true">
-        {HERO_PHOTOS.map((p, i) => <span key={p.src} className={`${s.dot} ${i === idx ? s.dotOn : ''}`} />)}
-      </div>
+    <div className={s.hero}>
+      <Image src={APPLY_HERO_PHOTO.src} alt={APPLY_HERO_PHOTO.alt} fill sizes="(max-width: 600px) 100vw, 560px" priority style={{ objectFit: 'cover' }} />
     </div>
   )
 }
@@ -589,7 +571,7 @@ function ClassGroup({ caption, rows, selected, onPick, onInfo, onPath }: {
                 <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
                   className={s.focusable} style={{ ...st.rowBtn, flex: 1, minWidth: 0, gap: 12, paddingRight: hasInfo ? 4 : 16 }}>
                   <Check on={on} />
-                  <Thumb photo={r.photo} tile={r.tile} />
+                  <Thumb tile={r.tile} />
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 16, color: 'var(--white)', lineHeight: 1.4, wordBreak: 'keep-all' }}>{r.value}</span>
                     {r.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{r.note}</span>}
@@ -615,17 +597,9 @@ function ClassGroup({ caption, rows, selected, onPick, onInfo, onPath }: {
   )
 }
 
-function Thumb({ photo, tile }: { photo?: string; tile?: string }) {
-  const box: React.CSSProperties = { position: 'relative', flexShrink: 0, width: 64, height: 44, borderRadius: 8, overflow: 'hidden' }
-  if (photo) {
-    return (
-      <span style={{ ...box, background: '#E6E4DA' }} aria-hidden="true">
-        <Image src={photo} alt="" fill sizes="64px" style={{ objectFit: 'cover' }} />
-      </span>
-    )
-  }
+function Thumb({ tile }: { tile?: string }) {
   return (
-    <span aria-hidden="true" style={{ ...box, background: '#E9EEF6', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+    <span aria-hidden="true" style={{ flexShrink: 0, width: 52, height: 40, borderRadius: 8, background: '#E9EEF6', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
       {tile ?? ''}
     </span>
   )
@@ -670,7 +644,7 @@ function ClassDetail({ item }: { item: ClassItem }) {
   ].filter((f): f is [string, string] => Boolean(f[1]))
   return (
     <>
-      {item.photo && (
+      {okPhoto(item.photo) && (
         <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', marginBottom: 16, background: '#E6E4DA' }}>
           <Image src={item.photo} alt={item.photoAlt ?? item.nameKo} fill sizes="(max-width: 560px) 100vw, 472px" style={{ objectFit: 'cover' }} />
         </div>
@@ -706,11 +680,6 @@ function ClassDetail({ item }: { item: ClassItem }) {
 function NewsDetail({ item }: { item: ApplyNews }) {
   return (
     <>
-      {!item.coach || item.photo !== item.coach.photo ? (
-        <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', marginBottom: 16, background: '#E6E4DA' }}>
-          <Image src={item.photo} alt={item.photoAlt} fill sizes="(max-width: 560px) 100vw, 472px" style={{ objectFit: 'cover' }} />
-        </div>
-      ) : null}
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px' }}>
         {item.lines.map((l) => (
           <li key={l} style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--white)', lineHeight: 1.6, padding: '5px 0', wordBreak: 'keep-all' }}>
@@ -734,9 +703,11 @@ function NewsDetail({ item }: { item: ApplyNews }) {
           <p style={st.caption}>진행 코치</p>
           <div style={{ ...st.card, padding: 16 }}>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ position: 'relative', flexShrink: 0, width: 72, height: 90, borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
-                <Image src={item.coach.photo} alt={item.coach.name} fill sizes="72px" style={{ objectFit: 'cover' }} />
-              </span>
+              {okPhoto(item.coach.photo) && (
+                <span style={{ position: 'relative', flexShrink: 0, width: 72, height: 90, borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
+                  <Image src={item.coach.photo} alt={item.coach.name} fill sizes="72px" style={{ objectFit: 'cover' }} />
+                </span>
+              )}
               <span>
                 <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{item.coach.name}</span>
                 <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 3 }}>{item.coach.role}</span>
@@ -749,18 +720,6 @@ function NewsDetail({ item }: { item: ApplyNews }) {
             </ul>
           </div>
         </>
-      )}
-      {item.gallery && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 18 }}>
-          {item.gallery.map((g) => (
-            <figure key={g.src} style={{ margin: 0 }}>
-              <span style={{ position: 'relative', display: 'block', aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
-                <Image src={g.src} alt={g.alt} fill sizes="(max-width: 560px) 50vw, 232px" style={{ objectFit: 'cover' }} />
-              </span>
-              <figcaption style={{ fontSize: 12, color: 'var(--gray)', marginTop: 6 }}>{g.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
       )}
       {APPLY_DETAIL_URL && (
         <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}

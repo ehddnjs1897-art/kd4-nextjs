@@ -28,22 +28,30 @@ export const APPLY_DETAIL_URL: string | null = 'https://puzzle-pick-ffc.notion.s
 
 /**
  * 이번 달 소식 — 카드 한 장씩, 누르면 자세한 내용이 팝업으로 뜬다.
- * photo 는 public/ 아래 경로. 금액은 적지 않는다(노션 안내 페이지가 기준).
+ * 카드 위에는 사진 대신 큰 글자(badge). 금액은 적지 않는다(노션 안내 페이지가 기준).
  */
+
+/**
+ * 이 페이지에 써도 되는 사진 — 이 목록에 있는 것만 화면에 나온다.
+ * 대표 12/2: «사진 이상한 거, 적절하지 않은 거 올리지 마»
+ *  → 뒷모습·말하다 찍힌 얼굴·초점 나간 사람·외부 단체사진·어수선한 방 사진은 넣지 않는다.
+ */
+export const APPLY_OK_PHOTOS: string[] = ['/class-photos/reel-1120.jpg', '/apply/coach-headshot.webp']
+
+/** 첫 화면 사진 한 장 */
+export const APPLY_HERO_PHOTO = { src: '/class-photos/reel-1120.jpg', alt: 'KD4 출연영상 클래스 촬영 현장' }
 export interface ApplyNews {
   key: string
   title: string
   short: string
-  photo: string
-  photoAlt: string
+  /** 카드 위 큰 글자 */
+  badge: string
   /** 팝업 본문 — 한 줄씩 */
   lines: string[]
   /** 팝업 안 흐름 그림 (화살표로 이어짐) */
   flow?: string[]
   /** 팝업 안 코치 소개 */
   coach?: { name: string; role: string; photo: string; career: string[] }
-  /** 팝업 아래 사진 몇 장 */
-  gallery?: { src: string; alt: string; caption: string }[]
 }
 
 const COACH_LEE = {
@@ -58,18 +66,13 @@ const COACH_LEE = {
   ],
 }
 
-const COACH_GALLERY = [
-  { src: '/apply/coach-uk-class.webp', alt: '이인영 코치의 영국 수업 현장 단체 사진', caption: '영국 수업 현장' },
-  { src: '/apply/coach-korea-workshop.webp', alt: '이인영 코치의 한국 워크숍 현장', caption: '한국 워크숍 현장 (2026)' },
-]
 
 export const APPLY_NEWS: ApplyNews[] = [
   {
     key: 'meisner6',
     title: '마이즈너 정규 6기',
     short: '특별 클래스 · 12/28(월) 개강',
-    photo: '/apply/coach-headshot.webp',
-    photoAlt: '이인영 액팅코치',
+    badge: '6기',
     lines: [
       '영국에서 마이즈너 테크닉 헤드코치로 활동하는 이인영 코치님이 직접 진행하는 특별 클래스예요.',
       '12월 28일(월) 개강 · 매주 월 18:00~21:00',
@@ -78,14 +81,12 @@ export const APPLY_NEWS: ApplyNews[] = [
       '기수제 원팀 수업이라 중간 드랍은 어려워요.',
     ],
     coach: COACH_LEE,
-    gallery: COACH_GALLERY,
   },
   {
     key: 'leader4',
     title: '리더클래스 시즌4',
     short: '테스트 8주 · 이인영 코치 워크숍',
-    photo: '/class-photos/leader-1120.jpg',
-    photoAlt: '리더클래스 — 멤버들 앞에서 장면 연기를 하는 멤버',
+    badge: '시즌4',
     lines: [
       '테스트 기간 8주를 이인영 코치님 워크숍으로 진행해요. (씬 연기 포함)',
       '매주 화 18:00',
@@ -98,8 +99,7 @@ export const APPLY_NEWS: ApplyNews[] = [
     key: 'coach',
     title: '액팅코치 육성 과정',
     short: '신설 · 오직 1기수',
-    photo: '/apply/coach-uk-class.webp',
-    photoAlt: '이인영 코치의 영국 수업 현장 단체 사진',
+    badge: '신설',
     lines: [
       '영국 로열 센트럴 드라마 스쿨의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 코치님이 진행해요.',
       '12주 · 총 36시간 (주 1회 3시간)',
@@ -113,8 +113,7 @@ export const APPLY_NEWS: ApplyNews[] = [
     key: 'reel1m',
     title: '출연영상 1달 클래스',
     short: '조건 맞으면 3만 원 할인',
-    photo: '/class-photos/reel-1120.jpg',
-    photoAlt: '출연영상 클래스 — 카메라 앞에서 연기하는 멤버',
+    badge: '1달',
     lines: [
       '1달 클래스를 고퀄리티 영상 제작으로 강화했어요.',
       '다른 수업과 동시수강하거나, 1년 이상 수강한 멤버는 각 3만 원 할인돼요.',
@@ -132,9 +131,7 @@ export interface ApplyClassOption {
   note?: string
   /** 어느 구분에서 보일지 */
   tracks: ApplyTrack[]
-  /** 목록 작은 사진 (public/ 경로) — 없으면 글자 타일 */
-  photo?: string
-  /** 사진 없을 때 타일 글자 */
+  /** 목록 왼쪽 작은 글자 타일 */
   tile?: string
   /** ⓘ 자세히 — lib/classes.ts 의 nameKo */
   detailClass?: string
@@ -143,15 +140,15 @@ export interface ApplyClassOption {
 }
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
-  { name: '베이직 클래스', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], photo: '/class-photos/basic-1120.jpg', detailClass: '베이직 클래스' },
-  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], photo: '/class-photos/meisner-repetition-1120.jpg', detailNews: 'meisner6' },
-  { name: '출연영상 클래스', tracks: ['new', 'member'], photo: '/class-photos/reel-1120.jpg', detailClass: '출연영상 클래스' },
-  { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: 'STEP 2', detailClass: '출연영상 심화 클래스' },
+  { name: '베이직 클래스', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
+  { name: '출연영상 클래스', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
   { name: '출연영상 1달 완성 클래스', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
-  { name: '액터스 리더 클래스 시즌4', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'], photo: '/class-photos/leader-1120.jpg', detailNews: 'leader4' },
-  { name: '오디션 테크닉 클래스', tracks: ['member'], photo: '/class-photos/audition-1120.jpg', detailClass: '오디션 테크닉 클래스' },
+  { name: '액터스 리더 클래스 시즌4', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
+  { name: '오디션 테크닉 클래스', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
   { name: '개인 레슨', note: '1:1', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
-  { name: '마이즈너 테크닉 액팅코치 육성 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'], photo: '/apply/coach-uk-class.webp', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 액팅코치 육성 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
 ]
 
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */
