@@ -155,7 +155,7 @@ const CLASS_DATA: ClassItem[] = [
     ],
     schedule: "상시",
     duration: "영상 제작 전용",
-    capacity: "소수정예",
+    capacity: "제한 없음 (팀 매칭)", // 2026-12-02 대표 «1달클래스는 팀매칭이라 정원없어»
     price: "400,000",
     // 2026-11-10 대표 «1달 영상반은 43만원으로» — 월 단위가 아닌 1회 비용
     nextPrice: "430,000",
