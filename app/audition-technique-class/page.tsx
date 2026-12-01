@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { CLASSES, SEBIN } from '@/lib/classes'
 import PageJsonLd from '@/components/seo/PageJsonLd'
+import JoinCTALink from '@/components/join/JoinCTALink'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 import { LAST_UPDATED } from '@/lib/last-updated'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
@@ -19,9 +21,9 @@ const PAGE_URL = `${SITE_URL}/audition-technique-class`
 const AUDITION = CLASSES.find((c) => c.nameKo === '오디션 테크닉 클래스')!
 
 export const metadata: Metadata = {
-  title: '주세빈 액팅코치의 오디션 테크닉 A to Z',
+  title: '주세빈 액팅 코치의 오디션 테크닉 A to Z',
   description:
-    `드라마 주연 배우 주세빈 액팅코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 4회·회당 4시간, 월 ${wonOf('오디션 테크닉 클래스')}. 서울 신촌 이대역 도보 3분 KD4 액팅 스튜디오.`,
+    `드라마 주연 배우 주세빈 액팅 코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 4회·회당 4시간, 월 ${wonOf('오디션 테크닉 클래스')}. 서울 신촌 이대역 도보 3분 KD4 액팅 스튜디오.`,
   keywords: [
     '오디션 테크닉',
     '오디션 준비',
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: PAGE_URL,
     title: '오디션 테크닉 클래스 | KD4 액팅 스튜디오',
-    description: `주세빈 액팅코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 4회·회당 4시간, 월 ${wonOf('오디션 테크닉 클래스')}.`,
+    description: `주세빈 액팅 코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 4회·회당 4시간, 월 ${wonOf('오디션 테크닉 클래스')}.`,
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: '오디션 테크닉 클래스 — KD4 액팅 스튜디오', type: 'image/jpeg' }],
     locale: 'ko_KR',
     siteName: 'KD4 액팅 스튜디오',
@@ -47,7 +49,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: '오디션 테크닉 클래스 | KD4 액팅 스튜디오',
-    description: `주세빈 액팅코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 ${wonOf('오디션 테크닉 클래스')}.`,
+    description: `주세빈 액팅 코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드. 정원 6명 소수정예, 월 ${wonOf('오디션 테크닉 클래스')}.`,
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: '오디션 테크닉 클래스 — KD4 액팅 스튜디오', type: 'image/jpeg' }],
   },
 }
@@ -56,15 +58,6 @@ export const metadata: Metadata = {
 
 
 
-// 렌더 때 계산 — 모듈 상수로 두면 1/1 가격 전환(lib/classes.ts)이 서버 재시작 전까지 안 보인다
-const specItems = (): { label: string; value: string; note?: string; noteAccent?: boolean }[] => [
-  // 2026-09-17 대표 확정 — 매주 화요일 12:00~16:00 (상담정리문자_발송.md §오디션 테크닉)
-  { label: '일정', value: `매주 화요일 12:00~16:00 · ${AUDITION.schedule}` },
-  { label: '시간', value: `회당 ${AUDITION.duration}`, note: '*인원에 따라 유동적' },
-  { label: '정원', value: `${AUDITION.capacity} (소수정예)` },
-  { label: '월 수강료', value: `₩${AUDITION.price}`, note: AUDITION.priceChangeNote, noteAccent: true },
-  { label: '액팅 코치', value: AUDITION.instructor ?? '' },
-]
 
 const cardStyle: React.CSSProperties = {
   background: 'var(--bg)',
@@ -95,7 +88,7 @@ export default function AuditionTechniqueClassPage() {
             idPath: '/audition-technique-class#webpage',
             url: PAGE_URL,
             name: '오디션 테크닉 클래스 | KD4 액팅 스튜디오',
-            description: '드라마 주연 배우 주세빈 액팅코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드.',
+            description: '드라마 주연 배우 주세빈 액팅 코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드.',
             mainEntity: { '@id': `${PAGE_URL}#course-audition-technique-class` },
             dateModified: LAST_UPDATED.audition,
             speakableCssSelectors: ['h1', '.section-desc', '.faq-answer'],
@@ -108,32 +101,31 @@ export default function AuditionTechniqueClassPage() {
       {/* ===== HERO ===== */}
       <section aria-label="오디션 테크닉 클래스 소개" style={{ padding: 'clamp(72px, 12vw, 110px) 24px clamp(48px, 9vw, 80px)', background: 'var(--navy)', color: '#fff', textAlign: 'center' }}>
         <div className="container" style={{ maxWidth: '760px' }}>
-          <p className="section-eyebrow" style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '16px' }}>
-            <span lang="en">{AUDITION.step} · {AUDITION.nameEn}</span>
+          <p className="section-eyebrow" lang="en" style={{ color: 'rgba(255,255,255,0.75)', marginBottom: '16px' }}>
+            STEP 01 · AUDITION TECHNIQUE
           </p>
           <h1 className="section-title-serif" style={{ color: '#fff', fontSize: 'clamp(1.7rem, 4.5vw, 2.8rem)', lineHeight: 1.35, marginBottom: '16px', wordBreak: 'keep-all' }}>
             오디션 테크닉 클래스
           </h1>
           <p className="section-desc" style={{ color: 'rgba(255,255,255,0.9)', maxWidth: '640px', margin: '0 auto' }}>
-            드라마 주연 배우 주세빈 액팅코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드를 함께 훈련합니다.
+            드라마 주연 배우 주세빈 액팅 코치의 오디션 테크닉 A to Z. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드를 함께 훈련합니다.
           </p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '32px' }}>
+            <JoinCTALink href="#form" location="audition-hero" label="무료 상담 신청" className="btn-primary" style={{ background: '#fff', color: 'var(--navy)' }}>
+              무료 상담 신청
+            </JoinCTALink>
+            <JoinCTALink href="https://pf.kakao.com/_ximxdqn" kind="external" channel="kakao" location="audition-hero" label="카카오 채널 문의" className="btn-outline" style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'rgba(255,255,255,0.95)' }}>
+              카카오 채널 문의
+            </JoinCTALink>
+          </div>
         </div>
       </section>
 
       {/* ===== 한눈에 ===== */}
       <section aria-label="오디션 테크닉 클래스 한눈에" style={{ padding: 'clamp(48px, 8vw, 72px) 0 clamp(24px, 4vw, 32px)', background: 'var(--bg)' }}>
         <div className="container" style={{ maxWidth: '760px' }}>
-          <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', margin: 0 }}>
-            {specItems().map((s) => (
-              <div key={s.label} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px 18px' }}>
-                <dt style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '6px' }}>{s.label}</dt>
-                <dd style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: '0.95rem', color: '#111', wordBreak: 'keep-all' }}>
-                  {s.value}
-                  {s.note && <span style={{ display: 'block', marginTop: 4, fontSize: '0.78rem', color: s.noteAccent ? 'var(--navy)' : 'var(--gray)', fontWeight: s.noteAccent ? 600 : undefined }}>{s.note}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* 2026-09-17 대표 확정 — 매주 화요일 12:00–16:00 · 회당 4시간은 인원에 따라 유동적 */}
+          <ClassSpecCard cls={AUDITION} options={{ schedule: '매주 화요일 12:00–16:00', durationNote: '*인원에 따라 유동적' }} />
         </div>
       </section>
 
@@ -141,7 +133,7 @@ export default function AuditionTechniqueClassPage() {
       <section aria-label="누구를 위한 클래스인가" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
         <div className="container" style={{ maxWidth: '760px' }}>
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-            <p className="section-eyebrow"><span lang="en">FOR WHOM</span></p>
+            <p className="section-eyebrow" lang="en">01 — WHO</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>이런 분께 추천합니다</h2>
           </div>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '10px' }}>
@@ -159,7 +151,7 @@ export default function AuditionTechniqueClassPage() {
       <section aria-label="오디션 테크닉 A to Z" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg)' }}>
         <div className="container" style={{ maxWidth: '860px' }}>
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-            <p className="section-eyebrow"><span lang="en">CURRICULUM</span></p>
+            <p className="section-eyebrow" lang="en">02 — CURRICULUM</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>오디션 테크닉 A to Z</h2>
             <p className="section-desc" style={{ maxWidth: '620px', margin: '0 auto' }}>
               모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드.
@@ -194,7 +186,7 @@ export default function AuditionTechniqueClassPage() {
       <section aria-label="액팅 코치 소개" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
         <div className="container" style={{ maxWidth: '760px' }}>
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <p className="section-eyebrow"><span lang="en">COACH</span></p>
+            <p className="section-eyebrow" lang="en">03 — INSTRUCTOR</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>액팅 코치</h2>
           </div>
           <div style={{ ...cardStyle, display: 'grid', gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr)', gap: 'clamp(20px, 4vw, 32px)', alignItems: 'start' }} className="audition-coach">
@@ -245,7 +237,7 @@ export default function AuditionTechniqueClassPage() {
       <section aria-label="참여 배우 후기" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg)' }}>
         <div className="container" style={{ maxWidth: '860px' }}>
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-            <p className="section-eyebrow"><span lang="en">REVIEWS</span></p>
+            <p className="section-eyebrow" lang="en">04 — REVIEWS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>참여 배우 후기</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
@@ -263,7 +255,7 @@ export default function AuditionTechniqueClassPage() {
       <section aria-label="자주 묻는 질문" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
         <div className="container">
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
-            <p className="section-eyebrow"><span lang="en">FAQ</span></p>
+            <p className="section-eyebrow" lang="en">FAQ</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>자주 묻는 질문</h2>
           </div>
           <FaqAccordion items={AUDITION_FAQ} />
@@ -274,11 +266,14 @@ export default function AuditionTechniqueClassPage() {
       <section id="form" aria-label="무료 상담 신청" style={{ scrollMarginTop: '80px', padding: 'clamp(56px, 9vw, 80px) 0', background: 'var(--bg)' }}>
         <div className="container">
           <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <p className="section-eyebrow">무료 상담 신청</p>
               <h2 className="section-title-serif" style={{ fontSize: 'clamp(1.4rem, 3.6vw, 1.9rem)', marginBottom: '8px' }}>
-                오디션 테크닉 클래스 상담 신청
+                오디션 테크닉 클래스 상담
               </h2>
-              <p className="section-desc">이름과 연락처만 남겨주시면 24시간 이내 연락드립니다.</p>
+              <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7 }}>
+                이름·연락처만 남기시면 24시간 이내 SMS로 연락드립니다.
+              </p>
             </div>
             <JoinForm initialClass="오디션 테크닉 클래스" />
           </div>

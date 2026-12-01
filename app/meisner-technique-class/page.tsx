@@ -10,6 +10,7 @@ import JoinCTALink from '@/components/join/JoinCTALink'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
 import { MEISNER_PILLARS as PILLARS, MEISNER_GOALS as CLASS_GOALS, MEISNER_CURRICULUM as CURRICULUM_MONTHS, MEISNER_NOTICE as NOTICE_ITEMS, MEISNER_QUOTES as OPEN_CLASS_QUOTES } from '@/lib/class-landing-content'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const JoinForm = dynamic(() => import('@/components/contact/JoinForm'))
@@ -250,27 +251,7 @@ export default function MeisnerPage() {
           </div>
 
           {/* 클래스 기본 정보 */}
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 700, marginBottom: '4px' }}>{MAIN_CLASS.nameKo}</p>
-            <p lang="en" style={{ fontSize: '0.78rem', color: 'var(--gray)', letterSpacing: '0.08em', marginBottom: '20px' }}>{MAIN_CLASS.nameEn}</p>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              {[
-                { label: '일정', value: MAIN_CLASS.schedule },
-                { label: '시간', value: MAIN_CLASS.duration },
-                { label: '정원', value: MAIN_CLASS.capacity },
-                { label: '코스', value: MAIN_CLASS.course ?? '4개월' },
-                { label: '월 수강료', value: `₩${MAIN_CLASS.originalPrice ?? MAIN_CLASS.price}` },
-              ].map((info) => (
-                <div key={info.label}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
-                  <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>{info.value}</span>
-                </div>
-              ))}
-            </div>
-            {MAIN_CLASS.priceChangeNote && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--navy)', fontWeight: 600, marginTop: '12px', lineHeight: 1.5, wordBreak: 'keep-all' }}>{MAIN_CLASS.priceChangeNote}</p>
-            )}
-          </div>
+          <ClassSpecCard cls={MAIN_CLASS} options={{ schedule: `${MAIN_CLASS.schedule} · 요일은 기수별 상이`, extra: [{ label: '낮반', value: '12:00–16:00' }, { label: '저녁반', value: '18:00–22:00' }] }} />
         </div>
       </section>
 
@@ -447,13 +428,13 @@ export default function MeisnerPage() {
             <div style={{ textAlign: 'center', marginBottom: '24px' }}>
               <p className="section-eyebrow">무료 상담 신청</p>
               <h2 className="section-title-serif" style={{ fontSize: 'clamp(1.4rem, 3.6vw, 1.9rem)', marginBottom: '8px' }}>
-                마이즈너 테크닉 정규 클래스 등록 상담
+                마이즈너 테크닉 정규 클래스 상담
               </h2>
               <p style={{ fontSize: '0.88rem', color: 'var(--gray-light)', lineHeight: 1.7 }}>
                 이름·연락처만 남기시면 24시간 이내 SMS로 연락드립니다.
               </p>
             </div>
-            <JoinForm />
+            <JoinForm initialClass={MAIN_CLASS.nameKo} />
           </div>
         </div>
       </section>

@@ -193,7 +193,7 @@ const CLASS_DATA: ClassItem[] = [
     nameEn: "Audition Technique Class",
     quote: "캐스팅 관계자의 시선을 멈추게 할 독백 만들기",
     bullets: [
-      "배우 브랜딩, 에티튜드 만들기",
+      "배우 브랜딩, 애티튜드 만들기",
       "오디션 독백 만들기 / 오디션 테크닉",
       "캐스팅 연계",
       "독백 영상 촬영 제공"

@@ -12,6 +12,7 @@ import JoinCTALink from '@/components/join/JoinCTALink'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const YouTubeFacade = dynamic(() => import('@/components/youtube/YouTubeFacade'))
@@ -309,9 +310,7 @@ export default function OneMonthReelPage() {
             <p className="section-eyebrow" lang="en">04 — DETAILS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 700, marginBottom: '4px' }}>{ONE_MONTH.nameKo}</p>
-            <p lang="en" style={{ fontSize: '0.78rem', color: 'var(--gray)', letterSpacing: '0.08em', marginBottom: '20px' }}>{ONE_MONTH.nameEn}</p>
+          <ClassSpecCard cls={ONE_MONTH} options={{ course: '1개월', extra: [{ label: '촬영 형식', value: '컷 편집 / 롱테이크 택 1' }, { label: '신청 자격', value: '마이즈너 정규·출연영상 수료자' }] }}>
             <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
               {ONE_MONTH.bullets.map((b, i) => (
                 <li key={i} style={{ fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7, paddingLeft: '16px', position: 'relative' }}>
@@ -320,25 +319,7 @@ export default function OneMonthReelPage() {
                 </li>
               ))}
             </ul>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              {[
-                { label: '기간', value: '1개월' },
-                { label: '일정', value: ONE_MONTH.schedule },
-                { label: '정원', value: ONE_MONTH.capacity },
-                { label: '촬영 형식', value: '컷 편집 / 롱테이크 택 1' },
-                { label: '클래스 비용', value: `₩${ONE_MONTH.price}` },
-                { label: '신청 자격', value: '마이즈너 정규·출연영상 수료자' },
-              ].map((info) => (
-                <div key={info.label}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
-                  <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>{info.value}</span>
-                </div>
-              ))}
-            </div>
-            {ONE_MONTH.priceChangeNote && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--navy)', fontWeight: 600, marginTop: '12px', lineHeight: 1.5, wordBreak: 'keep-all' }}>{ONE_MONTH.priceChangeNote}</p>
-            )}
-          </div>
+            </ClassSpecCard>
         </div>
       </section>
 

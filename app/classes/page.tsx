@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { CLASSES, PROMO_DEADLINE } from '@/lib/classes'
+import { isMonthlyPrice, durationText, courseText } from '@/components/classes/ClassSpecCard'
 
 import { analytics } from '@/lib/analytics'
 
@@ -134,9 +135,9 @@ function ClassCard({ cls, showPhoto = false, kakaoApply = false }: { cls: (typeo
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           {[
             { label: '일정', value: cls.schedule },
-            { label: '시간', value: cls.duration },
+            { label: '시간', value: durationText(cls.duration) },
             { label: '정원', value: cls.capacity },
-            ...(cls.course ? [{ label: '코스', value: cls.course }] : []),
+            ...(cls.course ? [{ label: '코스', value: courseText(cls.course) }] : []),
           ].map(info => (
             <div key={info.label}>
               <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
@@ -147,7 +148,7 @@ function ClassCard({ cls, showPhoto = false, kakaoApply = false }: { cls: (typeo
 
         {/* 가격 */}
         <div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--gray)', letterSpacing: '0.06em' }}>월 수강료</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--gray)', letterSpacing: '0.06em' }}>{isMonthlyPrice(cls) ? '월 수강료' : '클래스 비용'}</span>
           {cls.originalPrice && (
             <p style={{ margin: '4px 0 0', lineHeight: 1 }}>
               <span className="sr-only">(이전 가격)</span><span style={{ fontSize: '0.78rem', color: 'var(--gray)', textDecoration: 'line-through' }}>₩{cls.originalPrice}</span>
@@ -168,7 +169,7 @@ function ClassCard({ cls, showPhoto = false, kakaoApply = false }: { cls: (typeo
               fontWeight: 900, color: cls.originalPrice ? 'var(--navy)' : 'var(--white)',
               lineHeight: 1, letterSpacing: '-0.02em',
             }}>₩{cls.price}</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--gray)', marginLeft: '2px' }}>/월</span>
+            {isMonthlyPrice(cls) && <span style={{ fontSize: '0.75rem', color: 'var(--gray)', marginLeft: '2px' }}>/월</span>}
           </p>
           {cls.promoLabel && !isPromoExpired && (
             <p style={{ fontSize: '0.75rem', color: 'var(--gold)', fontWeight: 600, marginTop: '4px' }}>{cls.promoLabel}</p>
@@ -258,7 +259,7 @@ export default function ClassesPage() {
               카드는 PC 2열(한 줄에 2장)·모바일 1열. 흐리게(opacity) 처리하던 것도 없앰 */}
           {[
             { key: 'step1', label: 'STEP 1', title: '신규 멤버 클래스', desc: '지금 바로 신청할 수 있어요', items: CLASSES.filter(c => c.isNewMemberOpen), photo: true, kakao: false },
-            { key: 'step2', label: 'STEP 2', title: '수료 멤버 클래스', desc: 'STEP 1을 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step2'), photo: false, kakao: true },
+            { key: 'step2', label: 'STEP 2', title: '수료 멤버 클래스', desc: '출연영상 클래스를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step2'), photo: false, kakao: true },
             { key: 'step3', label: 'STEP 3', title: '리더 클래스', desc: 'STEP 2를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step3'), photo: false, kakao: true },
             { key: 'extra', label: 'EXTRA', title: '별도 코스', desc: '단계와 따로 운영하는 클래스예요', items: CLASSES.filter(c => c.category === 'extra').sort(MOVEMENT_LAST), photo: false, kakao: false },
           ].map(({ key, label, title, desc, items, photo, kakao }) => (
@@ -379,6 +380,9 @@ export default function ClassesPage() {
       {/* 내부 교차 링크 */}
       <nav aria-label="관련 페이지" style={{ padding: '24px', background: 'var(--bg2)', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
         <div style={{ display: 'flex', gap: '24px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link href="/basic-acting-class" style={{ fontSize: '0.88rem', color: 'var(--secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px' }}>
+            베이직 클래스
+          </Link>
           <Link href="/meisner-technique-class" style={{ fontSize: '0.88rem', color: 'var(--secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px' }}>
             마이즈너 테크닉 클래스
           </Link>

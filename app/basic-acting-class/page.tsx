@@ -9,6 +9,7 @@ import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } fro
 import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
 import { BASIC_CURRICULUM, BASIC_FAQ, BASIC_AUDIENCE as AUDIENCE } from '@/lib/class-landing-content'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const JoinForm = dynamic(() => import('@/components/contact/JoinForm'))
@@ -57,17 +58,10 @@ export const metadata: Metadata = {
 
 /** 반별 시간·코치 — 2026-12-01 대표 «저녁반은 홍수민 액팅코치» · 시간 정본 = KD4-HUB 클래스_요일_시간표.md (10/5 대표 «3:00-6:00») */
 const BASIC_SLOTS = [
-  { label: '낮반', time: '12:00–15:00', coach: '박우진 액팅코치' },
-  { label: '저녁반', time: '15:00–18:00', coach: '홍수민 액팅코치' },
+  { label: '낮반', time: '12:00–15:00', coach: '박우진 액팅 코치' },
+  { label: '저녁반', time: '15:00–18:00', coach: '홍수민 액팅 코치' },
 ]
 
-const SPEC_ITEMS = [
-  { label: '일정', value: '매주 토요일' },
-  { label: '시간', value: `회당 ${BASIC.duration}` },
-  { label: '정원', value: `반별 ${BASIC.capacity}` },
-  { label: '월 수강료', value: `₩${BASIC.price}` },
-  ...BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })),
-]
 
 export default function BasicActingClassPage() {
   return (
@@ -199,28 +193,17 @@ export default function BasicActingClassPage() {
         </div>
       </section>
 
-      {/* 03 — CLASS INFO */}
+      {/* 03 — DETAILS */}
       <section aria-label="수업 방식과 수강료" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
         <div className="container">
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
-            <p className="section-eyebrow" lang="en">03 — CLASS INFO</p>
+            <p className="section-eyebrow" lang="en">03 — DETAILS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>수업 방식과 수강료</h2>
             <p className="section-desc">
               매주 토요일 낮반·저녁반, 회당 {BASIC.duration}·정원 {BASIC.capacity} — 핵심 정보를 아래 표에 정리했습니다.
             </p>
           </div>
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 700, marginBottom: '4px' }}>{BASIC.nameKo}</p>
-            <p lang="en" style={{ fontSize: '0.78rem', color: 'var(--gray)', letterSpacing: '0.08em', marginBottom: '20px' }}>{BASIC.nameEn}</p>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              {SPEC_ITEMS.map((info) => (
-                <div key={info.label}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
-                  <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>{info.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ClassSpecCard cls={BASIC} options={{ schedule: '매주 토요일', coach: null, extra: BASIC_SLOTS.map((s) => ({ label: s.label, value: `${s.time} · ${s.coach}` })) }} />
           <p className="section-desc" style={{ maxWidth: '640px', margin: '16px auto 0', textAlign: 'left', fontSize: '0.92rem' }}>
             납부는 월납 또는 전체 수강료 일시납 중 선택할 수 있고, 계좌이체·카드결제 모두 가능합니다.
           </p>

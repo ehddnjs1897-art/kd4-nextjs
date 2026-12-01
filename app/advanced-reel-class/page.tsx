@@ -11,6 +11,7 @@ import JoinCTALink from '@/components/join/JoinCTALink'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
 import { wonOf } from '@/lib/class-price'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const YouTubeFacade = dynamic(() => import('@/components/youtube/YouTubeFacade'))
@@ -388,9 +389,7 @@ export default function AdvancedReelPage() {
             <p className="section-eyebrow" lang="en">05 — DETAILS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg2)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 700, marginBottom: '4px' }}>{ADVANCED.nameKo}</p>
-            <p lang="en" style={{ fontSize: '0.78rem', color: 'var(--gray)', letterSpacing: '0.08em', marginBottom: '20px' }}>{ADVANCED.nameEn}</p>
+          <ClassSpecCard cls={ADVANCED} cardBg="var(--bg2)" options={{ extra: [{ label: '신청 자격', value: '출연영상 클래스 수료자' }] }}>
             <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
               {ADVANCED.bullets.map((b, i) => (
                 <li key={i} style={{ fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7, paddingLeft: '16px', position: 'relative' }}>
@@ -399,22 +398,7 @@ export default function AdvancedReelPage() {
                 </li>
               ))}
             </ul>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              {[
-                { label: '일정', value: ADVANCED.schedule },
-                { label: '시간', value: ADVANCED.duration },
-                { label: '정원', value: ADVANCED.capacity },
-                { label: '코스', value: ADVANCED.course ?? '2개월' },
-                { label: '월 수강료', value: `₩${ADVANCED.price}` },
-                { label: '신청 자격', value: '출연영상 클래스 수료자' },
-              ].map((info) => (
-                <div key={info.label}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
-                  <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>{info.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+            </ClassSpecCard>
         </div>
       </section>
 

@@ -90,7 +90,7 @@ export const AUDITION_AUDIENCE = [
   '준비한 게 오디션에서 실제로 나오지 않는 배우',
   '카메라 앞에서 긴장이 풀리지 않는 배우',
   '자신의 매력을 아직 모르는 배우',
-  '오디션 에티튜드가 부족하다고 느끼는 배우',
+  '오디션 애티튜드가 부족하다고 느끼는 배우',
   '캐스팅 디렉터의 시선을 배우고 싶은 배우',
   '오디션 보러 가는 독백 레퍼토리가 없는 배우',
 ]
@@ -100,7 +100,7 @@ export const AUDITION_CURRICULUM = [
   {
     month: 'A to Z',
     title: '오디션 테크닉 A to Z',
-    goal: '드라마 주연 배우 주세빈 액팅코치와 함께합니다.',
+    goal: '드라마 주연 배우 주세빈 액팅 코치와 함께합니다.',
     weeks: [
       { w: '01', h: '모의 오디션', d: '' },
       { w: '02', h: '이미지 컨설팅', d: '' },
@@ -142,7 +142,7 @@ export const AUDITION_FAQ: FaqItem[] = [
   },
   {
     q: '오디션 준비 수업에서는 무엇을 하나요?',
-    a: '드라마 주연 배우 주세빈 액팅코치의 오디션 테크닉 A to Z입니다. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드를 다룹니다.',
+    a: '드라마 주연 배우 주세빈 액팅 코치의 오디션 테크닉 A to Z입니다. 모의 오디션·이미지 컨설팅·오디션 필살 독백 만들기·오디션 애티튜드를 다룹니다.',
   },
 ]
 
@@ -178,7 +178,7 @@ export const MEISNER_CURRICULUM: CurriculumMonth[] = [
     emoji: '🌒',
     goal: '자의식(Self-consciousness)을 뒤로하고, 상대방에게서 연기의 근거를 찾는 법',
     sessions: [
-      { title: 'OT · 억압된 감정으로부터 해방되기 1', detail: 'Finger tag, comedy improve, pinch & ouch, liberation of emotions' },
+      { title: 'OT · 억압된 감정으로부터 해방되기 1', detail: 'Finger tag, comedy improv, pinch & ouch, liberation of emotions' },
       { title: 'Meisner Technique — Repetition 1', detail: '기계적 반복 — 상대의 외적 사실을 그대로 반복, 100% 집중', highlight: true },
       { title: 'Meisner Technique — Repetition 2', detail: '관점의 변화 — 주관적 느낌 포함, “I” to “You”', highlight: true },
       { title: 'Meisner Technique — Repetition 3', detail: '충동의 수용 — 감정 변화 허용, 상대에 의해 변화되는 경험', highlight: true },

@@ -11,6 +11,7 @@ import JoinCTALink from '@/components/join/JoinCTALink'
 import { buildBreadcrumb, buildFaqPage, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
 import { SITE_URL } from '@/lib/constants'
 import { REEL_WHY as WHY_REEL, REEL_PROCESS as PROCESS, REEL_INCLUDES as INCLUDES, REEL_CURRICULUM as CURRICULUM_MONTHS, REEL_NOTICE as NOTICE_ITEMS, REEL_PORTFOLIO_VIDEOS as PORTFOLIO_VIDEOS, REEL_PORTFOLIO_PLAYLIST as PORTFOLIO_PLAYLIST } from '@/lib/class-landing-content'
+import ClassSpecCard from '@/components/classes/ClassSpecCard'
 
 const FaqAccordion = dynamic(() => import('@/components/join/FaqAccordion'))
 const JoinForm = dynamic(() => import('@/components/contact/JoinForm'))
@@ -322,9 +323,7 @@ export default function ReelPage() {
             <p className="section-eyebrow" lang="en">05 — DETAILS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
-          <div style={{ maxWidth: '640px', margin: '0 auto', background: 'var(--bg)', border: '1.5px solid var(--navy)', borderRadius: '12px', padding: '24px' }}>
-            <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 700, marginBottom: '4px' }}>{FILM_CLASS.nameKo}</p>
-            <p lang="en" style={{ fontSize: '0.78rem', color: 'var(--gray)', letterSpacing: '0.08em', marginBottom: '20px' }}>{FILM_CLASS.nameEn}</p>
+          <ClassSpecCard cls={FILM_CLASS} options={{ schedule: `${FILM_CLASS.schedule} · 요일은 기수별 상이`, extra: [{ label: '낮반', value: '12:00–16:00' }, { label: '저녁반', value: '18:00–22:00' }] }}>
             <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
               {FILM_CLASS.bullets.map((b, i) => (
                 <li key={i} style={{ fontSize: '0.92rem', color: 'var(--gray-light)', lineHeight: 1.7, paddingLeft: '16px', position: 'relative' }}>
@@ -333,24 +332,7 @@ export default function ReelPage() {
                 </li>
               ))}
             </ul>
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              {[
-                { label: '일정', value: FILM_CLASS.schedule },
-                { label: '시간', value: FILM_CLASS.duration },
-                { label: '정원', value: FILM_CLASS.capacity },
-                { label: '코스', value: FILM_CLASS.course ?? '3개월' },
-                { label: '월 수강료', value: `₩${FILM_CLASS.originalPrice ?? FILM_CLASS.price}` },
-              ].map((info) => (
-                <div key={info.label}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--gray)', display: 'block' }}>{info.label}</span>
-                  <span style={{ fontSize: '0.92rem', color: '#111', fontWeight: 600 }}>{info.value}</span>
-                </div>
-              ))}
-            </div>
-            {FILM_CLASS.priceChangeNote && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--navy)', fontWeight: 600, marginTop: '12px', lineHeight: 1.5, wordBreak: 'keep-all' }}>{FILM_CLASS.priceChangeNote}</p>
-            )}
-          </div>
+            </ClassSpecCard>
         </div>
       </section>
 
@@ -402,7 +384,7 @@ export default function ReelPage() {
                 이름·연락처만 남기시면 24시간 이내 SMS로 연락드립니다.
               </p>
             </div>
-            <JoinForm />
+            <JoinForm initialClass={FILM_CLASS.nameKo} />
           </div>
         </div>
       </section>
