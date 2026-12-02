@@ -125,13 +125,15 @@ export default function ApplyForm() {
 
   // 휴대폰·브라우저 «뒤로/앞으로» 버튼으로도 화면이 한 칸씩 움직인다 (페이지를 벗어나며 적은 내용이 날아가지 않게)
   const stepRef = useRef(0)
+  const pendingErr = useRef('') // 앞 화면으로 데려갈 때 그 화면에서 보여 줄 안내
   useEffect(() => { stepRef.current = step }, [step])
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const st0 = e.state as { applyStep?: unknown } | null
       const to = typeof st0?.applyStep === 'number' ? st0.applyStep : 0
       window.clearTimeout(autoRef.current)
-      setError('')
+      setError(pendingErr.current)
+      pendingErr.current = ''
       setMoved(true)
       setDir(to > stepRef.current ? 1 : -1)
       setStep(to)
@@ -197,23 +199,23 @@ export default function ApplyForm() {
       el?.focus({ preventScroll: true })
     }
     if (!name.trim()) {
-      focusField(`${uid}-name`)
-      return setError('이름을 적어 주세요.')
+      if (key === 'me') focusField(`${uid}-name`)
+      return backTo('me', '이름을 적어 주세요.')
     }
     if (!/^01[016789]\d{7,8}$/.test(digits)) {
-      focusField(`${uid}-phone`)
-      return setError('연락처를 확인해 주세요. (예: 010-1234-5678)')
+      if (key === 'me') focusField(`${uid}-phone`)
+      return backTo('me', '연락처를 확인해 주세요. (예: 010-1234-5678)')
     }
     if (track === 'new') {
-      if (!activity) return setError('지금 활동 상태를 선택해 주세요.')
-      if (classes.length === 0) return setError('희망 클래스를 하나 이상 선택해 주세요.')
-      if (!meisner) return setError('마이즈너 테크닉 경험을 선택해 주세요.')
-      if (!source) return setError('KD4를 알게 된 경로를 선택해 주세요.')
+      if (!activity) return backTo('activity', '지금 활동 상태를 선택해 주세요.')
+      if (classes.length === 0) return backTo('classes', '상담이나 클래스를 하나 이상 선택해 주세요.')
+      if (!meisner) return backTo('meisner', '마이즈너 테크닉 경험을 선택해 주세요.')
+      if (!source) return backTo('source', 'KD4를 알게 된 경로를 선택해 주세요.')
     } else if (track === 'member') {
-      if (current.length === 0) return setError('지금 듣고 있는 클래스를 선택해 주세요.')
-      if (classes.length === 0) return setError('이번 달 수강할 클래스를 선택해 주세요.')
+      if (current.length === 0) return backTo('current', '지금 듣고 있는 클래스를 선택해 주세요.')
+      if (classes.length === 0) return backTo('classes', '이번 달 수강할 클래스를 선택해 주세요.')
     } else if (services.length === 0) {
-      return setError('원하시는 서비스를 선택해 주세요.')
+      return backTo('services', '원하시는 서비스를 선택해 주세요.')
     }
     const receiptDigits = receipt.replace(/\D/g, '')
     if (track !== 'other') {
@@ -354,6 +356,16 @@ export default function ApplyForm() {
     window.history.pushState({ applyStep: target }, '')
     setDir(1)
     setStep(target)
+  }
+
+  /** 앞 화면의 답이 빠졌으면 그 화면으로 데려가서 알려 준다 (지금 화면이면 그 자리에서 알린다) */
+  function backTo(k: StepKey, msg: string) {
+    const at = flow.indexOf(k)
+    if (at < 0 || at >= cur) return setError(msg)
+    window.clearTimeout(autoRef.current)
+    pendingErr.current = msg
+    setMoved(true)
+    window.history.go(at - cur)
   }
 
   /** 하나만 고르는 화면 — 고르면 표시가 찍힌 뒤 바로 다음 화면으로 */
@@ -559,13 +571,18 @@ export default function ApplyForm() {
           <>
             {head('KD4를 어떻게 알게 되셨나요?')}
             <Group caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
-              onPick={(v) => (v === '지인소개' ? setSource(v) : pickAndNext(() => setSource(v)))} single />
+              onPick={(v) => {
+                if (v !== '지인소개') return pickAndNext(() => setSource(v))
+                setSource(v)
+                // 이름 칸이 아래 «다음» 버튼에 가리지 않게 화면 가운데로 올린다
+                requestAnimationFrame(() => document.getElementById(`${uid}-ref`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+              }} single />
             {source === '지인소개' && (
               <>
                 <p style={st.sub}>추천해 준 분 <span style={st.opt}>선택</span></p>
                 <div style={{ ...st.card, padding: '4px 16px' }}>
-                  <input value={referrer} onChange={(e) => setReferrer(e.target.value)} maxLength={50}
-                    aria-label="추천해 준 분 이름" placeholder="이름"
+                  <input id={`${uid}-ref`} value={referrer} onChange={(e) => setReferrer(e.target.value)} maxLength={50}
+                    aria-label="추천해 준 분 이름" placeholder="이름" enterKeyHint="next" onKeyDown={onEnter}
                     style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
                 </div>
               </>
