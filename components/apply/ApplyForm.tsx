@@ -112,10 +112,13 @@ export default function ApplyForm() {
         .fromTo('[data-hero]', { clipPath: 'inset(100% 0% 0% 0% round 20px)' },
           { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.25, clearProps: 'clipPath' }, '-=0.75')
         .fromTo('[data-hero] img', { scale: 1.2 }, { scale: 1.06, duration: 1.9 }, '<')
+      // 브라우저가 움직임을 멈춰도 3초 안에는 다 보이게
+      const safety = window.setTimeout(() => tl.progress(1), 3000)
       gsap.to('[data-hero] img', {
         yPercent: 3, ease: 'none',
         scrollTrigger: { trigger: '[data-hero]', start: 'top 80px', end: 'bottom top', scrub: true },
       })
+      return () => window.clearTimeout(safety)
     }, introRef.current)
     return () => mm.revert()
   }, [done])
@@ -134,7 +137,9 @@ export default function ApplyForm() {
           y: (i: number) => Math.sin(ang(i)) * dist(i),
           scale: 0.3, opacity: 0, duration: 0.9, ease: 'expo.out',
         })
-      gsap.from('[data-done-row]', { y: 14, opacity: 0, duration: 0.5, stagger: 0.07, delay: 0.75, ease: 'power2.out' })
+      const rows = gsap.from('[data-done-row]', { y: 14, opacity: 0, duration: 0.5, stagger: 0.07, delay: 0.75, ease: 'power2.out' })
+      const safety = window.setTimeout(() => rows.progress(1), 2500)
+      return () => window.clearTimeout(safety)
     }, doneRef.current)
     return () => mm.revert()
   }, [done])

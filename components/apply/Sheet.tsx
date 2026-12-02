@@ -13,6 +13,8 @@ import s from './apply.module.css'
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const wide = () => window.matchMedia('(min-width: 640px)').matches
+/** 브라우저가 움직임을 멈춰도(뒤쪽 탭 등) 정해진 시간 안에 끝 상태로 — 내용이 숨은 채로 남지 않게 */
+const ensure = (anims: { progress: (v: number) => unknown }[], ms: number) => window.setTimeout(() => anims.forEach((a) => a.progress(1)), ms)
 
 export default function Sheet({ open, title, onClose, children }: {
   open: boolean
@@ -37,11 +39,12 @@ export default function Sheet({ open, title, onClose, children }: {
     if (closingRef.current) return
     if (!panel || !overlay || reduced()) { onCloseRef.current(); return }
     closingRef.current = true
-    gsap.timeline({ onComplete: () => { closingRef.current = false; onCloseRef.current() } })
+    const tl = gsap.timeline({ onComplete: () => { closingRef.current = false; onCloseRef.current() } })
       .to(panel, wide()
         ? { y: 18, scale: 0.96, opacity: 0, duration: 0.2, ease: 'power2.in' }
         : { yPercent: 100, duration: 0.3, ease: 'power3.in' })
       .to(overlay, { opacity: 0, duration: 0.22, ease: 'power1.in' }, '<0.04')
+    ensure([tl], 700)
   }, [])
 
   // 열 때: 바탕 어둡게 + 팝업 튀어 오르기
@@ -55,13 +58,13 @@ export default function Sheet({ open, title, onClose, children }: {
 
     const panel = panelRef.current
     const overlay = overlayRef.current
+    let safety = 0
     if (panel && overlay && !reduced()) {
-      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power1.out' })
-      if (wide()) {
-        gsap.fromTo(panel, { y: 36, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.5)', clearProps: 'transform,opacity' })
-      } else {
-        gsap.fromTo(panel, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', clearProps: 'transform' })
-      }
+      const a = gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power1.out' })
+      const b = wide()
+        ? gsap.fromTo(panel, { y: 36, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.5)', clearProps: 'transform,opacity' })
+        : gsap.fromTo(panel, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', clearProps: 'transform' })
+      safety = ensure([a, b], 1000)
     }
 
     const onKey = (e: KeyboardEvent) => {
@@ -80,6 +83,7 @@ export default function Sheet({ open, title, onClose, children }: {
     }
     document.addEventListener('keydown', onKey)
     return () => {
+      window.clearTimeout(safety)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prevOverflow
       opener?.focus?.({ preventScroll: true })
@@ -91,11 +95,13 @@ export default function Sheet({ open, title, onClose, children }: {
     const body = bodyRef.current
     if (!open || !body || reduced()) return
     const items = Array.from(body.children)
-    gsap.fromTo(items, { y: 14, opacity: 0 }, {
+    const tw = gsap.fromTo(items, { y: 14, opacity: 0 }, {
       y: 0, opacity: 1, duration: 0.42, stagger: 0.045, ease: 'power2.out',
       delay: firstBodyRef.current ? 0.12 : 0, clearProps: 'transform,opacity',
     })
     firstBodyRef.current = false
+    const safety = ensure([tw], 1400)
+    return () => window.clearTimeout(safety)
   }, [open, title])
 
   // 휴대폰: 손잡이를 아래로 끌어 닫기
