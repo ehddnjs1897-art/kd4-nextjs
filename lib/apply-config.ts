@@ -97,7 +97,7 @@ export const APPLY_NEWS: ApplyNews[] = [
   },
   {
     key: 'coach',
-    title: '액팅코치 육성 과정',
+    title: '마이즈너 테크닉 액팅 코치 과정',
     short: '신설 · 오직 1기수',
     badge: '신설',
     lines: [
@@ -143,12 +143,13 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
   { name: '베이직 클래스', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
   { name: '출연영상 클래스', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
-  { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
+  // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
+  // { name: '출연영상 심화 클래스', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
   { name: '출연영상 1달 완성 클래스', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
   { name: '액터스 리더 클래스 시즌4', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
   { name: '오디션 테크닉 클래스', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
   { name: '개인 레슨', note: '1:1', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
-  { name: '마이즈너 테크닉 액팅코치 육성 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
 ]
 
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */

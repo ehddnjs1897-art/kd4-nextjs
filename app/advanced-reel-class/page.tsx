@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { CLASSES } from '@/lib/classes'
 import type { FaqItem } from '@/lib/landing-faqs'
@@ -139,6 +140,8 @@ const PORTFOLIO_VIDEOS = [
 ]
 
 export default function AdvancedReelPage() {
+  // lib/classes.ts hidden: true -> /classes (temporary, 307)
+  if (ADVANCED.hidden) redirect('/classes')
   return (
     <div style={{ paddingTop: '80px', background: 'var(--bg)', minHeight: '100vh', color: '#111111' }}>
       <PageJsonLd

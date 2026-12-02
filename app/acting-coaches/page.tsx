@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { CLASSES, DONGWON_COACH, SEBIN, HYUNJAE, type InstructorProfile } from '@/lib/classes'
+import { VISIBLE_CLASSES, DONGWON_COACH, SEBIN, HYUNJAE, type InstructorProfile } from '@/lib/classes'
 import { COACH_FAQ } from '@/lib/landing-faqs'
 import PageJsonLd from '@/components/seo/PageJsonLd'
 import { LAST_UPDATED } from '@/lib/last-updated'
@@ -256,7 +256,7 @@ function InstructorSection({
     ...(person.awards ? [{ label: 'AWARDS', value: person.awards.join(' · ') }] : []),
   ]
   const assignedClasses = classNames
-    .map((n) => CLASSES.find((c) => c.nameKo === n))
+    .map((n) => VISIBLE_CLASSES.find((c) => c.nameKo === n))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
 
   return (

@@ -7,7 +7,7 @@ import { SITE_URL } from '@/lib/constants'
 import PageJsonLd from '@/components/seo/PageJsonLd'
 import { LAST_UPDATED } from '@/lib/last-updated'
 import { buildBreadcrumb, buildCourseFromClass, buildWebPage } from '@/lib/seo-schemas'
-import { CLASSES } from '@/lib/classes'
+import { VISIBLE_CLASSES } from '@/lib/classes'
 
 const PAGE_URL = `${SITE_URL}/classes`
 
@@ -59,8 +59,8 @@ const classItemListSchema = {
   '@type': 'ItemList',
   name: '연기 클래스 전체 목록',
   url: PAGE_URL,
-  numberOfItems: CLASSES.length,
-  itemListElement: CLASSES.map((cls, i) => {
+  numberOfItems: VISIBLE_CLASSES.length,
+  itemListElement: VISIBLE_CLASSES.map((cls, i) => {
     const courseUrl = CLASS_PAGE_URLS[cls.nameKo] ?? PAGE_URL
     const courseSlug = cls.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')
     return {
@@ -94,7 +94,7 @@ export default function ClassesLayout({ children }: { children: React.ReactNode 
           speakableCssSelectors: ['h1', 'h2'],
         }),
         classItemListSchema,
-        ...CLASSES.map((cls) => buildCourseFromClass(cls, { url: CLASS_PAGE_URLS[cls.nameKo] ?? PAGE_URL, image: `${SITE_URL}/og-heart.jpg` })),
+        ...VISIBLE_CLASSES.map((cls) => buildCourseFromClass(cls, { url: CLASS_PAGE_URLS[cls.nameKo] ?? PAGE_URL, image: `${SITE_URL}/og-heart.jpg` })),
       ]} />
       {children}
     </>

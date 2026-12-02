@@ -87,14 +87,13 @@ Primary method: Meisner Technique
 1. ${line('베이직 클래스')} — introduction for beginners, hobby track · ${scheduleEn(basic)} · ${won(basic.price)}/month · ${SITE_URL}/basic-acting-class
 2. ${line('마이즈너 테크닉 정규 클래스')} — 4-month course · ${scheduleEn(meisner)} · ${won(meisner.price)}/month · ${SITE_URL}/meisner-technique-class
 3. ${line('출연영상 클래스')} — 3-month course, shot with a professional film crew · ${scheduleEn(reel)} · ${won(reel.price)}/month · ${SITE_URL}/reel-production-class
-4. ${line('출연영상 심화 클래스')} — 2-month long-take reel course for Reel Production Class graduates · ${SITE_URL}/advanced-reel-class
-5. ${line('출연영상 1달 완성 클래스')} — 1-month shoot-only portfolio workshop for graduates of the Meisner Technique Class and Reel Production Class · ${SITE_URL}/one-month-reel-class
-6. ${line('오디션 테크닉 클래스')} — 3-month: image branding & monologue → audition technique → mock audition · ${SITE_URL}/audition-technique-class
-7. ${line('개인 레슨')} — one-on-one coaching · ${SITE_URL}/classes
-8. ${line('액터스 리더 클래스')} — ensemble of 10, scene-acting competition, casting director & AD auditions · ${SITE_URL}/classes
+4. ${line('출연영상 1달 완성 클래스')} — 1-month shoot-only portfolio workshop for graduates of the Meisner Technique Class and Reel Production Class · ${SITE_URL}/one-month-reel-class
+5. ${line('오디션 테크닉 클래스')} — 3-month: image branding & monologue → audition technique → mock audition · ${SITE_URL}/audition-technique-class
+6. ${line('개인 레슨')} — one-on-one coaching · ${SITE_URL}/classes
+7. ${line('액터스 리더 클래스')} — ensemble of 10, scene-acting competition, casting director & AD auditions · ${SITE_URL}/classes
 
-Structure: STEP 1 (Basic, Meisner Technique, Reel Production, Audition Technique) → STEP 2 (Advanced Class) → STEP 3 (Actor's Leader). The Audition Technique Class has no prerequisite.
-New members start with the Basic, Meisner Technique, Reel Production, or Audition Technique Class. The Advanced Class and 1 Month Film Class are for graduates and are applied for via the KakaoTalk channel.
+Structure: STEP 1 (Basic, Meisner Technique, Reel Production, Audition Technique) → STEP 2 (graduate classes) → STEP 3 (Actor's Leader). The Audition Technique Class has no prerequisite.
+New members start with the Basic, Meisner Technique, Reel Production, or Audition Technique Class. The 1 Month Film Class is for graduates and is applied for via the KakaoTalk channel.
 Full class list with prices: ${SITE_URL}/classes
 
 ## Director

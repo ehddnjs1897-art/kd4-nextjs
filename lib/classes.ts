@@ -30,6 +30,8 @@ export interface ClassItem {
   priceChangeAt?: string;
   /** 가격 아래 예고 문구 — priceChangeAt이 지나면 자동으로 사라진다 */
   priceChangeNote?: string;
+  /** 잠깐 숨김 — true 면 클래스 소개·신청 목록·사이트맵에서 빠진다 (가격 조회·기존 신청 처리는 그대로). 다시 보이려면 이 줄만 지운다 */
+  hidden?: boolean;
 }
 
 /** 프로모션 마감일 — 다음 프로모션 시작 시 미래 시각으로 갱신 (2026-05-30 봄맞이 종료)
@@ -125,6 +127,9 @@ const CLASS_DATA: ClassItem[] = [
   {
     step: "STEP 2",
     nameKo: "출연영상 심화 클래스",
+    // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔 · 클래스소개 페이지에서도 잠깐 숨겨놔».
+    // 다시 열 때: 이 줄 지우기 + lib/apply-config.ts CLASS_OPTIONS 주석 풀기 + app/benefits «대표 직강» 목록 · app/llms.txt 4번 줄에 다시 넣기.
+    hidden: true,
     category: "step2",
     nameEn: "Advanced Class",
     quote: "수료자만 선택할 수 있는 두 가지 트랙",
@@ -249,6 +254,13 @@ function withScheduledPrice(c: ClassItem): ClassItem {
 }
 
 export const CLASSES: ClassItem[] = CLASS_DATA.map(withScheduledPrice)
+
+/** 화면에 보여 줄 클래스 — 숨김(hidden) 뺀 것. 목록·카드·사이트맵은 이걸 쓴다 (가격 조회·기존 신청 처리는 CLASSES 그대로) */
+export const VISIBLE_CLASSES: ClassItem[] = CLASSES.filter((c) => !c.hidden)
+
+/** 숨긴 클래스의 전용 페이지 주소 — 관련 링크·사이트맵에서 뺀다 */
+const CLASS_PATHS: Record<string, string> = { '출연영상 심화 클래스': '/advanced-reel-class' }
+export const HIDDEN_CLASS_PATHS: string[] = CLASSES.filter((c) => c.hidden && CLASS_PATHS[c.nameKo]).map((c) => CLASS_PATHS[c.nameKo])
 
 /** 퍼스널 브랜딩 서비스(출연영상 편집·프로필 편집) — 의도적으로 CLASSES 밖에 별도 보관.
  *  CLASSES에 합치면 app/classes(공개 가격표 페이지 + layout.tsx의 JSON-LD 구조화 데이터)와
