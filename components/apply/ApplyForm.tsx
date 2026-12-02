@@ -123,6 +123,23 @@ export default function ApplyForm() {
   }, [step, moved])
   useEffect(() => () => window.clearTimeout(autoRef.current), [])
 
+  // 휴대폰·브라우저 «뒤로/앞으로» 버튼으로도 화면이 한 칸씩 움직인다 (페이지를 벗어나며 적은 내용이 날아가지 않게)
+  const stepRef = useRef(0)
+  useEffect(() => { stepRef.current = step }, [step])
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const st0 = e.state as { applyStep?: unknown } | null
+      const to = typeof st0?.applyStep === 'number' ? st0.applyStep : 0
+      window.clearTimeout(autoRef.current)
+      setError('')
+      setMoved(true)
+      setDir(to > stepRef.current ? 1 : -1)
+      setStep(to)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
   // 신청 완료 — 체크 둘레로 점이 터지고, 신청한 내용이 차례로 올라온다
   useEffect(() => {
     if (!done || !doneRef.current) return
@@ -153,7 +170,7 @@ export default function ApplyForm() {
   /** 계좌이체를 고르면 현금영수증 번호 칸에 연락처를 미리 넣어 둔다 (바꿀 수 있음) */
   function pickPay(m: PayMethod) {
     setPayMethod(m)
-    if (m === '계좌이체' && !receipt.trim()) setReceipt(phone.trim())
+    if (m === '계좌이체' && !receipt.trim()) setReceipt(fmtNum(phone))
   }
 
   function toggle(list: string[], set: (v: string[]) => void, v: string) {
@@ -323,16 +340,20 @@ export default function ApplyForm() {
 
   const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
   const flow = FLOW[track]
-  const key: StepKey = picked ? flow[Math.min(step, flow.length - 1)] : 'track'
-  const last = picked && step === flow.length - 1
+  const cur = picked ? Math.min(step, flow.length - 1) : 0
+  const key: StepKey = flow[cur]
+  const last = picked && cur === flow.length - 1
 
   /** 화면 옮기기 — 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다 */
   function go(to: number) {
     window.clearTimeout(autoRef.current)
     setError('')
     setMoved(true)
-    setDir(to > step ? 1 : -1)
-    setStep(Math.max(0, Math.min(to, flow.length - 1)))
+    if (to < cur) return window.history.back() // 휴대폰 «뒤로» 버튼과 같은 길 (아래 popstate 에서 화면을 옮긴다)
+    const target = Math.min(to, flow.length - 1)
+    window.history.pushState({ applyStep: target }, '')
+    setDir(1)
+    setStep(target)
   }
 
   /** 하나만 고르는 화면 — 고르면 표시가 찍힌 뒤 바로 다음 화면으로 */
@@ -341,9 +362,11 @@ export default function ApplyForm() {
     setError('')
     window.clearTimeout(autoRef.current)
     autoRef.current = window.setTimeout(() => {
+      const target = to ?? stepRef.current + 1
+      window.history.pushState({ applyStep: target }, '')
       setMoved(true)
       setDir(1)
-      setStep((n) => to ?? n + 1)
+      setStep(target)
     }, 280)
   }
 
@@ -368,7 +391,14 @@ export default function ApplyForm() {
       : key === 'me' && !/^01[016789]\d{7,8}$/.test(digits) ? '연락처를 확인해 주세요. (예: 010-1234-5678)'
       : ''
     if (need) return setError(need)
-    go(step + 1)
+    go(cur + 1)
+  }
+
+  /** 이름·연락처 칸에서 엔터 — 마지막 화면이 아니면 다음으로 (한글 조합 중에는 무시) */
+  const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || last) return
+    e.preventDefault()
+    next()
   }
 
   const head = (title: string, hint?: string) => (
@@ -381,13 +411,13 @@ export default function ApplyForm() {
   return (
     <Shell>
       {/* ── 위쪽: 이전 · 몇 번째 화면인지 ───────────── */}
-      {picked && step > 0 && (
+      {picked && cur > 0 && (
         <div className={s.wizTop}>
           <div className={s.wizRow}>
-            <button type="button" onClick={() => go(step - 1)} className={`${s.wizBack} ${s.focusable}`}>이전</button>
-            <span className={s.wizCount} aria-label={`${flow.length}단계 중 ${step + 1}단계`}>{step + 1} / {flow.length}</span>
+            <button type="button" onClick={() => go(cur - 1)} className={`${s.wizBack} ${s.focusable}`}>이전</button>
+            <span className={s.wizCount} aria-label={`${flow.length}단계 중 ${cur + 1}단계`}>{cur + 1} / {flow.length}</span>
           </div>
-          <div className={s.wizBar} aria-hidden="true"><div style={{ width: `${((step + 1) / flow.length) * 100}%` }} /></div>
+          <div className={s.wizBar} aria-hidden="true"><div style={{ width: `${((cur + 1) / flow.length) * 100}%` }} /></div>
         </div>
       )}
 
@@ -550,13 +580,13 @@ export default function ApplyForm() {
               <label style={st.row} htmlFor={`${uid}-name`}>
                 <span style={st.rowLabel}>이름</span>
                 <input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={50}
-                  autoComplete="name" placeholder="홍길동" style={st.inlineInput} />
+                  autoComplete="name" placeholder="홍길동" style={st.inlineInput} enterKeyHint="next" onKeyDown={onEnter} />
               </label>
               <div style={st.sep} />
               <label style={st.row} htmlFor={`${uid}-phone`}>
                 <span style={st.rowLabel}>연락처</span>
                 <input id={`${uid}-phone`} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20}
-                  inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} />
+                  inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} enterKeyHint={last ? 'done' : 'next'} onKeyDown={onEnter} />
               </label>
             </div>
             {track !== 'new' && (
@@ -602,7 +632,8 @@ export default function ApplyForm() {
               </>
             )}
 
-            {error && <p role="alert" style={st.err}>{error}</p>}
+            <div className={s.wizFoot}>
+            {error && <p role="alert" style={{ ...st.err, marginBottom: 10 }}>{error}</p>}
 
             {last ? (
               <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={`${s.focusable} ${s.pressable}`}
@@ -614,6 +645,7 @@ export default function ApplyForm() {
                 다음
               </button>
             )}
+            </div>
           </>
         )}
       </div>
