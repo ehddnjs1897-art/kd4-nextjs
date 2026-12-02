@@ -21,6 +21,9 @@ import {
   APPLY_NEWS,
   type ApplyNews,
   CLASS_OPTIONS,
+  CLASS_GROUPS,
+  APPLY_RECOMMEND,
+  type ApplyClassIcon,
   KEEP_GOING,
   CONSULT_OPTIONS,
   CURRENT_CLASS_OPTIONS,
@@ -38,7 +41,8 @@ import {
 
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
-interface ClassRow extends Option { tile?: string; detailClass?: string; detailNews?: string }
+type IconKind = ApplyClassIcon | 'pin' | 'phone' | 'bookmark'
+interface ClassRow extends Option { group?: string; icon?: IconKind; detailClass?: string; detailNews?: string }
 type Detail =
   | { kind: 'class'; item: ClassItem }
   | { kind: 'news'; item: ApplyNews; fromList?: boolean }
@@ -56,14 +60,14 @@ const TRACKS: { value: Track; label: string }[] = [
 const opts = (list: readonly string[]): Option[] => list.map((v) => ({ value: v }))
 const classRows = (t: 'new' | 'member'): ClassRow[] =>
   CLASS_OPTIONS.filter((c) => c.tracks.includes(t)).map((c) => ({
-    value: c.name, note: c.note, tile: c.tile, detailClass: c.detailClass, detailNews: c.detailNews,
+    value: c.name, note: c.note, group: c.group, icon: c.icon, detailClass: c.detailClass, detailNews: c.detailNews,
   }))
 
-const NEW_CLASS_ROWS: ClassRow[] = [
-  ...CONSULT_OPTIONS.map((v) => ({ value: v, note: '수업 신청 전에 먼저 이야기 나눠요', tile: '상담' })),
-  ...classRows('new'),
-]
-const MEMBER_CLASS_ROWS: ClassRow[] = [{ value: KEEP_GOING, tile: '유지' }, ...classRows('member')]
+/** 클래스 목록 위에 따로 두는 버튼 — 신규는 «먼저 상담», 멤버는 «수업 유지» */
+const CONSULT_ROWS: ClassRow[] = CONSULT_OPTIONS.map((v) => ({ value: v, icon: v.includes('전화') ? 'phone' : 'pin' }))
+const KEEP_ROWS: ClassRow[] = [{ value: KEEP_GOING, icon: 'bookmark' }]
+const NEW_CLASS_ROWS: ClassRow[] = classRows('new')
+const MEMBER_CLASS_ROWS: ClassRow[] = classRows('member')
 
 /** 허락된 사진만 화면에 (lib/apply-config.ts APPLY_OK_PHOTOS) */
 const okPhoto = (src?: string): src is string => Boolean(src && APPLY_OK_PHOTOS.includes(src))
@@ -360,7 +364,7 @@ export default function ApplyForm() {
       <div id="apply-form" ref={formRef} className={s.formArea} style={{ scrollMarginTop: 80 }}>
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--white)', margin: '0 6px 16px' }}>신청서</h2>
 
-        <p style={st.caption}>기본 정보</p>
+        <Cap n={1}>기본 정보</Cap>
         <div style={st.card}>
           <label style={st.row} htmlFor={`${uid}-name`}>
             <span style={st.rowLabel}>이름</span>
@@ -375,7 +379,7 @@ export default function ApplyForm() {
           </label>
         </div>
 
-        <p style={st.caption}>어떤 신청인가요?</p>
+        <Cap n={2}>어떤 신청인가요?</Cap>
         <div role="radiogroup" aria-label="신청 구분" style={st.segment}>
           {TRACKS.map((t) => {
             const on = track === t.value
@@ -390,34 +394,35 @@ export default function ApplyForm() {
 
         {track === 'new' && (
           <>
-            <Group caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
+            <Group n={3} caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
               onPick={setActivity} single />
-            <ClassGroup caption="희망 클래스" rows={rows} selected={classes}
+            <ClassGroup n={4} caption="희망 클래스" topCaption="먼저 상담받고 싶어요" top={CONSULT_ROWS} rows={rows} selected={classes}
+              recommend={APPLY_RECOMMEND[activity]}
               onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
-            <Group caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
+            <Group n={5} caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
               onPick={setMeisner} single />
           </>
         )}
 
         {track === 'member' && (
           <>
-            <Group caption="지금 듣고 있는 클래스" hint="여러 개 선택할 수 있어요" options={opts(CURRENT_CLASS_OPTIONS)}
+            <Group n={3} caption="지금 듣고 있는 클래스" hint="여러 개 선택할 수 있어요" options={opts(CURRENT_CLASS_OPTIONS)}
               selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
-            <ClassGroup caption="이번 달 수강할 클래스" rows={rows} selected={classes}
+            <ClassGroup n={4} caption="이번 달 수강할 클래스" topCaption="지금 수업 그대로 이어가요" top={KEEP_ROWS} rows={rows} selected={classes}
               onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
-            <Group caption="추가로 원하는 서비스" hint="없으면 넘어가세요" options={opts(EXTRA_SERVICE_OPTIONS)}
+            <Group n={5} caption="추가로 원하는 서비스" hint="없으면 넘어가세요" options={opts(EXTRA_SERVICE_OPTIONS)}
               selected={extras} onPick={(v) => toggle(extras, setExtras, v)} />
           </>
         )}
 
         {track === 'other' && (
-          <Group caption="원하는 서비스" hint="여러 개 선택할 수 있어요" options={opts(OTHER_SERVICE_OPTIONS)}
+          <Group n={3} caption="원하는 서비스" hint="여러 개 선택할 수 있어요" options={opts(OTHER_SERVICE_OPTIONS)}
             selected={services} onPick={(v) => toggle(services, setServices, v)} />
         )}
 
         {track !== 'other' && (
           <>
-            <p style={st.caption}>희망 시간대 <span style={st.opt}>하나만 골라 주세요</span></p>
+            <Cap n={6} hint="하나만 골라 주세요">희망 시간대</Cap>
             <div role="radiogroup" aria-label="희망 시간대" className={s.tiles}>
               {TIME_OPTIONS.map((t, i) => {
                 const on = time === t.value
@@ -435,7 +440,7 @@ export default function ApplyForm() {
               베이직 클래스는 토요일 낮 12:00~15:00 · 저녁 15:00~18:00
             </p>
 
-            <p style={st.caption}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
+            <Cap n={7} hint="있으면 눌러 주세요">수업이 안 되는 요일</Cap>
             <div style={st.card}>
               <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
                 {WEEKDAYS.map((d) => {
@@ -460,7 +465,7 @@ export default function ApplyForm() {
 
         {track === 'new' && (
           <>
-            <Group caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
+            <Group n={8} caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
               onPick={setSource} single />
             {source === '지인소개' && (
               <>
@@ -477,7 +482,7 @@ export default function ApplyForm() {
 
         {track !== 'new' && (
           <>
-            <p style={st.caption}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
+            <Cap n={track === 'other' ? 4 : 8} hint="선택">남기고 싶은 말</Cap>
             <div style={{ ...st.card, padding: '4px 16px' }}>
               <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
                 aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
@@ -582,7 +587,7 @@ function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
 }) {
   return (
     <>
-      <p style={st.caption}>수강료 결제 방법 <span style={st.opt}>매월 10일까지</span></p>
+      <Cap n={9} hint="매월 10일까지">수강료 결제 방법</Cap>
       <div role="radiogroup" aria-label="수강료 결제 방법" style={st.card}>
         {PAY_OPTIONS.map((m, i) => {
           const on = method === m
@@ -677,7 +682,19 @@ function Check({ on, round }: { on: boolean; round?: boolean }) {
   )
 }
 
-function Group({ caption, hint, options, selected, onPick, single }: {
+/** 질문 제목 — 앞에 번호 (번호는 질문에만, 보기에는 붙이지 않는다) */
+function Cap({ n, hint, children }: { n: number; hint?: string; children: React.ReactNode }) {
+  return (
+    <p style={st.qcap}>
+      <span aria-hidden="true" className={s.qNum}>{n}</span>
+      <span><span style={srOnly}>{n}번. </span>{children}</span>
+      {hint && <span style={{ ...st.opt, marginLeft: 0 }}>{hint}</span>}
+    </p>
+  )
+}
+
+function Group({ n, caption, hint, options, selected, onPick, single }: {
+  n: number
   caption: string
   hint?: string
   options: Option[]
@@ -687,10 +704,7 @@ function Group({ caption, hint, options, selected, onPick, single }: {
 }) {
   return (
     <>
-      <p style={st.caption}>
-        {caption}
-        {hint && <span style={st.opt}>{hint}</span>}
-      </p>
+      <Cap n={n} hint={hint}>{caption}</Cap>
       <div role={single ? 'radiogroup' : 'group'} aria-label={caption} style={st.card}>
         {options.map((o, i) => {
           const on = selected.includes(o.value)
@@ -713,65 +727,125 @@ function Group({ caption, hint, options, selected, onPick, single }: {
   )
 }
 
-/** 클래스 고르기 — 사진 · 이름 · ⓘ 자세히 */
-function ClassGroup({ caption, rows, selected, onPick, onInfo, onPath }: {
+/**
+ * 클래스 고르기 — 성격이 다른 것을 나눠서 보여 준다.
+ *  ① 맨 위 버튼(신규 = 먼저 상담 · 멤버 = 수업 유지)  ② «또는 바로 신청» 아래 묶음별 클래스 목록
+ *  왼쪽 그림 + 누구에게 맞는지 한 줄 · «지금 활동 상태» 답에 맞는 클래스에는 «추천»
+ */
+function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, onPick, onInfo, onPath }: {
+  n: number
   caption: string
+  topCaption: string
+  top: ClassRow[]
   rows: ClassRow[]
   selected: string[]
+  recommend?: string
   onPick: (v: string) => void
   onInfo: (r: ClassRow) => void
   onPath: () => void
 }) {
+  const groups = CLASS_GROUPS.map((g) => ({ ...g, items: rows.filter((r) => r.group === g.key) })).filter((g) => g.items.length)
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, margin: '0 6px 8px' }}>
-        <p style={{ ...st.caption, margin: 0 }}>{caption}<span style={st.opt}>여러 개 선택할 수 있어요</span></p>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, margin: '0 6px 10px' }}>
+        <p style={{ ...st.qcap, margin: 0 }}>
+          <span aria-hidden="true" className={s.qNum}>{n}</span>
+          <span><span style={srOnly}>{n}번. </span>{caption}</span>
+        </p>
         <button type="button" onClick={onPath} aria-haspopup="dialog" className={s.focusable}
           style={{ flexShrink: 0, border: 'none', background: 'none', padding: '6px 0', color: 'var(--navy)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>
           어떤 클래스가 맞을까요?
         </button>
       </div>
-      <div role="group" aria-label={caption} style={st.card}>
-        {rows.map((r, i) => {
+
+      <p style={st.sub}>{topCaption}</p>
+      <div role="group" aria-label={topCaption} className={s.picks} style={{ gridTemplateColumns: `repeat(${top.length}, 1fr)` }}>
+        {top.map((r) => {
           const on = selected.includes(r.value)
-          const hasInfo = Boolean(r.detailClass || r.detailNews)
           return (
-            <div key={r.value}>
-              {i > 0 && <div style={{ ...st.sep, marginLeft: 50 }} />}
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
-                  className={s.focusable} style={{ ...st.rowBtn, flex: 1, minWidth: 0, gap: 12, paddingRight: hasInfo ? 4 : 16 }}>
-                  <Check on={on} />
-                  <Thumb tile={r.tile} />
-                  <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span style={{ fontSize: 16, color: 'var(--white)', lineHeight: 1.4, wordBreak: 'keep-all' }}>{r.value}</span>
-                    {r.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{r.note}</span>}
-                  </span>
-                </button>
-                {hasInfo && (
-                  <button type="button" onClick={() => onInfo(r)} aria-label={`${r.value} 자세히 보기`} aria-haspopup="dialog"
-                    className={s.focusable}
-                    style={{ flexShrink: 0, width: 44, height: 44, marginRight: 6, border: 'none', background: 'none', color: 'var(--navy)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 22 }}>
-                    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                      <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                      <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            </div>
+            <button key={r.value} type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
+              className={`${s.pick} ${on ? s.pickOn : ''} ${s.focusable}`}>
+              <ClassIcon kind={r.icon} bare />
+              <span>{r.value}</span>
+            </button>
           )
         })}
       </div>
+
+      <div className={s.orLine} aria-hidden="true"><span>또는 바로 신청</span></div>
+      <p style={{ ...st.opt, display: 'block', margin: '0 6px 12px' }}>여러 개 선택할 수 있어요</p>
+
+      {groups.map((g, gi) => (
+        <div key={g.key}>
+          <p style={st.sub}>{g.label}</p>
+          <div role="group" aria-label={`${caption} — ${g.label}`} style={{ ...st.card, marginBottom: gi === groups.length - 1 ? 22 : 14 }}>
+            {g.items.map((r, i) => {
+              const on = selected.includes(r.value)
+              const hasInfo = Boolean(r.detailClass || r.detailNews)
+              const rec = recommend === r.value
+              return (
+                <div key={r.value}>
+                  {i > 0 && <div style={{ ...st.sep, marginLeft: 16 }} />}
+                  <div style={{ display: 'flex', alignItems: 'center', background: rec ? '#F4F7FB' : undefined }}>
+                    <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
+                      className={s.focusable} style={{ ...st.rowBtn, flex: 1, minWidth: 0, gap: 12, paddingRight: hasInfo ? 4 : 16 }}>
+                      <ClassIcon kind={r.icon} />
+                      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <span style={{ fontSize: 16, color: 'var(--white)', lineHeight: 1.4, wordBreak: 'keep-all' }}>
+                          {r.value}
+                          {rec && <span className={s.recBadge}>추천</span>}
+                        </span>
+                        {r.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{r.note}</span>}
+                      </span>
+                      <Check on={on} />
+                    </button>
+                    {hasInfo && (
+                      <button type="button" onClick={() => onInfo(r)} aria-label={`${r.value} 자세히 보기`} aria-haspopup="dialog"
+                        className={s.focusable}
+                        style={{ flexShrink: 0, width: 44, height: 44, marginRight: 6, border: 'none', background: 'none', color: 'var(--navy)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 22 }}>
+                        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                          <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
+                          <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                          <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
     </>
   )
 }
 
-function Thumb({ tile }: { tile?: string }) {
+/** 클래스 왼쪽 그림 — 선 그림 한 가지 굵기 · 네이비 한 색 */
+const ICON_PATHS: Record<IconKind, React.ReactNode> = {
+  sprout: <><path d="M12 20.5v-9" /><path d="M12 12.5c0-3.3-2.2-5.5-6.5-5.5 0 3.3 2.2 5.5 6.5 5.5z" /><path d="M12 15c0-3 2.4-5 6.5-5 0 3-2.4 5-6.5 5z" /></>,
+  pair: <><circle cx="8" cy="8.2" r="2.7" /><circle cx="16" cy="8.2" r="2.7" /><path d="M3 19.5c0-3 2.2-5 5-5 1.6 0 3 .7 4 1.8" /><path d="M21 19.5c0-3-2.2-5-5-5-1.6 0-3 .7-4 1.8" /></>,
+  camera: <><rect x="3" y="7" width="12.5" height="10.5" rx="2.2" /><path d="M15.5 11.2l5.5-3v8.1l-5.5-3" /></>,
+  calendar: <><rect x="4" y="5.5" width="16" height="14.5" rx="2.2" /><path d="M4 10.2h16M8.3 3.5v4M15.7 3.5v4" /></>,
+  flag: <><path d="M6 21V4" /><path d="M6 5h12l-2.6 4 2.6 4H6" /></>,
+  clapper: <><rect x="3.5" y="9.5" width="17" height="10.5" rx="2" /><path d="M3.5 9.5l1.2-4.3 15.3-.2.5 4.5" /><path d="M9 5.1l-1.6 4.4M14.3 5l-1.6 4.5" /></>,
+  person: <><circle cx="12" cy="8" r="3.3" /><path d="M5.5 20.2c0-3.7 2.9-6.3 6.5-6.3s6.5 2.6 6.5 6.3" /></>,
+  cap: <><path d="M2.5 9.6L12 5l9.5 4.6L12 14.2 2.5 9.6z" /><path d="M6.5 11.9v4.2c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4v-4.2" /><path d="M21.5 9.8v5" /></>,
+  pin: <><path d="M12 21s6.5-5.5 6.5-11a6.5 6.5 0 10-13 0c0 5.5 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>,
+  phone: <path d="M7 3.5h2.6l1.4 4-2 1.4a11 11 0 006.1 6.1l1.4-2 4 1.4V17a2.5 2.5 0 01-2.5 2.5C10.5 19.5 4.5 13.5 4.5 6A2.5 2.5 0 017 3.5z" />,
+  bookmark: <path d="M7 4h10v16.5l-5-3.6-5 3.6V4z" />,
+}
+
+function ClassIcon({ kind, bare }: { kind?: IconKind; bare?: boolean }) {
+  const svg = (
+    <svg width={bare ? 24 : 22} height={bare ? 24 : 22} viewBox="0 0 24 24" fill="none" stroke="var(--navy)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {kind ? ICON_PATHS[kind] : null}
+    </svg>
+  )
+  if (bare) return svg
   return (
-    <span aria-hidden="true" style={{ flexShrink: 0, width: 52, height: 40, borderRadius: 8, background: '#E9EEF6', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
-      {tile ?? ''}
+    <span aria-hidden="true" style={{ flexShrink: 0, width: 40, height: 40, borderRadius: 10, background: '#E9EEF6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {svg}
     </span>
   )
 }
@@ -1018,6 +1092,8 @@ const st: Record<string, React.CSSProperties> = {
   deadline: { fontSize: 15, color: 'var(--navy)', fontWeight: 600, margin: '0 0 8px' },
   caption: { fontSize: 13, color: 'var(--gray)', margin: '0 6px 8px', fontWeight: 500 },
   opt: { fontSize: 12, fontWeight: 400, color: 'var(--gray)', marginLeft: 6 },
+  qcap: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 15, color: 'var(--white)', fontWeight: 600, margin: '0 6px 10px' },
+  sub: { fontSize: 13, color: 'var(--gray)', margin: '0 6px 8px', fontWeight: 500 },
   card: { background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 22 },
   sep: { borderTop: '1px solid #ECEAE0', marginLeft: 16 },
   row: { display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', minHeight: 54, boxSizing: 'border-box', cursor: 'text' },
