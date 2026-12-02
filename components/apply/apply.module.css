@@ -7,6 +7,19 @@
   border-radius: 20px;
   overflow: hidden;
   background: #1d2733;
+  animation: heroOpen 1.2s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero img {
+  animation: heroZoom 2s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* 사진이 아래에서 위로 열리며 천천히 줌아웃 */
+@keyframes heroOpen {
+  from { clip-path: inset(100% 0 0 0 round 20px); }
+  to { clip-path: inset(0 0 0 0 round 20px); }
+}
+@keyframes heroZoom {
+  from { transform: scale(1.2); }
+  to { transform: scale(1); }
 }
 
 /* ── 신청 순서 그림 (1 → 2 → 3) ───────────────────────────── */
@@ -334,7 +347,7 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* ── 움직임: 첫 화면 제목 한 단어씩 올라오기 (GSAP) ─────────── */
+/* ── 움직임: 첫 화면 제목 한 단어씩 올라오기 ─────────────── */
 .wordMask {
   display: inline-block;
   overflow: hidden;
@@ -344,7 +357,28 @@
 }
 .word {
   display: inline-block;
-  will-change: transform;
+  animation: wordUp 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes wordUp {
+  from { transform: translateY(115%); }
+  to { transform: translateY(0); }
+}
+/* 첫 화면 글 — 시작 투명도는 0이 아니라 0.01 (첫 화면 속도 측정이 늦게 잡히지 않게) */
+.introFade {
+  animation: introRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes introRise {
+  from { opacity: 0.01; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 움직임: 스크롤하면 신청서 칸이 올라오며 또렷해짐 (완전히 숨기지 않음) ── */
+.formArea > [data-rv] {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
+}
+.formArea > [data-rv='pre'] {
+  transform: translateY(26px);
+  opacity: 0.35;
 }
 
 /* ── 움직임: 고르면 톡 튀기 ─────────────────────────────── */
@@ -406,7 +440,11 @@
   }
   .checkPop,
   .tileOn svg,
-  .dayOn {
+  .dayOn,
+  .hero,
+  .hero img,
+  .word,
+  .introFade {
     animation: none;
   }
   .stepsLineFill,

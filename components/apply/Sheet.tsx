@@ -6,7 +6,7 @@
  * Esc·바깥 누르기·닫기 버튼으로 닫힘. 열린 동안 뒤 화면 스크롤 잠금, 닫으면 누른 버튼으로 초점 복귀.
  * 움직임 줄이기 설정이면 움직임 없이 바로 열고 닫는다.
  */
-import { useCallback, useEffect, useId, useRef } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { gsap } from 'gsap'
 import s from './apply.module.css'
@@ -47,8 +47,8 @@ export default function Sheet({ open, title, onClose, children }: {
     ensure([tl], 700)
   }, [])
 
-  // 열 때: 바탕 어둡게 + 팝업 튀어 오르기
-  useEffect(() => {
+  // 열 때: 바탕 어둡게 + 팝업 튀어 오르기 (그려지기 전에 시작 — 깜빡임 방지)
+  useLayoutEffect(() => {
     if (!open) return
     const opener = document.activeElement as HTMLElement | null
     const prevOverflow = document.body.style.overflow
@@ -91,7 +91,7 @@ export default function Sheet({ open, title, onClose, children }: {
   }, [open, requestClose])
 
   // 안의 내용: 한 줄씩 차례로 올라오기 (팝업 안에서 내용이 바뀔 때도)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const body = bodyRef.current
     if (!open || !body || reduced()) return
     const items = Array.from(body.children)

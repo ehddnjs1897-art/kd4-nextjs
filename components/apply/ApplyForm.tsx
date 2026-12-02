@@ -7,7 +7,6 @@
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Image from 'next/image'
 import s from './apply.module.css'
 import Sheet from './Sheet'
@@ -70,7 +69,6 @@ const MEMBER_CLASS_ROWS: ClassRow[] = [{ value: KEEP_GOING, tile: '유지' }, ..
 const okPhoto = (src?: string): src is string => Boolean(src && APPLY_OK_PHOTOS.includes(src))
 const [, MONTH] = APPLY_YEAR_MONTH.split('-')
 
-if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger)
 const BURST = Array.from({ length: 14 }, (_, i) => i)
 
 export default function ApplyForm() {
@@ -98,29 +96,29 @@ export default function ApplyForm() {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [detail, setDetail] = useState<Detail | null>(null)
-  const introRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLDivElement>(null)
 
-  // 첫 화면 — 제목이 한 단어씩 올라오고, 사진이 아래에서 열리며 천천히 줌아웃. 스크롤하면 사진이 살짝 따라온다.
+  // 신청서 — 화면 아래에 있던 칸이 스크롤하면 살짝 올라오며 또렷해진다 (완전히 숨기지 않음)
   useEffect(() => {
-    if (done || !introRef.current) return
-    const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-      tl.from('[data-word]', { yPercent: 115, duration: 1.05, stagger: 0.09 })
-        .from('[data-intro-fade]', { y: 16, opacity: 0, duration: 0.8, stagger: 0.08 }, '-=0.8')
-        .fromTo('[data-hero]', { clipPath: 'inset(100% 0% 0% 0% round 20px)' },
-          { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.25, clearProps: 'clipPath' }, '-=0.75')
-        .fromTo('[data-hero] img', { scale: 1.2 }, { scale: 1.06, duration: 1.9 }, '<')
-      // 브라우저가 움직임을 멈춰도 3초 안에는 다 보이게
-      const safety = window.setTimeout(() => tl.progress(1), 3000)
-      gsap.to('[data-hero] img', {
-        yPercent: 3, ease: 'none',
-        scrollTrigger: { trigger: '[data-hero]', start: 'top 80px', end: 'bottom top', scrub: true },
-      })
-      return () => window.clearTimeout(safety)
-    }, introRef.current)
-    return () => mm.revert()
+    const area = formRef.current
+    if (done || !area || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const el = e.target as HTMLElement
+        io.unobserve(el)
+        el.dataset.rv = 'in'
+        window.setTimeout(() => { delete el.dataset.rv }, 900)
+      }
+    }, { rootMargin: '0px 0px -6% 0px' })
+    const below = Array.from(area.children).filter((el): el is HTMLElement =>
+      el instanceof HTMLElement && el.tagName !== 'INPUT' && el.getBoundingClientRect().top > window.innerHeight)
+    below.forEach((el) => { el.dataset.rv = 'pre'; io.observe(el) })
+    return () => {
+      io.disconnect()
+      Array.from(area.children).forEach((el) => { if (el instanceof HTMLElement) delete el.dataset.rv })
+    }
   }, [done])
 
   // 신청 완료 — 체크 둘레로 점이 터지고, 신청한 내용이 차례로 올라온다
@@ -326,22 +324,21 @@ export default function ApplyForm() {
   return (
     <Shell>
       {/* ── 첫 화면 ─────────────────────────────── */}
-      <div ref={introRef}>
-      <p data-intro-fade style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
+      <p className={s.introFade} style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
       <h1 style={st.title} aria-label={APPLY_TITLE}>
         {APPLY_TITLE.split(' ').map((w, i) => (
           <span key={i} aria-hidden="true">
             {i > 0 && ' '}
-            <span className={s.wordMask}><span className={s.word} data-word>{w}</span></span>
+            <span className={s.wordMask}><span className={s.word} style={{ animationDelay: `${i * 90}ms` }}>{w}</span></span>
           </span>
         ))}
       </h1>
-      <p data-intro-fade style={{ ...st.lead, margin: '0 0 6px' }}>
+      <p className={s.introFade} style={{ ...st.lead, margin: '0 0 6px', animationDelay: '0.18s' }}>
         처음 오시는 분도, 지금 수업을 듣는 멤버도 여기서 {Number(MONTH)}월 수업을 신청해요.
       </p>
-      {APPLY_DEADLINE_LABEL && <p data-intro-fade style={st.deadline}>마감 {APPLY_DEADLINE_LABEL}</p>}
-      <a href="#apply-form" data-intro-fade className={s.focusable}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 15, fontWeight: 600, color: 'var(--navy)', textDecoration: 'none', marginBottom: 14 }}>
+      {APPLY_DEADLINE_LABEL && <p className={s.introFade} style={{ ...st.deadline, animationDelay: '0.24s' }}>마감 {APPLY_DEADLINE_LABEL}</p>}
+      <a href="#apply-form" className={`${s.focusable} ${s.introFade}`}
+        style={{ animationDelay: '0.3s', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 15, fontWeight: 600, color: 'var(--navy)', textDecoration: 'none', marginBottom: 14 }}>
         신청서로 바로 가기
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <path d="M2 4.5l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -349,7 +346,6 @@ export default function ApplyForm() {
       </a>
 
       <Hero />
-      </div>
 
       {/* ── 신청 순서 ───────────────────────────── */}
       <p style={{ ...st.caption, marginTop: 28 }}>신청은 이렇게 진행돼요</p>
@@ -361,7 +357,7 @@ export default function ApplyForm() {
       </div>
 
       {/* ── 신청서 ─────────────────────────────── */}
-      <div id="apply-form" style={{ scrollMarginTop: 80 }}>
+      <div id="apply-form" ref={formRef} className={s.formArea} style={{ scrollMarginTop: 80 }}>
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--white)', margin: '0 6px 16px' }}>신청서</h2>
 
         <p style={st.caption}>기본 정보</p>
@@ -546,7 +542,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Hero() {
   if (!okPhoto(APPLY_HERO_PHOTO.src)) return null
   return (
-    <div className={s.hero} data-hero>
+    <div className={s.hero}>
       <Image src={APPLY_HERO_PHOTO.src} alt={APPLY_HERO_PHOTO.alt} fill sizes="(max-width: 600px) 100vw, 560px" priority style={{ objectFit: 'cover' }} />
     </div>
   )
