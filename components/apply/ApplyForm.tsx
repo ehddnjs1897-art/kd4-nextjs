@@ -10,7 +10,7 @@ import { gsap } from 'gsap'
 import Image from 'next/image'
 import s from './apply.module.css'
 import Sheet from './Sheet'
-import { CLASSES, type ClassItem } from '@/lib/classes'
+import { CLASSES, VISIBLE_CLASSES, type ClassItem } from '@/lib/classes'
 import {
   APPLY_TITLE,
   APPLY_YEAR_MONTH,
@@ -961,8 +961,8 @@ const STEP_LABEL: Record<string, string> = {
 }
 
 function PathDetail() {
-  const groups = Object.keys(STEP_LABEL).map((step) => ({ step, items: CLASSES.filter((c) => c.step === step) })).filter((g) => g.items.length)
-  const extra = CLASSES.filter((c) => !STEP_LABEL[c.step])
+  const groups = Object.keys(STEP_LABEL).map((step) => ({ step, items: VISIBLE_CLASSES.filter((c) => c.step === step) })).filter((g) => g.items.length)
+  const extra = VISIBLE_CLASSES.filter((c) => !STEP_LABEL[c.step])
   return (
     <>
       <p style={{ fontSize: 15, color: 'var(--white)', lineHeight: 1.7, margin: '0 0 18px', wordBreak: 'keep-all' }}>

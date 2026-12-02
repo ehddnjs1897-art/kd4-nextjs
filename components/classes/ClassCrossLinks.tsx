@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HIDDEN_CLASS_PATHS } from '@/lib/classes'
 
 type CrossLink = { href: string; label: string }
 
@@ -23,7 +24,7 @@ export default function ClassCrossLinks({ classes, extras = [] }: { classes: Cro
         <Link href="/classes" style={linkStyle}>
           <span aria-hidden="true">← </span>전체 클래스 보기
         </Link>
-        {classes.map((l) => (
+        {classes.filter((l) => !HIDDEN_CLASS_PATHS.includes(l.href)).map((l) => (
           <Link key={l.href} href={l.href} style={linkStyle}>
             {l.label} <span aria-hidden="true">→</span>
           </Link>

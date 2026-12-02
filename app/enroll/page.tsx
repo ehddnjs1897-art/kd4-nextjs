@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { CLASSES } from '@/lib/classes'
+import { VISIBLE_CLASSES } from '@/lib/classes'
 import EnrollForm from '@/components/enroll/EnrollForm'
 import PageJsonLd from '@/components/seo/PageJsonLd'
 import { buildBreadcrumb } from '@/lib/seo-schemas'
@@ -80,7 +80,7 @@ export default async function EnrollPage({
   }
 
   // 전체 클래스 표시 · 수강료는 정가(originalPrice) 기준 — 첫 달 할인가가 아님
-  const allClasses = CLASSES.map((c) => ({
+  const allClasses = VISIBLE_CLASSES.map((c) => ({
     nameKo: c.nameKo,
     nameEn: c.nameEn,
     step: c.step,

@@ -184,7 +184,7 @@ export default function BasicActingClassPage() {
           <div style={{ maxWidth: '640px', margin: '0 auto 28px' }}>
             <ClassListCard
               title={MEISNER.nameKo}
-              lead="STEP 1 베이직·마이즈너 정규·출연영상·오디션 테크닉 → STEP 2 출연영상 심화 → STEP 3 액터스 리더"
+              lead="STEP 1 베이직·마이즈너 정규·출연영상·오디션 테크닉 → STEP 2 수료 멤버 클래스 → STEP 3 액터스 리더"
               labelWidth={72}
               rows={[
                 { n: '지도', h: `${MEISNER.instructor} 직강` },

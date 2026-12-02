@@ -5,6 +5,7 @@ import { SITE_URL as BASE } from '@/lib/constants'
 import { CASTING_TAG_OPTIONS } from '@/lib/actor-tags'
 import { AGE_OPTIONS } from '@/lib/monologues'
 import { LAST_UPDATED } from '@/lib/last-updated'
+import { HIDDEN_CLASS_PATHS } from '@/lib/classes'
 
 // 배우 프로필 ID 캐시 (60초) — 배포마다 새로 생성되므로 짧은 TTL 불필요
 export const revalidate = 86400 // 24시간
@@ -95,7 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 정적 페이지 lastModified: 실제 마지막 수정일 상수 (lib/last-updated.ts 단일 출처 —
   // 각 페이지 JSON-LD dateModified와 같은 값을 써야 모순 신호가 안 생긴다)
   // (NOW 일괄 사용 시 검색엔진에 매일 "변경됨" 거짓 신호 → 신뢰도 하락)
-  const staticPages: MetadataRoute.Sitemap = [
+  const allStaticPages: MetadataRoute.Sitemap = [
     { url: BASE,                                   lastModified: new Date(LAST_UPDATED.home),    changeFrequency: 'weekly',  priority: 1.0 },
     { url: `${BASE}/about`,                        lastModified: new Date(LAST_UPDATED.about),   changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE}/classes`,                      lastModified: new Date(LAST_UPDATED.classes), changeFrequency: 'weekly',  priority: 0.9 },
@@ -123,6 +124,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/privacy`,                      lastModified: new Date('2026-07-07'), changeFrequency: 'yearly',  priority: 0.3 },
     { url: `${BASE}/terms`,                        lastModified: new Date('2026-07-07'), changeFrequency: 'yearly',  priority: 0.3 },
   ]
+  // hidden classes (lib/classes.ts hidden: true) are left out
+  const staticPages = allStaticPages.filter((p) => !HIDDEN_CLASS_PATHS.some((h) => p.url === `${BASE}${h}`))
 
   const actorPages: MetadataRoute.Sitemap = actors.map((a) => ({
     url: `${BASE}/actors/${a.id}`,

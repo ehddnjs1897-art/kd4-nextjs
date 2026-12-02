@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { CLASSES, PROMO_DEADLINE } from '@/lib/classes'
+import { CLASSES, VISIBLE_CLASSES, PROMO_DEADLINE } from '@/lib/classes'
 import { isMonthlyPrice, durationText, courseText, PAYMENT_METHODS } from '@/components/classes/ClassSpecCard'
 
 import { analytics } from '@/lib/analytics'
@@ -253,10 +253,10 @@ export default function ClassesPage() {
           {/* 2026-11-20 대표 «스텝 1,2,3 토글 말고 쫙 보이게»: 접는 칸(아코디언) 없앰 — 4구역 모두 펼친 채 같은 머리 모양으로.
               카드는 PC 2열(한 줄에 2장)·모바일 1열. 흐리게(opacity) 처리하던 것도 없앰 */}
           {[
-            { key: 'step1', label: 'STEP 1', title: '신규 멤버 클래스', desc: '지금 바로 신청할 수 있어요', items: CLASSES.filter(c => c.isNewMemberOpen), photo: true, kakao: false },
-            { key: 'step2', label: 'STEP 2', title: '수료 멤버 클래스', desc: '출연영상 클래스를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step2'), photo: false, kakao: true },
-            { key: 'step3', label: 'STEP 3', title: '리더 클래스', desc: 'STEP 2를 마친 멤버가 들을 수 있어요', items: CLASSES.filter(c => c.category === 'step3'), photo: false, kakao: true },
-            { key: 'extra', label: 'EXTRA', title: '별도 코스', desc: '단계와 따로 운영하는 클래스예요', items: CLASSES.filter(c => c.category === 'extra'), photo: false, kakao: false },
+            { key: 'step1', label: 'STEP 1', title: '신규 멤버 클래스', desc: '지금 바로 신청할 수 있어요', items: VISIBLE_CLASSES.filter(c => c.isNewMemberOpen), photo: true, kakao: false },
+            { key: 'step2', label: 'STEP 2', title: '수료 멤버 클래스', desc: '출연영상 클래스를 마친 멤버가 들을 수 있어요', items: VISIBLE_CLASSES.filter(c => c.category === 'step2'), photo: false, kakao: true },
+            { key: 'step3', label: 'STEP 3', title: '리더 클래스', desc: 'STEP 2를 마친 멤버가 들을 수 있어요', items: VISIBLE_CLASSES.filter(c => c.category === 'step3'), photo: false, kakao: true },
+            { key: 'extra', label: 'EXTRA', title: '별도 코스', desc: '단계와 따로 운영하는 클래스예요', items: VISIBLE_CLASSES.filter(c => c.category === 'extra'), photo: false, kakao: false },
           ].map(({ key, label, title, desc, items, photo, kakao }) => (
             <div key={key} id={`class-cards-${key}`} style={{ marginBottom: '64px', scrollMarginTop: 80 }}>
               <div style={{
