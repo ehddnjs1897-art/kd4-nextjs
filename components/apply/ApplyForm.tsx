@@ -515,8 +515,8 @@ function fmtNum(raw: string): string {
 }
 
 const PAY_NOTES: Record<PayMethod, string> = {
-  카드결제: '적어 주신 연락처로 결제 링크를 보내 드려요',
-  계좌이체: '현금영수증 받을 번호를 함께 적어 주세요',
+  카드결제: '결제 링크를 받아 카드로 결제',
+  계좌이체: '계좌로 보내고 현금영수증 받기',
 }
 
 /** 수강료 결제 방법 — 고른 쪽 아래에 안내가 펼쳐진다 */
@@ -547,7 +547,7 @@ function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
               {on && m === '카드결제' && (
                 <div className={s.payPanel}>
                   <p style={{ fontSize: 14, color: 'var(--white)', margin: 0, lineHeight: 1.65, wordBreak: 'keep-all' }}>
-                    신청서를 보내 주시면 위에 적어 주신 연락처로 <strong>카드 결제 링크</strong>를 보내 드려요. 링크를 눌러 바로 결제하시면 돼요.
+                    위에 적어 주신 연락처로 <strong>카드 결제 링크</strong>를 보내 드려요. 링크를 눌러 결제하시면 돼요.
                   </p>
                 </div>
               )}
@@ -572,6 +572,10 @@ function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
   )
 }
 
+/** «하나은행 274-…» → 은행 이름 / 계좌번호 (번호가 두 줄로 끊기지 않게) */
+const [BANK_NAME, ...BANK_REST] = PAYMENT_INFO.bank.split(' ')
+const BANK_ACCOUNT = BANK_REST.join(' ')
+
 /** 계좌번호 + 복사 버튼 */
 function BankAccount() {
   const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('')
@@ -588,7 +592,8 @@ function BankAccount() {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 16, color: 'var(--white)', margin: 0 }}>{PAYMENT_INFO.bank}</p>
+          <p style={{ fontSize: 13, color: 'var(--gray)', margin: 0 }}>{BANK_NAME}</p>
+          <p style={{ fontSize: 17, fontWeight: 600, color: 'var(--white)', margin: '2px 0 0', whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>{BANK_ACCOUNT}</p>
           <p style={{ fontSize: 14, color: 'var(--gray)', margin: '4px 0 0' }}>예금주 {PAYMENT_INFO.holder}</p>
         </div>
         <button type="button" onClick={copy} className={s.focusable}
