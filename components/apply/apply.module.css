@@ -114,6 +114,28 @@
   letter-spacing: -0.01em;
 }
 
+/* 신청서 맨 끝 «개편 소식» 버튼 */
+.newsButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin-top: 26px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .newsButton:hover {
+    box-shadow: 0 4px 16px rgba(21, 72, 138, 0.12);
+  }
+}
+
 /* ── 공통: 키보드 초점 ───────────────────────────────────── */
 .focusable:focus-visible,
 .newsCard:focus-visible {

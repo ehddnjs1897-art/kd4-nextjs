@@ -38,7 +38,11 @@ import {
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
 interface ClassRow extends Option { tile?: string; detailClass?: string; detailNews?: string }
-type Detail = { kind: 'class'; item: ClassItem } | { kind: 'news'; item: ApplyNews } | { kind: 'path' }
+type Detail =
+  | { kind: 'class'; item: ClassItem }
+  | { kind: 'news'; item: ApplyNews; fromList?: boolean }
+  | { kind: 'newsList' }
+  | { kind: 'path' }
 
 const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 
@@ -186,6 +190,22 @@ export default function ApplyForm() {
     }
   }
 
+  const sheetTitle =
+    detail?.kind === 'class' ? detail.item.nameKo
+    : detail?.kind === 'news' ? detail.item.title
+    : detail?.kind === 'newsList' ? NEWS_LIST_TITLE
+    : '나에게 맞는 클래스 찾기'
+  const sheet = (
+    <Sheet open={detail !== null} onClose={() => setDetail(null)} title={sheetTitle}>
+      {detail?.kind === 'class' && <ClassDetail item={detail.item} />}
+      {detail?.kind === 'news' && (
+        <NewsDetail item={detail.item} onBack={detail.fromList ? () => setDetail({ kind: 'newsList' }) : undefined} />
+      )}
+      {detail?.kind === 'newsList' && <NewsList onPick={(n) => setDetail({ kind: 'news', item: n, fromList: true })} />}
+      {detail?.kind === 'path' && <PathDetail />}
+    </Sheet>
+  )
+
   if (done) {
     const picked = track === 'other' ? services : classes
     return (
@@ -240,6 +260,8 @@ export default function ApplyForm() {
           style={{ ...st.primary, display: 'block', textAlign: 'center', textDecoration: 'none' }}>
           카카오 채널로 문의하기
         </a>
+        <NewsButton onOpen={() => setDetail({ kind: 'newsList' })} />
+        {sheet}
       </Shell>
     )
   }
@@ -273,32 +295,6 @@ export default function ApplyForm() {
         <Step n={2} title="수강료 결제" sub="카드 · 계좌이체" />
         <Step n={3} title="수업 시작" sub="클래스별 첫 수업" />
       </div>
-
-      {/* ── 이번 달 소식 ────────────────────────── */}
-      {APPLY_NEWS.length > 0 && (
-        <>
-          <p style={st.caption}>이번 달 소식 <span style={st.opt}>눌러서 자세히 보기</span></p>
-          <div className={s.newsGrid}>
-            {APPLY_NEWS.map((n) => (
-              <button key={n.key} type="button" className={s.newsCard} onClick={() => setDetail({ kind: 'news', item: n })}
-                aria-haspopup="dialog">
-                <span className={s.newsBadge} aria-hidden="true">{n.badge}</span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '11px 12px 13px' }}>
-                  <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', lineHeight: 1.35, wordBreak: 'keep-all' }}>{n.title}</span>
-                  <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.45, wordBreak: 'keep-all' }}>{n.short}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {APPLY_DETAIL_URL && (
-            <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 50, padding: '0 16px', background: '#fff', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--white)', textDecoration: 'none', fontSize: 15, marginBottom: 34 }}>
-              <span>2027 클래스 개편·수강료 안내 전체 보기</span>
-              <ExternalIcon />
-            </a>
-          )}
-        </>
-      )}
 
       {/* ── 신청서 ─────────────────────────────── */}
       <div id="apply-form" style={{ scrollMarginTop: 80 }}>
@@ -463,14 +459,11 @@ export default function ApplyForm() {
           <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)', fontWeight: 600 }}>카카오 채널</a>
           로 물어봐 주세요.
         </p>
+
+        <NewsButton onOpen={() => setDetail({ kind: 'newsList' })} />
       </div>
 
-      <Sheet open={detail !== null} onClose={() => setDetail(null)}
-        title={detail?.kind === 'class' ? detail.item.nameKo : detail?.kind === 'news' ? detail.item.title : '나에게 맞는 클래스 찾기'}>
-        {detail?.kind === 'class' && <ClassDetail item={detail.item} />}
-        {detail?.kind === 'news' && <NewsDetail item={detail.item} />}
-        {detail?.kind === 'path' && <PathDetail />}
-      </Sheet>
+      {sheet}
     </Shell>
   )
 }
@@ -795,7 +788,7 @@ function ClassDetail({ item }: { item: ClassItem }) {
   )
 }
 
-function NewsDetail({ item }: { item: ApplyNews }) {
+function NewsDetail({ item, onBack }: { item: ApplyNews; onBack?: () => void }) {
   return (
     <>
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px' }}>
@@ -843,6 +836,58 @@ function NewsDetail({ item }: { item: ApplyNews }) {
         <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 12, border: '1px solid var(--navy)', color: 'var(--navy)', textDecoration: 'none', fontSize: 15, fontWeight: 600 }}>
           개편 안내 전체 보기 <ExternalIcon />
+        </a>
+      )}
+      {onBack && (
+        <button type="button" onClick={onBack} className={s.focusable}
+          style={{ display: 'block', width: '100%', minHeight: 48, marginTop: 10, border: 'none', borderRadius: 12, background: '#E6E4DA', color: 'var(--white)', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+          다른 소식 보기
+        </button>
+      )}
+    </>
+  )
+}
+
+const NEWS_LIST_TITLE = '2027 클래스 개편 소식'
+
+/** 신청서 맨 끝 · 신청 완료 화면 맨 끝 — 눌러야 개편 소식이 뜬다 (대표 12/2: «맨 위가 아니라 다 신청하고 마지막에») */
+function NewsButton({ onOpen }: { onOpen: () => void }) {
+  if (APPLY_NEWS.length === 0 && !APPLY_DETAIL_URL) return null
+  return (
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" className={`${s.focusable} ${s.newsButton}`}>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3, textAlign: 'left' }}>
+        <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--white)' }}>{NEWS_LIST_TITLE}</span>
+        <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5 }}>새 클래스와 바뀌는 점을 한눈에</span>
+      </span>
+      <span style={{ flexShrink: 0, fontSize: 14, fontWeight: 600, color: 'var(--navy)' }}>보기</span>
+    </button>
+  )
+}
+
+/** 개편 소식 팝업 — 카드를 누르면 그 소식 자세히 */
+function NewsList({ onPick }: { onPick: (n: ApplyNews) => void }) {
+  function pick(n: ApplyNews) {
+    onPick(n)
+    requestAnimationFrame(() => document.querySelector('[role="dialog"]')?.scrollTo({ top: 0 }))
+  }
+  return (
+    <>
+      <div className={s.newsGrid}>
+        {APPLY_NEWS.map((n) => (
+          <button key={n.key} type="button" className={s.newsCard} onClick={() => pick(n)}>
+            <span className={s.newsBadge} aria-hidden="true">{n.badge}</span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '11px 12px 13px' }}>
+              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', lineHeight: 1.35, wordBreak: 'keep-all' }}>{n.title}</span>
+              <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.45, wordBreak: 'keep-all' }}>{n.short}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {APPLY_DETAIL_URL && (
+        <a href={APPLY_DETAIL_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 50, padding: '0 16px', background: '#fff', border: '1px solid var(--border)', borderRadius: 14, color: 'var(--white)', textDecoration: 'none', fontSize: 15 }}>
+          <span>개편·수강료 안내 전체 보기</span>
+          <ExternalIcon />
         </a>
       )}
     </>
