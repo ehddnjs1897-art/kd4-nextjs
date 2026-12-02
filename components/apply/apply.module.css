@@ -529,3 +529,95 @@
   font-weight: 700;
   vertical-align: 2px;
 }
+
+/* ── 한 화면에 질문 하나 (2026-12-02 시안) ───────────────────── */
+.wizTop {
+  margin: 0 4px 26px;
+}
+.wizRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wizBack {
+  min-height: 44px;
+  padding: 0 14px 0 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.wizCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray);
+  font-variant-numeric: tabular-nums;
+}
+.wizBar {
+  height: 4px;
+  border-radius: 2px;
+  background: #e2dfd4;
+  overflow: hidden;
+}
+.wizBar > div {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--navy);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 새 화면이 들어오는 움직임 — 처음부터 보이는 상태에서 위치만 옮긴다 */
+.wizIn {
+  animation: wizIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizBackIn {
+  animation: wizBackIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wizIn {
+  from { opacity: 0.2; transform: translateX(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wizBackIn {
+  from { opacity: 0.2; transform: translateX(-32px); }
+  to { opacity: 1; transform: none; }
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 88px;
+  padding: 18px 18px;
+  text-align: left;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.choice:active {
+  transform: scale(0.985);
+}
+.choiceOn {
+  border-color: var(--navy);
+  background: #eef2f8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wizIn,
+  .wizBackIn {
+    animation: none;
+  }
+  .wizBar > div,
+  .choice {
+    transition: none;
+  }
+}

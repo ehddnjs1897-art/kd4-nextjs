@@ -13,10 +13,8 @@ import Sheet from './Sheet'
 import { CLASSES, VISIBLE_CLASSES, type ClassItem } from '@/lib/classes'
 import {
   APPLY_TITLE,
-  APPLY_YEAR_MONTH,
   APPLY_DEADLINE_LABEL,
   APPLY_DETAIL_URL,
-  APPLY_HERO_PHOTO,
   APPLY_OK_PHOTOS,
   APPLY_NEWS,
   type ApplyNews,
@@ -41,7 +39,7 @@ import {
 
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
-type IconKind = ApplyClassIcon | 'pin' | 'phone' | 'bookmark'
+type IconKind = ApplyClassIcon | 'pin' | 'phone' | 'bookmark' | 'spark'
 interface ClassRow extends Option { group?: string; icon?: IconKind; detailClass?: string; detailNews?: string }
 type Detail =
   | { kind: 'class'; item: ClassItem }
@@ -51,11 +49,19 @@ type Detail =
 
 const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 
-const TRACKS: { value: Track; label: string }[] = [
-  { value: 'new', label: '처음이에요' },
-  { value: 'member', label: 'KD4 멤버' },
-  { value: 'other', label: '기타 서비스' },
+const TRACKS: { value: Track; label: string; sub: string; icon: IconKind }[] = [
+  { value: 'new', label: '처음이에요', sub: 'KD4 수업이 처음인 분', icon: 'sprout' },
+  { value: 'member', label: 'KD4 멤버', sub: '지금 수업을 듣고 있는 멤버', icon: 'person' },
+  { value: 'other', label: '기타 서비스', sub: '개인 상담 · 프로필·영상 수정 · 레피티션 스터디', icon: 'spark' },
 ]
+
+/** 한 화면에 질문 하나 — 신청 구분마다 지나가는 화면 순서 */
+type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay'
+const FLOW: Record<Track, StepKey[]> = {
+  new: ['track', 'activity', 'classes', 'meisner', 'when', 'source', 'me', 'pay'],
+  member: ['track', 'current', 'classes', 'extras', 'when', 'me', 'pay'],
+  other: ['track', 'services', 'me'],
+}
 
 const opts = (list: readonly string[]): Option[] => list.map((v) => ({ value: v }))
 const classRows = (t: 'new' | 'member'): ClassRow[] =>
@@ -71,7 +77,6 @@ const MEMBER_CLASS_ROWS: ClassRow[] = classRows('member')
 
 /** 허락된 사진만 화면에 (lib/apply-config.ts APPLY_OK_PHOTOS) */
 const okPhoto = (src?: string): src is string => Boolean(src && APPLY_OK_PHOTOS.includes(src))
-const [, MONTH] = APPLY_YEAR_MONTH.split('-')
 
 const BURST = Array.from({ length: 14 }, (_, i) => i)
 
@@ -100,30 +105,23 @@ export default function ApplyForm() {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [detail, setDetail] = useState<Detail | null>(null)
-  const formRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLDivElement>(null)
 
-  // 신청서 — 화면 아래에 있던 칸이 스크롤하면 살짝 올라오며 또렷해진다 (완전히 숨기지 않음)
+  // 한 화면에 질문 하나 — 몇 번째 화면인지 · 어느 쪽에서 들어올지
+  const [step, setStep] = useState(0)
+  const [dir, setDir] = useState<1 | -1>(1)
+  const [picked, setPicked] = useState(false) // 첫 화면에서 신청 구분을 골랐는지
+  const [moved, setMoved] = useState(false) // 한 번이라도 화면을 옮겼는지 (첫 화면은 움직임 없이 바로 보인다)
+  const autoRef = useRef(0)
+  const headRef = useRef<HTMLHeadingElement>(null)
+
+  // 화면이 바뀌면 맨 위로 올리고, 새 질문 제목으로 초점을 옮긴다
   useEffect(() => {
-    const area = formRef.current
-    if (done || !area || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue
-        const el = e.target as HTMLElement
-        io.unobserve(el)
-        el.dataset.rv = 'in'
-        window.setTimeout(() => { delete el.dataset.rv }, 900)
-      }
-    }, { rootMargin: '0px 0px -6% 0px' })
-    const below = Array.from(area.children).filter((el): el is HTMLElement =>
-      el instanceof HTMLElement && el.tagName !== 'INPUT' && el.getBoundingClientRect().top > window.innerHeight)
-    below.forEach((el) => { el.dataset.rv = 'pre'; io.observe(el) })
-    return () => {
-      io.disconnect()
-      Array.from(area.children).forEach((el) => { if (el instanceof HTMLElement) delete el.dataset.rv })
-    }
-  }, [done])
+    if (!moved) return
+    window.scrollTo({ top: 0 })
+    headRef.current?.focus({ preventScroll: true })
+  }, [step, moved])
+  useEffect(() => () => window.clearTimeout(autoRef.current), [])
 
   // 신청 완료 — 체크 둘레로 점이 터지고, 신청한 내용이 차례로 올라온다
   useEffect(() => {
@@ -324,105 +322,169 @@ export default function ApplyForm() {
   }
 
   const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
+  const flow = FLOW[track]
+  const key: StepKey = picked ? flow[Math.min(step, flow.length - 1)] : 'track'
+  const last = picked && step === flow.length - 1
+
+  /** 화면 옮기기 — 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다 */
+  function go(to: number) {
+    window.clearTimeout(autoRef.current)
+    setError('')
+    setMoved(true)
+    setDir(to > step ? 1 : -1)
+    setStep(Math.max(0, Math.min(to, flow.length - 1)))
+  }
+
+  /** 하나만 고르는 화면 — 고르면 표시가 찍힌 뒤 바로 다음 화면으로 */
+  function pickAndNext(set: () => void, to?: number) {
+    set()
+    setError('')
+    window.clearTimeout(autoRef.current)
+    autoRef.current = window.setTimeout(() => {
+      setMoved(true)
+      setDir(1)
+      setStep((n) => to ?? n + 1)
+    }, 280)
+  }
+
+  function pickTrack(t: Track) {
+    pickAndNext(() => {
+      if (t !== track) switchTrack(t)
+      setPicked(true)
+    }, 1)
+  }
+
+  /** «다음» — 이 화면에서 꼭 필요한 것만 확인하고 넘어간다 */
+  function next() {
+    const digits = phone.replace(/\D/g, '')
+    const need =
+      key === 'activity' && !activity ? '지금 활동 상태를 선택해 주세요.'
+      : key === 'classes' && classes.length === 0 ? (track === 'new' ? '상담이나 클래스를 하나 이상 선택해 주세요.' : '이번 달 수강할 클래스를 선택해 주세요.')
+      : key === 'meisner' && !meisner ? '마이즈너 테크닉 경험을 선택해 주세요.'
+      : key === 'source' && !source ? 'KD4를 알게 된 경로를 선택해 주세요.'
+      : key === 'current' && current.length === 0 ? '지금 듣고 있는 클래스를 선택해 주세요.'
+      : key === 'services' && services.length === 0 ? '원하시는 서비스를 선택해 주세요.'
+      : key === 'me' && !name.trim() ? '이름을 적어 주세요.'
+      : key === 'me' && !/^01[016789]\d{7,8}$/.test(digits) ? '연락처를 확인해 주세요. (예: 010-1234-5678)'
+      : ''
+    if (need) return setError(need)
+    go(step + 1)
+  }
+
+  const head = (title: string, hint?: string) => (
+    <>
+      <h2 ref={headRef} tabIndex={-1} style={st.stepTitle}>{title}</h2>
+      {hint ? <p style={st.stepHint}>{hint}</p> : <div style={{ height: 14 }} />}
+    </>
+  )
 
   return (
     <Shell>
-      {/* ── 첫 화면 ─────────────────────────────── */}
-      <p className={s.introFade} style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
-      <h1 style={st.title} aria-label={APPLY_TITLE}>
-        {APPLY_TITLE.split(' ').map((w, i) => (
-          <span key={i} aria-hidden="true">
-            {i > 0 && ' '}
-            <span className={s.wordMask}><span className={s.word} style={{ animationDelay: `${i * 90}ms` }}>{w}</span></span>
-          </span>
-        ))}
-      </h1>
-      <p className={s.introFade} style={{ ...st.lead, margin: '0 0 6px', animationDelay: '0.18s' }}>
-        처음 오시는 분도, 지금 수업을 듣는 멤버도 여기서 {Number(MONTH)}월 수업을 신청해요.
-      </p>
-      {APPLY_DEADLINE_LABEL && <p className={s.introFade} style={{ ...st.deadline, animationDelay: '0.24s' }}>마감 {APPLY_DEADLINE_LABEL}</p>}
-      <a href="#apply-form" className={`${s.focusable} ${s.introFade}`}
-        style={{ animationDelay: '0.3s', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 15, fontWeight: 600, color: 'var(--navy)', textDecoration: 'none', marginBottom: 14 }}>
-        신청서로 바로 가기
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M2 4.5l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </a>
-
-      <Hero />
-
-      {/* ── 신청 순서 ───────────────────────────── */}
-      <p style={{ ...st.caption, marginTop: 28 }}>신청은 이렇게 진행돼요</p>
-      <div className={s.steps} role="list" aria-label="신청 순서">
-        <div className={s.stepsLine} aria-hidden="true"><div className={s.stepsLineFill} /></div>
-        <Step n={1} title="신청서 작성" sub="지금 이 페이지에서" />
-        <Step n={2} title="수강료 결제" sub="카드 · 계좌이체" />
-        <Step n={3} title="수업 시작" sub="클래스별 첫 수업" />
-      </div>
-
-      {/* ── 신청서 ─────────────────────────────── */}
-      <div id="apply-form" ref={formRef} className={s.formArea} style={{ scrollMarginTop: 80 }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--white)', margin: '0 6px 16px' }}>신청서</h2>
-
-        <Cap n={1}>기본 정보</Cap>
-        <div style={st.card}>
-          <label style={st.row} htmlFor={`${uid}-name`}>
-            <span style={st.rowLabel}>이름</span>
-            <input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={50}
-              autoComplete="name" placeholder="홍길동" style={st.inlineInput} />
-          </label>
-          <div style={st.sep} />
-          <label style={st.row} htmlFor={`${uid}-phone`}>
-            <span style={st.rowLabel}>연락처</span>
-            <input id={`${uid}-phone`} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20}
-              inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} />
-          </label>
+      {/* ── 위쪽: 이전 · 몇 번째 화면인지 ───────────── */}
+      {picked && step > 0 && (
+        <div className={s.wizTop}>
+          <div className={s.wizRow}>
+            <button type="button" onClick={() => go(step - 1)} className={`${s.wizBack} ${s.focusable}`}>이전</button>
+            <span className={s.wizCount} aria-label={`${flow.length}단계 중 ${step + 1}단계`}>{step + 1} / {flow.length}</span>
+          </div>
+          <div className={s.wizBar} aria-hidden="true"><div style={{ width: `${((step + 1) / flow.length) * 100}%` }} /></div>
         </div>
+      )}
 
-        <Cap n={2}>어떤 신청인가요?</Cap>
-        <div role="radiogroup" aria-label="신청 구분" style={st.segment}>
-          {TRACKS.map((t) => {
-            const on = track === t.value
-            return (
-              <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => switchTrack(t.value)}
-                className={s.focusable} style={{ ...st.segBtn, ...(on ? st.segOn : null) }}>
-                {t.label}
-              </button>
-            )
-          })}
-        </div>
-
-        {track === 'new' && (
+      {/* ── 한 화면에 질문 하나 ─────────────────────── */}
+      <div key={key} className={moved ? (dir > 0 ? s.wizIn : s.wizBackIn) : undefined}>
+        {key === 'track' && (
           <>
-            <Group n={3} caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
-              onPick={setActivity} single />
-            <ClassGroup n={4} caption="희망 클래스" topCaption="먼저 상담받고 싶어요" top={CONSULT_ROWS} rows={rows} selected={classes}
-              recommend={APPLY_RECOMMEND[activity]}
-              onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
-            <Group n={5} caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
-              onPick={setMeisner} single />
+            <p className={s.introFade} style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 4px 6px' }}>KD4 액팅 스튜디오</p>
+            <h1 style={{ ...st.title, margin: '0 4px 8px' }} aria-label={APPLY_TITLE}>
+              {APPLY_TITLE.split(' ').map((w, i) => (
+                <span key={i} aria-hidden="true">
+                  {i > 0 && ' '}
+                  <span className={s.wordMask}><span className={s.word} style={{ animationDelay: `${i * 90}ms` }}>{w}</span></span>
+                </span>
+              ))}
+            </h1>
+            {APPLY_DEADLINE_LABEL && <p style={{ ...st.deadline, margin: '0 4px 8px' }}>마감 {APPLY_DEADLINE_LABEL}</p>}
+            <h2 ref={headRef} tabIndex={-1} style={{ ...st.stepHint, fontSize: 16, margin: '0 4px 22px', outline: 'none', fontWeight: 400 }}>
+              어떤 신청인지 골라 주세요.
+            </h2>
+            <div role="radiogroup" aria-label="신청 구분" className={s.choices}>
+              {TRACKS.map((t) => {
+                const on = picked && track === t.value
+                return (
+                  <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => pickTrack(t.value)}
+                    className={`${s.choice} ${on ? s.choiceOn : ''} ${s.focusable}`}>
+                    <ClassIcon kind={t.icon} />
+                    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                      <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{t.label}</span>
+                      <span style={{ fontSize: 14, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{t.sub}</span>
+                    </span>
+                    <Check on={on} round />
+                  </button>
+                )
+              })}
+            </div>
           </>
         )}
 
-        {track === 'member' && (
+        {key === 'activity' && (
           <>
-            <Group n={3} caption="지금 듣고 있는 클래스" hint="여러 개 선택할 수 있어요" options={opts(CURRENT_CLASS_OPTIONS)}
+            {head('지금 활동 상태를 알려 주세요')}
+            <Group caption="지금 활동 상태" options={opts(ACTIVITY_OPTIONS)} selected={activity ? [activity] : []}
+              onPick={(v) => pickAndNext(() => setActivity(v))} single />
+          </>
+        )}
+
+        {key === 'classes' && (
+          <>
+            {head(track === 'new' ? '어떤 수업을 원하세요?' : '이번 달 수강할 클래스를 골라 주세요')}
+            {track === 'new' ? (
+              <ClassGroup caption="희망 클래스" topCaption="먼저 상담받고 싶어요" top={CONSULT_ROWS} rows={rows} selected={classes}
+                recommend={APPLY_RECOMMEND[activity]}
+                onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
+            ) : (
+              <ClassGroup caption="이번 달 수강할 클래스" topCaption="지금 수업 그대로 이어가요" top={KEEP_ROWS} rows={rows} selected={classes}
+                onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
+            )}
+          </>
+        )}
+
+        {key === 'meisner' && (
+          <>
+            {head('마이즈너 테크닉을 해 본 적 있나요?')}
+            <Group caption="마이즈너 테크닉 경험" options={opts(MEISNER_OPTIONS)} selected={meisner ? [meisner] : []}
+              onPick={(v) => pickAndNext(() => setMeisner(v))} single />
+          </>
+        )}
+
+        {key === 'current' && (
+          <>
+            {head('지금 듣고 있는 클래스를 골라 주세요', '여러 개 선택할 수 있어요')}
+            <Group caption="지금 듣고 있는 클래스" options={opts(CURRENT_CLASS_OPTIONS)}
               selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
-            <ClassGroup n={4} caption="이번 달 수강할 클래스" topCaption="지금 수업 그대로 이어가요" top={KEEP_ROWS} rows={rows} selected={classes}
-              onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
-            <Group n={5} caption="추가로 원하는 서비스" hint="없으면 넘어가세요" options={opts(EXTRA_SERVICE_OPTIONS)}
+          </>
+        )}
+
+        {key === 'extras' && (
+          <>
+            {head('추가로 원하는 서비스가 있나요?', '없으면 그냥 넘어가세요')}
+            <Group caption="추가로 원하는 서비스" options={opts(EXTRA_SERVICE_OPTIONS)}
               selected={extras} onPick={(v) => toggle(extras, setExtras, v)} />
           </>
         )}
 
-        {track === 'other' && (
-          <Group n={3} caption="원하는 서비스" hint="여러 개 선택할 수 있어요" options={opts(OTHER_SERVICE_OPTIONS)}
-            selected={services} onPick={(v) => toggle(services, setServices, v)} />
+        {key === 'services' && (
+          <>
+            {head('어떤 서비스를 원하세요?', '여러 개 선택할 수 있어요')}
+            <Group caption="원하는 서비스" options={opts(OTHER_SERVICE_OPTIONS)}
+              selected={services} onPick={(v) => toggle(services, setServices, v)} />
+          </>
         )}
 
-        {track !== 'other' && (
+        {key === 'when' && (
           <>
-            <Cap n={6} hint="하나만 골라 주세요">희망 시간대</Cap>
+            {head('수업 시간을 알려 주세요')}
+            <p style={st.sub}>희망 시간대 <span style={st.opt}>하나만 골라 주세요</span></p>
             <div role="radiogroup" aria-label="희망 시간대" className={s.tiles}>
               {TIME_OPTIONS.map((t, i) => {
                 const on = time === t.value
@@ -440,7 +502,7 @@ export default function ApplyForm() {
               베이직 클래스는 토요일 낮 12:00~15:00 · 저녁 15:00~18:00
             </p>
 
-            <Cap n={7} hint="있으면 눌러 주세요">수업이 안 되는 요일</Cap>
+            <p style={st.sub}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
             <div style={st.card}>
               <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
                 {WEEKDAYS.map((d) => {
@@ -463,13 +525,14 @@ export default function ApplyForm() {
           </>
         )}
 
-        {track === 'new' && (
+        {key === 'source' && (
           <>
-            <Group n={8} caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
-              onPick={setSource} single />
+            {head('KD4를 어떻게 알게 되셨나요?')}
+            <Group caption="KD4를 알게 된 경로" options={opts(SOURCE_OPTIONS)} selected={source ? [source] : []}
+              onPick={(v) => (v === '지인소개' ? setSource(v) : pickAndNext(() => setSource(v)))} single />
             {source === '지인소개' && (
               <>
-                <p style={st.caption}>추천해 준 분 <span style={st.opt}>선택</span></p>
+                <p style={st.sub}>추천해 준 분 <span style={st.opt}>선택</span></p>
                 <div style={{ ...st.card, padding: '4px 16px' }}>
                   <input value={referrer} onChange={(e) => setReferrer(e.target.value)} maxLength={50}
                     aria-label="추천해 준 분 이름" placeholder="이름"
@@ -480,53 +543,86 @@ export default function ApplyForm() {
           </>
         )}
 
-        {track !== 'new' && (
+        {key === 'me' && (
           <>
-            <Cap n={track === 'other' ? 4 : 8} hint="선택">남기고 싶은 말</Cap>
-            <div style={{ ...st.card, padding: '4px 16px' }}>
-              <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
-                aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
-                style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
+            {head('신청하는 분을 알려 주세요')}
+            <div style={st.card}>
+              <label style={st.row} htmlFor={`${uid}-name`}>
+                <span style={st.rowLabel}>이름</span>
+                <input id={`${uid}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={50}
+                  autoComplete="name" placeholder="홍길동" style={st.inlineInput} />
+              </label>
+              <div style={st.sep} />
+              <label style={st.row} htmlFor={`${uid}-phone`}>
+                <span style={st.rowLabel}>연락처</span>
+                <input id={`${uid}-phone`} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20}
+                  inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} />
+              </label>
             </div>
+            {track !== 'new' && (
+              <>
+                <p style={st.sub}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
+                <div style={{ ...st.card, padding: '4px 16px' }}>
+                  <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
+                    aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
+                    style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
+                </div>
+              </>
+            )}
           </>
         )}
 
-        {track !== 'other' && (
-          <PaymentChoice uid={uid} method={payMethod} onMethod={pickPay} receipt={receipt} onReceipt={setReceipt} />
+        {key === 'pay' && (
+          <>
+            {head('수강료는 어떻게 결제하시겠어요?', '매월 10일까지')}
+            <PaymentChoice uid={uid} method={payMethod} onMethod={pickPay} receipt={receipt} onReceipt={setReceipt} />
+          </>
         )}
 
-        {/* 봇 차단용 — 화면·스크린리더에서 숨김 */}
-        <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
-          style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
+        {/* ── 아래쪽: 다음 · 마지막 화면이면 동의 + 신청하기 ───── */}
+        {key !== 'track' && (
+          <>
+            {last && (
+              <>
+                {/* 봇 차단용 — 화면·스크린리더에서 숨김 */}
+                <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
+                  style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
+                <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '4px 6px 22px', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+                    style={{ width: 20, height: 20, marginTop: 1, accentColor: 'var(--navy)', flexShrink: 0 }} />
+                  <span style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6 }}>
+                    <strong>[필수]</strong> 개인정보 수집·이용에 동의합니다.
+                    <br />
+                    <span style={{ fontSize: 13, color: 'var(--gray)' }}>
+                      수업 신청·안내 목적으로만 사용됩니다 ·{' '}
+                      <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)' }}>처리방침</a>
+                    </span>
+                  </span>
+                </label>
+              </>
+            )}
 
-        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '4px 6px 22px', cursor: 'pointer' }}>
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-            style={{ width: 20, height: 20, marginTop: 1, accentColor: 'var(--navy)', flexShrink: 0 }} />
-          <span style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6 }}>
-            <strong>[필수]</strong> 개인정보 수집·이용에 동의합니다.
-            <br />
-            <span style={{ fontSize: 13, color: 'var(--gray)' }}>
-              수업 신청·안내 목적으로만 사용됩니다 ·{' '}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)' }}>처리방침</a>
-            </span>
-          </span>
-        </label>
+            {error && <p role="alert" style={st.err}>{error}</p>}
 
-        {error && <p role="alert" style={st.err}>{error}</p>}
-
-        <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={`${s.focusable} ${s.pressable}`}
-          style={{ ...st.primary, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
-          {loading ? '신청하는 중…' : '신청하기'}
-        </button>
-
-        <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--gray)', margin: '22px 0 0', lineHeight: 1.7 }}>
-          궁금한 점은{' '}
-          <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)', fontWeight: 600 }}>카카오 채널</a>
-          로 물어봐 주세요.
-        </p>
-
-        <NewsButton onOpen={() => setDetail({ kind: 'newsList' })} />
+            {last ? (
+              <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={`${s.focusable} ${s.pressable}`}
+                style={{ ...st.primary, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
+                {loading ? '신청하는 중…' : '신청하기'}
+              </button>
+            ) : (
+              <button type="button" onClick={next} className={`${s.focusable} ${s.pressable}`} style={{ ...st.primary, cursor: 'pointer' }}>
+                다음
+              </button>
+            )}
+          </>
+        )}
       </div>
+
+      <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--gray)', margin: '26px 0 0', lineHeight: 1.7 }}>
+        궁금한 점은{' '}
+        <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--navy)', fontWeight: 600 }}>카카오 채널</a>
+        로 물어봐 주세요.
+      </p>
 
       {sheet}
     </Shell>
@@ -539,28 +635,6 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div style={{ maxWidth: 560, margin: '0 auto', padding: 'clamp(28px,7vw,64px) 16px 88px', fontFamily: 'var(--font-sans)' }}>
         {children}
       </div>
-    </div>
-  )
-}
-
-/** 첫 화면 사진 한 장 — 허락된 사진일 때만 */
-function Hero() {
-  if (!okPhoto(APPLY_HERO_PHOTO.src)) return null
-  return (
-    <div className={s.hero}>
-      <Image src={APPLY_HERO_PHOTO.src} alt={APPLY_HERO_PHOTO.alt} fill sizes="(max-width: 600px) 100vw, 560px" priority style={{ objectFit: 'cover' }} />
-    </div>
-  )
-}
-
-function Step({ n, title, sub }: { n: number; title: string; sub: string }) {
-  return (
-    <div className={s.step} role="listitem">
-      <span className={s.stepNum} aria-hidden="true">{n}</span>
-      <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--white)', marginTop: 2 }}>
-        <span className="sr-only" style={srOnly}>{n}단계 </span>{title}
-      </span>
-      <span style={{ fontSize: 12, color: 'var(--gray)', lineHeight: 1.4 }}>{sub}</span>
     </div>
   )
 }
@@ -587,7 +661,6 @@ function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
 }) {
   return (
     <>
-      <Cap n={9} hint="매월 10일까지">수강료 결제 방법</Cap>
       <div role="radiogroup" aria-label="수강료 결제 방법" style={st.card}>
         {PAY_OPTIONS.map((m, i) => {
           const on = method === m
@@ -694,7 +767,7 @@ function Cap({ n, hint, children }: { n: number; hint?: string; children: React.
 }
 
 function Group({ n, caption, hint, options, selected, onPick, single }: {
-  n: number
+  n?: number
   caption: string
   hint?: string
   options: Option[]
@@ -704,7 +777,7 @@ function Group({ n, caption, hint, options, selected, onPick, single }: {
 }) {
   return (
     <>
-      <Cap n={n} hint={hint}>{caption}</Cap>
+      {n != null && <Cap n={n} hint={hint}>{caption}</Cap>}
       <div role={single ? 'radiogroup' : 'group'} aria-label={caption} style={st.card}>
         {options.map((o, i) => {
           const on = selected.includes(o.value)
@@ -733,7 +806,7 @@ function Group({ n, caption, hint, options, selected, onPick, single }: {
  *  왼쪽 그림 + 누구에게 맞는지 한 줄 · «지금 활동 상태» 답에 맞는 클래스에는 «추천»
  */
 function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, onPick, onInfo, onPath }: {
-  n: number
+  n?: number
   caption: string
   topCaption: string
   top: ClassRow[]
@@ -747,11 +820,13 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
   const groups = CLASS_GROUPS.map((g) => ({ ...g, items: rows.filter((r) => r.group === g.key) })).filter((g) => g.items.length)
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, margin: '0 6px 10px' }}>
-        <p style={{ ...st.qcap, margin: 0 }}>
-          <span aria-hidden="true" className={s.qNum}>{n}</span>
-          <span><span style={srOnly}>{n}번. </span>{caption}</span>
-        </p>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: n != null ? 'space-between' : 'flex-end', gap: 8, margin: '-6px 6px 6px' }}>
+        {n != null && (
+          <p style={{ ...st.qcap, margin: 0 }}>
+            <span aria-hidden="true" className={s.qNum}>{n}</span>
+            <span><span style={srOnly}>{n}번. </span>{caption}</span>
+          </p>
+        )}
         <button type="button" onClick={onPath} aria-haspopup="dialog" className={s.focusable}
           style={{ flexShrink: 0, border: 'none', background: 'none', padding: '6px 0', color: 'var(--navy)', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>
           어떤 클래스가 맞을까요?
@@ -834,6 +909,7 @@ const ICON_PATHS: Record<IconKind, React.ReactNode> = {
   pin: <><path d="M12 21s6.5-5.5 6.5-11a6.5 6.5 0 10-13 0c0 5.5 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>,
   phone: <path d="M7 3.5h2.6l1.4 4-2 1.4a11 11 0 006.1 6.1l1.4-2 4 1.4V17a2.5 2.5 0 01-2.5 2.5C10.5 19.5 4.5 13.5 4.5 6A2.5 2.5 0 017 3.5z" />,
   bookmark: <path d="M7 4h10v16.5l-5-3.6-5 3.6V4z" />,
+  spark: <path d="M12 3.5l2.2 6.3 6.3 2.2-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.2L12 3.5z" />,
 }
 
 function ClassIcon({ kind, bare }: { kind?: IconKind; bare?: boolean }) {
@@ -1094,6 +1170,8 @@ const st: Record<string, React.CSSProperties> = {
   opt: { fontSize: 12, fontWeight: 400, color: 'var(--gray)', marginLeft: 6 },
   qcap: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 15, color: 'var(--white)', fontWeight: 600, margin: '0 6px 10px' },
   sub: { fontSize: 13, color: 'var(--gray)', margin: '0 6px 8px', fontWeight: 500 },
+  stepTitle: { fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.4rem,5.4vw,1.75rem)', fontWeight: 700, color: 'var(--white)', margin: '0 4px 6px', lineHeight: 1.35, wordBreak: 'keep-all', outline: 'none' },
+  stepHint: { fontSize: 14, color: 'var(--gray)', margin: '0 4px 18px', lineHeight: 1.6 },
   card: { background: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 22 },
   sep: { borderTop: '1px solid #ECEAE0', marginLeft: 16 },
   row: { display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', minHeight: 54, boxSizing: 'border-box', cursor: 'text' },
