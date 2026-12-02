@@ -5,7 +5,9 @@
  * 질문·클래스·이번 달 소식은 lib/apply-config.ts 에서만 고친다. 클래스 자세한 설명은 lib/classes.ts 그대로.
  * 톤: Apple식 카드 리스트 (흰 카드 · 얇은 구분선 · 네이비 한 색) + 수업 사진 · 순서 그림 · 팝업
  */
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Image from 'next/image'
 import s from './apply.module.css'
 import Sheet from './Sheet'
@@ -68,6 +70,9 @@ const MEMBER_CLASS_ROWS: ClassRow[] = [{ value: KEEP_GOING, tile: '유지' }, ..
 const okPhoto = (src?: string): src is string => Boolean(src && APPLY_OK_PHOTOS.includes(src))
 const [, MONTH] = APPLY_YEAR_MONTH.split('-')
 
+if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger)
+const BURST = Array.from({ length: 14 }, (_, i) => i)
+
 export default function ApplyForm() {
   const uid = useId()
   const [track, setTrack] = useState<Track>('new')
@@ -93,6 +98,46 @@ export default function ApplyForm() {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [detail, setDetail] = useState<Detail | null>(null)
+  const introRef = useRef<HTMLDivElement>(null)
+  const doneRef = useRef<HTMLDivElement>(null)
+
+  // 첫 화면 — 제목이 한 단어씩 올라오고, 사진이 아래에서 열리며 천천히 줌아웃. 스크롤하면 사진이 살짝 따라온다.
+  useEffect(() => {
+    if (done || !introRef.current) return
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      tl.from('[data-word]', { yPercent: 115, duration: 1.05, stagger: 0.09 })
+        .from('[data-intro-fade]', { y: 16, opacity: 0, duration: 0.8, stagger: 0.08 }, '-=0.8')
+        .fromTo('[data-hero]', { clipPath: 'inset(100% 0% 0% 0% round 20px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.25, clearProps: 'clipPath' }, '-=0.75')
+        .fromTo('[data-hero] img', { scale: 1.2 }, { scale: 1.06, duration: 1.9 }, '<')
+      gsap.to('[data-hero] img', {
+        yPercent: 3, ease: 'none',
+        scrollTrigger: { trigger: '[data-hero]', start: 'top 80px', end: 'bottom top', scrub: true },
+      })
+    }, introRef.current)
+    return () => mm.revert()
+  }, [done])
+
+  // 신청 완료 — 체크 둘레로 점이 터지고, 신청한 내용이 차례로 올라온다
+  useEffect(() => {
+    if (!done || !doneRef.current) return
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const dist = (i: number) => 54 + (i % 3) * 14
+      const ang = (i: number) => (i / BURST.length) * Math.PI * 2
+      gsap.timeline({ delay: 0.55 })
+        .set('[data-burst]', { opacity: 1 })
+        .to('[data-burst]', {
+          x: (i: number) => Math.cos(ang(i)) * dist(i),
+          y: (i: number) => Math.sin(ang(i)) * dist(i),
+          scale: 0.3, opacity: 0, duration: 0.9, ease: 'expo.out',
+        })
+      gsap.from('[data-done-row]', { y: 14, opacity: 0, duration: 0.5, stagger: 0.07, delay: 0.75, ease: 'power2.out' })
+    }, doneRef.current)
+    return () => mm.revert()
+  }, [done])
 
   function switchTrack(t: Track) {
     setTrack(t)
@@ -210,11 +255,15 @@ export default function ApplyForm() {
     const picked = track === 'other' ? services : classes
     return (
       <Shell>
+        <div ref={doneRef}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <svg width="72" height="72" viewBox="0 0 56 56" fill="none" aria-hidden="true" style={{ marginBottom: 14 }}>
-            <circle className={s.doneCircle} cx="28" cy="28" r="25" stroke="var(--navy)" strokeWidth="3" />
-            <path className={s.doneCheck} d="M17 29l7.5 7.5L40 21" stroke="var(--navy)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className={s.burst} style={{ marginBottom: 14 }}>
+            {BURST.map((i) => <span key={i} className={s.burstDot} data-burst aria-hidden="true" />)}
+            <svg width="72" height="72" viewBox="0 0 56 56" fill="none" aria-hidden="true" style={{ display: 'block' }}>
+              <circle className={s.doneCircle} cx="28" cy="28" r="25" stroke="var(--navy)" strokeWidth="3" />
+              <path className={s.doneCheck} d="M17 29l7.5 7.5L40 21" stroke="var(--navy)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
           <h1 style={{ ...st.title, marginBottom: 10 }}>신청이 접수됐어요</h1>
           <p style={st.lead}>
             {name.trim()}님, 신청해 주셔서 고마워요.
@@ -225,7 +274,7 @@ export default function ApplyForm() {
         <p style={st.caption}>신청한 내용</p>
         <div style={{ ...st.card, padding: '6px 16px' }}>
           {picked.map((v, i) => (
-            <div key={v}>
+            <div key={v} data-done-row>
               {i > 0 && <div style={{ ...st.sep, marginLeft: 0 }} />}
               <p style={{ margin: 0, padding: '12px 0', fontSize: 15, color: 'var(--white)', lineHeight: 1.5 }}>{v}</p>
             </div>
@@ -261,6 +310,7 @@ export default function ApplyForm() {
           카카오 채널로 문의하기
         </a>
         <NewsButton onOpen={() => setDetail({ kind: 'newsList' })} />
+        </div>
         {sheet}
       </Shell>
     )
@@ -271,13 +321,21 @@ export default function ApplyForm() {
   return (
     <Shell>
       {/* ── 첫 화면 ─────────────────────────────── */}
-      <p style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
-      <h1 style={st.title}>{APPLY_TITLE}</h1>
-      <p style={{ ...st.lead, margin: '0 0 6px' }}>
+      <div ref={introRef}>
+      <p data-intro-fade style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 600, margin: '0 0 6px' }}>KD4 액팅 스튜디오</p>
+      <h1 style={st.title} aria-label={APPLY_TITLE}>
+        {APPLY_TITLE.split(' ').map((w, i) => (
+          <span key={i} aria-hidden="true">
+            {i > 0 && ' '}
+            <span className={s.wordMask}><span className={s.word} data-word>{w}</span></span>
+          </span>
+        ))}
+      </h1>
+      <p data-intro-fade style={{ ...st.lead, margin: '0 0 6px' }}>
         처음 오시는 분도, 지금 수업을 듣는 멤버도 여기서 {Number(MONTH)}월 수업을 신청해요.
       </p>
-      {APPLY_DEADLINE_LABEL && <p style={st.deadline}>마감 {APPLY_DEADLINE_LABEL}</p>}
-      <a href="#apply-form" className={s.focusable}
+      {APPLY_DEADLINE_LABEL && <p data-intro-fade style={st.deadline}>마감 {APPLY_DEADLINE_LABEL}</p>}
+      <a href="#apply-form" data-intro-fade className={s.focusable}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, fontSize: 15, fontWeight: 600, color: 'var(--navy)', textDecoration: 'none', marginBottom: 14 }}>
         신청서로 바로 가기
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -286,6 +344,7 @@ export default function ApplyForm() {
       </a>
 
       <Hero />
+      </div>
 
       {/* ── 신청 순서 ───────────────────────────── */}
       <p style={{ ...st.caption, marginTop: 28 }}>신청은 이렇게 진행돼요</p>
@@ -449,7 +508,7 @@ export default function ApplyForm() {
 
         {error && <p role="alert" style={st.err}>{error}</p>}
 
-        <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={s.focusable}
+        <button type="button" onClick={submit} disabled={loading} aria-busy={loading} className={`${s.focusable} ${s.pressable}`}
           style={{ ...st.primary, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
           {loading ? '신청하는 중…' : '신청하기'}
         </button>
@@ -482,7 +541,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Hero() {
   if (!okPhoto(APPLY_HERO_PHOTO.src)) return null
   return (
-    <div className={s.hero}>
+    <div className={s.hero} data-hero>
       <Image src={APPLY_HERO_PHOTO.src} alt={APPLY_HERO_PHOTO.alt} fill sizes="(max-width: 600px) 100vw, 560px" priority style={{ objectFit: 'cover' }} />
     </div>
   )
@@ -603,7 +662,7 @@ function BankAccount() {
 
 function Check({ on, round }: { on: boolean; round?: boolean }) {
   return (
-    <span aria-hidden="true" style={{
+    <span aria-hidden="true" className={on ? s.checkPop : undefined} style={{
       flexShrink: 0, width: 22, height: 22, borderRadius: round ? 11 : 6,
       border: on ? 'none' : '1.5px solid #C7C3B9', background: on ? 'var(--navy)' : 'transparent',
       color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s',
