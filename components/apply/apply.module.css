@@ -147,6 +147,38 @@
   background: #eef2f8;
 }
 
+/* ── 결제 방법: 고른 쪽 아래에 펼쳐지는 안내 ─────────────────── */
+.payPanel {
+  margin: 0 16px 16px;
+  padding: 14px;
+  background: #eef2f8;
+  border-radius: 12px;
+  animation: panelIn 0.25s ease both;
+}
+/* 글자는 처음부터 보이게 — 위치만 살짝 움직임 */
+@keyframes panelIn {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(0); }
+}
+.boxInput {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1.5px solid #cfd8e6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--white);
+}
+.boxInput:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
+}
+
 /* ── 안 되는 요일 칩 ─────────────────────────────────────── */
 .days {
   display: grid;
@@ -298,6 +330,7 @@
   }
   .stepsLineFill,
   .stepNum,
+  .payPanel,
   .overlay,
   .panel {
     animation: none;

@@ -3,7 +3,7 @@
  *
  * - 설정 SSOT: lib/apply-config.ts (달·클래스 목록). 목록에 없는 값은 버린다.
  * - 저장: enrollments 에 선택 1개당 1행 (user_id null · status 확정 · payment_status 결제대기 · amount 0).
- *   나머지 답(시간대·불가능 요일·유입경로 등)은 memo 한 줄로.
+ *   나머지 답(결제 방법·현금영수증 번호·시간대·불가능 요일·유입경로 등)은 memo 한 줄로.
  * - consultations 테이블은 쓰지 않는다 — 상담 문자 자동화가 붙어 있어서.
  * - 같은 연락처·같은 달·같은 클래스가 이미 있으면 다시 넣지 않는다.
  */
@@ -23,6 +23,7 @@ import {
   EXTRA_SERVICE_OPTIONS,
   OTHER_SERVICE_OPTIONS,
   SOURCE_OPTIONS,
+  PAY_OPTIONS,
 } from '@/lib/apply-config'
 
 const ALLOWED_ORIGINS = new Set([
@@ -136,6 +137,18 @@ export async function POST(request: NextRequest) {
     }
 
     if (track !== 'other') {
+      // 결제 방법 — 카드결제는 이 연락처로 결제 링크 보내기, 계좌이체는 현금영수증 번호
+      const pay = one(d.pay, PAY_OPTIONS)
+      if (!pay) return NextResponse.json({ error: '수강료 결제 방법을 골라 주세요.' }, { status: 400 })
+      if (pay === '계좌이체') {
+        const receipt = str(d.receipt, 30).replace(/\D/g, '')
+        if (!/^\d{10,19}$/.test(receipt)) {
+          return NextResponse.json({ error: '현금영수증 받을 번호를 확인해 주세요.' }, { status: 400 })
+        }
+        memo.push(`결제: 계좌이체 · 현금영수증 ${receipt}`)
+      } else {
+        memo.push('결제: 카드결제 (결제 링크 보내기)')
+      }
       if (time) memo.push(`시간대: ${time}`)
       if (unavailable) memo.push(`불가능 요일: ${unavailable}`)
     }

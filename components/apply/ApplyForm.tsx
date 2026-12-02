@@ -31,6 +31,8 @@ import {
   OTHER_SERVICE_OPTIONS,
   SOURCE_OPTIONS,
   PAYMENT_INFO,
+  PAY_OPTIONS,
+  type PayMethod,
 } from '@/lib/apply-config'
 
 type Track = 'new' | 'member' | 'other'
@@ -79,6 +81,8 @@ export default function ApplyForm() {
   const [days, setDays] = useState<string[]>([])
   const [dayMemo, setDayMemo] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [payMethod, setPayMethod] = useState<PayMethod | ''>('')
+  const [receipt, setReceipt] = useState('')
   const [consent, setConsent] = useState(false)
   const [website, setWebsite] = useState('') // 봇 차단용 숨은 칸
   const [loading, setLoading] = useState(false)
@@ -90,6 +94,12 @@ export default function ApplyForm() {
     setTrack(t)
     setClasses([])
     setError('')
+  }
+
+  /** 계좌이체를 고르면 현금영수증 번호 칸에 연락처를 미리 넣어 둔다 (바꿀 수 있음) */
+  function pickPay(m: PayMethod) {
+    setPayMethod(m)
+    if (m === '계좌이체' && !receipt.trim()) setReceipt(phone.trim())
   }
 
   function toggle(list: string[], set: (v: string[]) => void, v: string) {
@@ -134,6 +144,17 @@ export default function ApplyForm() {
     } else if (services.length === 0) {
       return setError('원하시는 서비스를 선택해 주세요.')
     }
+    const receiptDigits = receipt.replace(/\D/g, '')
+    if (track !== 'other') {
+      if (!payMethod) {
+        focusField(`${uid}-pay`)
+        return setError('수강료 결제 방법을 골라 주세요.')
+      }
+      if (payMethod === '계좌이체' && !/^\d{10,19}$/.test(receiptDigits)) {
+        focusField(`${uid}-receipt`)
+        return setError('현금영수증 받을 번호를 확인해 주세요. (휴대폰 번호 또는 사업자번호)')
+      }
+    }
     if (!consent) return setError('개인정보 수집·이용에 동의해 주세요.')
 
     const unavailable = [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
@@ -147,6 +168,8 @@ export default function ApplyForm() {
           track, name: name.trim(), phone: digits, classes, current, extras, services,
           activity, meisner, source, referrer: source === '지인소개' ? referrer : '',
           time, unavailable, feedback, consent, website,
+          pay: track !== 'other' ? payMethod : '',
+          receipt: track !== 'other' && payMethod === '계좌이체' ? receiptDigits : '',
         }),
       })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
@@ -175,7 +198,8 @@ export default function ApplyForm() {
           <h1 style={{ ...st.title, marginBottom: 10 }}>신청이 접수됐어요</h1>
           <p style={st.lead}>
             {name.trim()}님, 신청해 주셔서 고마워요.
-            {track !== 'other' && <><br />수강료는 아래 계좌로 보내 주시면 됩니다.</>}
+            {track !== 'other' && payMethod === '계좌이체' && <><br />수강료는 아래 계좌로 보내 주세요.</>}
+            {track !== 'other' && payMethod === '카드결제' && <><br />카드 결제 링크는 적어 주신 연락처로 보내 드릴게요.</>}
           </p>
         </div>
         <p style={st.caption}>신청한 내용</p>
@@ -187,7 +211,31 @@ export default function ApplyForm() {
             </div>
           ))}
         </div>
-        {track !== 'other' && <PaymentCard />}
+        {track !== 'other' && payMethod === '계좌이체' && (
+          <>
+            <p style={st.caption}>수강료 계좌</p>
+            <div style={{ ...st.card, padding: '14px 16px' }}>
+              <BankAccount />
+              <div style={{ ...st.sep, margin: '12px 0' }} />
+              <p style={{ fontSize: 15, color: 'var(--white)', margin: 0, lineHeight: 1.6 }}>
+                현금영수증은 {fmtNum(receipt)} 번호로 발행해 드려요.
+              </p>
+            </div>
+          </>
+        )}
+        {track !== 'other' && payMethod === '카드결제' && (
+          <>
+            <p style={st.caption}>수강료 결제</p>
+            <div style={{ ...st.card, padding: '14px 16px' }}>
+              <p style={{ fontSize: 15, color: 'var(--white)', margin: 0, lineHeight: 1.6 }}>
+                {fmtNum(phone)}(으)로 카드 결제 링크를 보내 드릴게요.
+              </p>
+              <p style={{ fontSize: 13, color: 'var(--gray)', margin: '6px 0 0', lineHeight: 1.6 }}>
+                받은 링크를 눌러 매월 10일까지 결제해 주세요.
+              </p>
+            </div>
+          </>
+        )}
         <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className={s.focusable}
           style={{ ...st.primary, display: 'block', textAlign: 'center', textDecoration: 'none' }}>
           카카오 채널로 문의하기
@@ -222,7 +270,7 @@ export default function ApplyForm() {
       <div className={s.steps} role="list" aria-label="신청 순서">
         <div className={s.stepsLine} aria-hidden="true"><div className={s.stepsLineFill} /></div>
         <Step n={1} title="신청서 작성" sub="지금 이 페이지에서" />
-        <Step n={2} title="수강료 입금" sub="매월 10일까지" />
+        <Step n={2} title="수강료 결제" sub="카드 · 계좌이체" />
         <Step n={3} title="수업 시작" sub="클래스별 첫 수업" />
       </div>
 
@@ -382,7 +430,9 @@ export default function ApplyForm() {
           </>
         )}
 
-        {track !== 'other' && <PaymentCard />}
+        {track !== 'other' && (
+          <PaymentChoice uid={uid} method={payMethod} onMethod={pickPay} receipt={receipt} onReceipt={setReceipt} />
+        )}
 
         {/* 봇 차단용 — 화면·스크린리더에서 숨김 */}
         <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
@@ -457,7 +507,73 @@ function Step({ n, title, sub }: { n: number; title: string; sub: string }) {
   )
 }
 
-function PaymentCard() {
+/** 010-1234-5678 꼴로 보여 주기 (휴대폰 번호가 아니면 숫자 그대로) */
+function fmtNum(raw: string): string {
+  const d = raw.replace(/\D/g, '')
+  if (/^01\d{8,9}$/.test(d)) return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+  return d
+}
+
+const PAY_NOTES: Record<PayMethod, string> = {
+  카드결제: '적어 주신 연락처로 결제 링크를 보내 드려요',
+  계좌이체: '현금영수증 받을 번호를 함께 적어 주세요',
+}
+
+/** 수강료 결제 방법 — 고른 쪽 아래에 안내가 펼쳐진다 */
+function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
+  uid: string
+  method: PayMethod | ''
+  onMethod: (m: PayMethod) => void
+  receipt: string
+  onReceipt: (v: string) => void
+}) {
+  return (
+    <>
+      <p style={st.caption}>수강료 결제 방법 <span style={st.opt}>매월 10일까지</span></p>
+      <div role="radiogroup" aria-label="수강료 결제 방법" style={st.card}>
+        {PAY_OPTIONS.map((m, i) => {
+          const on = method === m
+          return (
+            <div key={m}>
+              {i > 0 && <div style={st.sep} />}
+              <button id={i === 0 ? `${uid}-pay` : undefined} type="button" role="radio" aria-checked={on}
+                onClick={() => onMethod(m)} className={s.focusable} style={st.rowBtn}>
+                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ fontSize: 16, color: 'var(--white)' }}>{m}</span>
+                  <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5 }}>{PAY_NOTES[m]}</span>
+                </span>
+                <Check on={on} round />
+              </button>
+              {on && m === '카드결제' && (
+                <div className={s.payPanel}>
+                  <p style={{ fontSize: 14, color: 'var(--white)', margin: 0, lineHeight: 1.65, wordBreak: 'keep-all' }}>
+                    신청서를 보내 주시면 위에 적어 주신 연락처로 <strong>카드 결제 링크</strong>를 보내 드려요. 링크를 눌러 바로 결제하시면 돼요.
+                  </p>
+                </div>
+              )}
+              {on && m === '계좌이체' && (
+                <div className={s.payPanel}>
+                  <BankAccount />
+                  <label htmlFor={`${uid}-receipt`} style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--white)', margin: '16px 0 6px' }}>
+                    현금영수증 받을 번호
+                  </label>
+                  <input id={`${uid}-receipt`} value={receipt} onChange={(e) => onReceipt(e.target.value)} maxLength={25}
+                    inputMode="numeric" autoComplete="off" placeholder="010-1234-5678" className={s.boxInput} />
+                  <p style={{ fontSize: 12, color: 'var(--gray)', margin: '6px 0 0', lineHeight: 1.6 }}>
+                    휴대폰 번호 또는 사업자번호 · 연락처와 다르면 고쳐 주세요
+                  </p>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/** 계좌번호 + 복사 버튼 */
+function BankAccount() {
   const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('')
   async function copy() {
     try {
@@ -469,24 +585,21 @@ function PaymentCard() {
     setTimeout(() => setCopied(''), 2200)
   }
   return (
-    <>
-      <p style={st.caption}>수강료 안내</p>
-      <div style={{ ...st.card, padding: '14px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 16, color: 'var(--white)', margin: 0 }}>{PAYMENT_INFO.bank}</p>
-            <p style={{ fontSize: 14, color: 'var(--gray)', margin: '4px 0 0' }}>예금주 {PAYMENT_INFO.holder}</p>
-          </div>
-          <button type="button" onClick={copy} className={s.focusable}
-            style={{ flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 10, border: '1px solid var(--navy)', background: copied === 'ok' ? 'var(--navy)' : '#fff', color: copied === 'ok' ? '#fff' : 'var(--navy)', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s, color 0.2s' }}>
-            {copied === 'ok' ? '복사했어요' : '계좌 복사'}
-          </button>
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ fontSize: 16, color: 'var(--white)', margin: 0 }}>{PAYMENT_INFO.bank}</p>
+          <p style={{ fontSize: 14, color: 'var(--gray)', margin: '4px 0 0' }}>예금주 {PAYMENT_INFO.holder}</p>
         </div>
-        <p role="status" style={{ fontSize: 13, color: 'var(--gray)', margin: '8px 0 0', lineHeight: 1.6 }}>
-          {copied === 'fail' ? '복사가 안 되면 계좌번호를 길게 눌러 복사해 주세요.' : PAYMENT_INFO.note}
-        </p>
+        <button type="button" onClick={copy} className={s.focusable}
+          style={{ flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 10, border: '1px solid var(--navy)', background: copied === 'ok' ? 'var(--navy)' : '#fff', color: copied === 'ok' ? '#fff' : 'var(--navy)', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.2s, color 0.2s' }}>
+          {copied === 'ok' ? '복사했어요' : '계좌 복사'}
+        </button>
       </div>
-    </>
+      <p role="status" style={{ fontSize: 13, color: 'var(--gray)', margin: '8px 0 0', lineHeight: 1.6 }}>
+        {copied === 'fail' ? '복사가 안 되면 계좌번호를 길게 눌러 복사해 주세요.' : PAYMENT_INFO.note}
+      </p>
+    </div>
   )
 }
 

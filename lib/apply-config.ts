@@ -188,9 +188,16 @@ export const OTHER_SERVICE_OPTIONS = ['1:1 개인 상담 (무료)', ...EXTRA_SER
 
 export const SOURCE_OPTIONS = ['인스타그램', '네이버 블로그', '액터길드', '필름메이커스', 'OTR', '네이버·구글 검색', 'AI 추천', '지인소개']
 
-/** 결제 안내 (구글폼과 동일) */
+/** 계좌이체 안내 (구글폼과 같은 계좌) */
 export const PAYMENT_INFO = {
   bank: '하나은행 274-910338-13807',
   holder: '권동원(유익액터스)',
-  note: '계좌이체 또는 카드결제(수업 당일 스튜디오) · 매월 10일까지',
+  note: '매월 10일까지 보내 주세요',
 }
+
+/**
+ * 수강료 결제 방법 — 신청자가 고른다 (2026-12-02 대표: «계좌이체가 먼저가 아니라 고르게»).
+ * 카드결제 = 적어 준 연락처로 결제 링크를 보내 준다 · 계좌이체 = 현금영수증 받을 번호를 받는다.
+ */
+export const PAY_OPTIONS = ['카드결제', '계좌이체'] as const
+export type PayMethod = (typeof PAY_OPTIONS)[number]
