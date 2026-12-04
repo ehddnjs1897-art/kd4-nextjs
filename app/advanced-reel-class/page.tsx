@@ -338,7 +338,6 @@ export default function AdvancedReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">06 — INCLUDES</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>포함 사항</h2>
-            <p className="section-desc">영상 소유권은 KD4 보유 · 캐스팅 활동엔 멤버가 자유롭게 사용</p>
           </div>
           <div style={{ maxWidth: '860px', margin: '0 auto' }}>
             <ClassListCard label="INCLUDES" rows={INCLUDES.map((h) => ({ h }))} bg="var(--bg)" />

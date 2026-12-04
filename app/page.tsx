@@ -340,7 +340,7 @@ export default function HomePage() {
               나에게 맞는 클래스 찾기
             </h2>
             <p style={{ fontSize: "0.92rem", color: "var(--gray-light)", lineHeight: 1.8, wordBreak: "keep-all" }}>
-              처음 오는 분이 고를 수 있는 클래스는 다섯 가지입니다. 누구에게 맞는지, 기간과 수강료를 견주어 보세요.
+              상대의 말을 듣고 반응하는 훈련은 <Link href="/meisner-technique-class">마이즈너 정규반</Link>, 독백을 고르고 카메라 앞에서 점검하는 훈련은 <Link href="/audition-technique-class">오디션 테크닉</Link>에서 시작하세요. 한 장면을 작품으로 남기고 싶다면 <Link href="/reel-production-class">출연영상 제작 과정</Link>을 살펴보세요.
             </p>
           </div>
 
