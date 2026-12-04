@@ -64,17 +64,19 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  /* 2026-12-04 대표 B안 — 휴대폰은 한 줄씩 목록 (넓은 화면 2열은 아래 @media) */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
+/* 한 줄 = 아이콘 · «나의 상황»+클래스 이름 · 「신청」 알약 */
 .tile {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
   height: 100%;
-  min-height: 92px;
-  padding: 14px 14px 15px;
+  min-height: 66px;
+  padding: 11px 12px 11px 14px;
   overflow: hidden;
   /* 흰 카드는 크림 바탕에서 눈에 안 들어온다(2026-11-19 대표) → 네이비 바탕 + 흰 글씨 */
   background: var(--navy);
@@ -83,7 +85,7 @@
   color: #ffffff;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 .tile:hover,
 .tile:focus-visible {
@@ -96,32 +98,64 @@
   outline: 2px solid var(--navy);
   outline-offset: 2px;
 }
+/* 누르는 순간 반응 — 줄이 살짝 눌리고 진해짐 (2026-12-04 대표 «넣을만한 움직임을 넣어») */
 .tile:active {
-  transform: scale(0.985);
+  background: var(--navy-deep);
+  border-color: var(--navy-deep);
+  box-shadow: none;
+  transform: scale(0.97);
 }
 
 .icon {
   display: block;
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 4px;
+  width: 28px;
+  height: 28px;
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .name {
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: 1.0625rem;
-  line-height: 1.32;
+  line-height: 1.3;
   letter-spacing: -0.01em;
   word-break: keep-all;
 }
 
 .sub {
   font-size: 0.78rem;
-  line-height: 1.46;
-  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
   word-break: keep-all;
+}
+
+/* 「신청」 알약 — 화살표 없이(대표 «화살표 쓰지마») 누르는 버튼임을 알린다 */
+.pill {
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.tile:hover .pill,
+.tile:focus-visible .pill {
+  background: #ffffff;
+}
+.tile:active .pill {
+  transform: scale(0.92);
 }
 
 /* 추천받기 — 클래스 5개와 구분되게 테두리형(크림 바탕 + 네이비 글씨) */
@@ -132,9 +166,21 @@
 .tileRecommend .sub {
   color: var(--gray);
 }
+.tileRecommend .pill {
+  background: var(--navy);
+  color: #ffffff;
+}
 .tileRecommend:hover,
 .tileRecommend:focus-visible {
   background: var(--navy-tint-2);
+  border-color: var(--navy);
+}
+.tileRecommend:hover .pill,
+.tileRecommend:focus-visible .pill {
+  background: var(--navy-light);
+}
+.tileRecommend:active {
+  background: rgba(21, 72, 138, 0.16);
   border-color: var(--navy);
 }
 
@@ -225,19 +271,23 @@
   text-underline-offset: 3px;
 }
 
-/* ── 넓은 화면: 글자 타일 6개를 3개씩 두 줄 ── */
+/* ── 넓은 화면: 목록 6줄을 2열로 (3줄씩) ── */
 @media (min-width: 760px) {
   .inner {
     padding: 0 24px;
   }
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
   .tile {
-    gap: 6px;
-    min-height: 116px;
-    padding: 20px 22px 22px;
+    gap: 16px;
+    min-height: 84px;
+    padding: 16px 18px 16px 20px;
+  }
+  .icon {
+    width: 34px;
+    height: 34px;
   }
   .name {
     font-size: 1.15rem;
@@ -255,12 +305,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile {
+  .tile,
+  .pill {
     transition: none;
   }
   .tile:hover,
   .tile:focus-visible,
-  .tile:active {
+  .tile:active,
+  .tile:active .pill {
     transform: none;
   }
 }

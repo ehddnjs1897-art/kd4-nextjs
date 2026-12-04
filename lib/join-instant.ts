@@ -13,8 +13,10 @@ export interface InstantClass {
   key: InstantKey
   /** 타일·상담창 제목에 쓰는 짧은 이름 */
   label: string
-  /** 타일 아래 한 줄 */
+  /** 첫 화면 목록에서 클래스 이름 위에 보이는 «나의 상황» 한 줄 (2026-12-04 대표 B안 — 처음 온 사람이 이름만 보고는 고르기 어려워서) */
   sub: string
+  /** 첫 화면 목록에 보이는 이름 — 없으면 nameKo·label (추천받기만 씀. label은 상담창 «○○ 상담으로 바꾸기»에도 쓰여 그대로 둔다) */
+  pickName?: string
   /** 접수(/api/notify)에 넘기는 클래스명 — 기존 폼과 같은 값 */
   className: string
   /** 자바스크립트가 아직 안 켜졌을 때 타일이 가는 곳 = 그 클래스 소개 페이지 */
@@ -40,11 +42,11 @@ export interface InstantClass {
 
 /* 신규 멤버 상담 대상 5개 — 순서·대상은 기존 상담 폼 카드와 같다 (심화·1달·리더는 폼에 넣지 않음) */
 const TILE_DEFS: { key: Exclude<InstantKey, 'recommend'>; label: string; sub: string; nameKo: string; href: string }[] = [
-  { key: 'basic', label: '베이직', sub: '취미로 가볍게 시작하는 연기', nameKo: '베이직 클래스', href: '/basic-acting-class' },
-  { key: 'meisner', label: '마이즈너 테크닉', sub: '배우로 거듭나는 시간', nameKo: '마이즈너 테크닉 정규 클래스', href: '/meisner-technique-class' },
-  { key: 'reel', label: '출연영상', sub: '마이즈너 테크닉 + 캐스팅되는 출연영상', nameKo: '출연영상 클래스', href: '/reel-production-class' },
-  { key: 'audition', label: '오디션 테크닉', sub: '주세빈 코치의 오디션 테크닉 A to Z', nameKo: '오디션 테크닉 클래스', href: '/audition-technique-class' },
-  { key: 'private', label: '개인 레슨', sub: '나만을 위한 집중 훈련', nameKo: '개인 레슨', href: '/acting-coaches' },
+  { key: 'basic', label: '베이직', sub: '연기가 처음이라면', nameKo: '베이직 클래스', href: '/basic-acting-class' },
+  { key: 'meisner', label: '마이즈너 테크닉', sub: '배우의 기본기를 다지려면', nameKo: '마이즈너 테크닉 정규 클래스', href: '/meisner-technique-class' },
+  { key: 'reel', label: '출연영상', sub: '캐스팅용 출연영상이 필요하다면', nameKo: '출연영상 클래스', href: '/reel-production-class' },
+  { key: 'audition', label: '오디션 테크닉', sub: '주연 배우의 노하우가 필요하다면', nameKo: '오디션 테크닉 클래스', href: '/audition-technique-class' },
+  { key: 'private', label: '개인 레슨', sub: '1:1로 집중해서 배우려면', nameKo: '개인 레슨', href: '/acting-coaches' },
 ]
 
 /** 「추천받기」가 접수에 넘기는 값 — 기존 폼의 「기타 / 상담 후 결정」과 같은 값(노션 «❓ 미정»으로 들어감) */
@@ -88,7 +90,8 @@ export function buildInstantClasses(extra: {
   list.push({
     key: 'recommend',
     label: '어떤 반이 맞을지 추천받기',
-    sub: '상담으로 나에게 맞는 수업 찾기',
+    sub: '어떤 수업이 맞을지 모르겠다면',
+    pickName: '상담으로 추천받기',
     className: RECOMMEND_CLASS_NAME,
     href: '/classes',
   })

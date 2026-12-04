@@ -13,8 +13,11 @@ import s from './ClassPicker.module.css'
  * /join 클래스 선택 화면 (2026-11-18 대표 브리프 — 리바이저 문의 페이지 방식)
  * 큰 질문 하나 + 눈에 잘 들어오는 선택지. 타일을 누르면 「다음」 없이 그 클래스 상담창이 바로 열린다.
  *
- * - 휴대폰 2열 / PC 3열, 글자 타일 6개. 수업 사진은 넣지 않는다 (2026-11-19 대표: «클래스 소개에 어차피 있으니까»).
- * - 타일은 네이비 바탕(흰 카드는 크림 바탕에서 눈에 안 들어온다 — 대표), 추천받기만 테두리형. 화살표 없음.
+ * - 2026-12-04 대표 «B안»: 휴대폰 한 줄씩 목록 / PC 2열. 줄마다 «나의 상황»(작게) → 클래스 이름(크게) → 「신청」 알약.
+ *   처음 온 사람이 수업 이름만으로는 못 고르고, 화살표 없이도 «누르는 버튼»으로 보이게 하려는 것.
+ *   움직임은 누를 때 반응만(줄이 살짝 눌리고 알약이 작아짐 → 상담창이 아래에서 올라옴). 들어올 때 움직이는 효과는 넣지 않는다.
+ * - 수업 사진은 넣지 않는다 (2026-11-19 대표: «클래스 소개에 어차피 있으니까»).
+ * - 네이비 바탕(흰 카드는 크림 바탕에서 눈에 안 들어온다 — 대표), 추천받기만 테두리형. 화살표 없음.
  * - 가격은 여기서 보여주지 않는다 — 누른 직후·연락처 입력 전에 상담창에서 보여준다.
  * - 타일은 링크(<a>)다: 화면이 덜 켜진 순간에 눌려도 그 클래스 소개 페이지로 가므로 «눌러도 반응 없는» 일이 없다.
  */
@@ -72,8 +75,11 @@ export default function ClassPicker({
                 onClick={(e) => handleClick(e, c)}
               >
                 <JoinClassIcon kind={c.key} className={s.icon} />
-                <span className={s.name}>{c.nameKo ?? c.label}</span>
-                <span className={s.sub}>{c.sub}</span>
+                <span className={s.text}>
+                  <span className={s.sub}>{c.sub}</span>
+                  <span className={s.name}>{c.pickName ?? c.nameKo ?? c.label}</span>
+                </span>
+                <span className={s.pill} aria-hidden="true">신청</span>
               </a>
             </li>
           ))}
