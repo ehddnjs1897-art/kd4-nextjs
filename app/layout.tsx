@@ -54,7 +54,6 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: '/favicon.ico',
     apple: '/heart-logo.png',
   },
   openGraph: {
