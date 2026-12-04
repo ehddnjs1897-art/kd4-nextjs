@@ -40,6 +40,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
+  // 독립 HTML 안내 페이지에는 세션 갱신이 필요하지 않다.
+  if (pathname === '/activity-door') return NextResponse.next()
+
   // 강사 페이지 구주소 → /acting-coaches 통합 (2026-07-21 개편, SEO 링크 보존)
   if (pathname === '/acting-coach-dongwon-kwon' || pathname === '/acting-coach-sebin-joo') {
     const url = request.nextUrl.clone()

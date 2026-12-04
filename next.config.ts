@@ -67,6 +67,14 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://t1.kakaocdn.net https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co https://drive.google.com https://lh3.googleusercontent.com https://img.youtube.com https://i.ytimg.com https://*.r2.cloudflarestorage.com https://www.facebook.com; connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://graph.facebook.com https://www.facebook.com https://*.r2.cloudflarestorage.com https://kapi.kakao.com https://sharer.kakao.com https://generativelanguage.googleapis.com; media-src 'self' https://*.r2.cloudflarestorage.com; worker-src 'self' blob:; frame-src https://www.youtube.com https://maps.google.com https://www.google.com https://www.facebook.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com" },
         ],
       },
+      {
+        source: '/activity-door',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
+        ],
+      },
       // ── 정적 자산 캐시 ────────────────────────────────────────
       {
         source: '/_next/static/:path*',
