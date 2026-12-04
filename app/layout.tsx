@@ -53,9 +53,6 @@ export const metadata: Metadata = {
     other: { 'naver-site-verification': '55356c87afb0497963a7979c98e2cdf68ac09044' },
   },
   metadataBase: new URL(SITE_URL),
-  icons: {
-    apple: '/heart-logo.png',
-  },
   openGraph: {
     title: 'KD4 액팅 스튜디오 | 배우의 성장을 운영하는 신촌 마이즈너 연기학원',
     description: '서울 신촌 마이즈너 테크닉 연기학원. 연기 훈련·포트폴리오 제작·캐스팅 연계. 배우의 성장을 운영하는 KD4 액팅 스튜디오',
