@@ -43,7 +43,7 @@ export interface InstantClass {
 /* 신규 멤버 상담 대상 5개 — 순서·대상은 기존 상담 폼 카드와 같다 (심화·1달·리더는 폼에 넣지 않음) */
 const TILE_DEFS: { key: Exclude<InstantKey, 'recommend'>; label: string; sub: string; nameKo: string; href: string }[] = [
   { key: 'basic', label: '베이직', sub: '연기가 처음이라면', nameKo: '베이직 클래스', href: '/basic-acting-class' },
-  { key: 'meisner', label: '마이즈너 테크닉', sub: '배우의 기본기를 다지려면', nameKo: '마이즈너 테크닉 정규 클래스', href: '/meisner-technique-class' },
+  { key: 'meisner', label: '마이즈너 테크닉', sub: '연기의 본질을 배우고 싶다면', nameKo: '마이즈너 테크닉 정규 클래스', href: '/meisner-technique-class' },
   { key: 'reel', label: '출연영상', sub: '캐스팅용 출연영상이 필요하다면', nameKo: '출연영상 클래스', href: '/reel-production-class' },
   { key: 'audition', label: '오디션 테크닉', sub: '주연 배우의 노하우가 필요하다면', nameKo: '오디션 테크닉 클래스', href: '/audition-technique-class' },
   { key: 'private', label: '개인 레슨', sub: '1:1로 집중해서 배우려면', nameKo: '개인 레슨', href: '/acting-coaches' },
