@@ -95,7 +95,9 @@ export default function ClassPicker({
               <strong>12월 31일까지 등록하면 <span className={s.nowrap}>지금 수강료 그대로</span></strong>
             </p>
             <p className={s.priceSub}>
-              2027년 1월 1일부터 <span className={s.nowrap}>마이즈너·출연영상·오디션·개인 레슨</span>{' '}
+              {/* 줄바꿈 고정(12/04 대표 «줄바꿈 제대로»): 날짜 한 줄 → 클래스 목록 → (좁은 휴대폰은) «수강료가 올라요.» */}
+              2027년 1월 1일부터<br />
+              <span className={s.nowrap}>마이즈너·출연영상·오디션·개인 레슨</span>{' '}
               <span className={s.nowrap}>수강료가 올라요.</span>
             </p>
           </div>
