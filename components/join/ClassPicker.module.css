@@ -131,7 +131,7 @@
 }
 
 .sub {
-  font-size: 0.78rem;
+  font-size: 0.72rem; /* 12/04 대표 «설명텍스트가 좀더 작아도» 0.78→0.72 */
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.85);
   word-break: keep-all;
@@ -293,7 +293,7 @@
     font-size: 1.15rem;
   }
   .sub {
-    font-size: 0.84rem;
+    font-size: 0.78rem;
   }
   .lead {
     font-size: 0.95rem;
