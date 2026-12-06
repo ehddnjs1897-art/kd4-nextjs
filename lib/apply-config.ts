@@ -18,7 +18,7 @@ export const APPLY_YEAR_MONTH = '2026-12'
 export const APPLY_TITLE = '12월 수업 신청'
 
 /** 마감 안내 — 정해지면 '12월 ○일(○) 자정' 형식으로. null 이면 표시 안 함 */
-export const APPLY_DEADLINE_LABEL: string | null = null
+export const APPLY_DEADLINE_LABEL: string | null = '12월 10일(목) 자정' // 2026-12-06 대표 «10일까지로 전체 다 바꿔»
 
 /** 신청을 받는 중인지 — false 면 폼 대신 마감 안내만 보인다 */
 export const APPLY_OPEN = true
