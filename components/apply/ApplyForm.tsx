@@ -238,7 +238,7 @@ export default function ApplyForm() {
     }
     if (!consent) return setError('개인정보 수집·이용에 동의해 주세요.')
 
-    const unavailable = [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
+    const unavailable = basicOnly ? '' : [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
 
     setLoading(true)
     try {
@@ -568,6 +568,8 @@ export default function ApplyForm() {
               </p>
             ) : <div style={{ height: 14 }} />}
 
+            {/* 베이직만 고른 사람은 토요일 수업뿐이라 요일을 묻지 않는다 (2026-12-06 대표) */}
+            {!basicOnly && (<>
             <p style={st.sub}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
             <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
               {WEEKDAYS.map((d) => {
@@ -590,6 +592,7 @@ export default function ApplyForm() {
                 aria-label="안 되는 요일·시간 추가 설명" placeholder="기타 (예: 화요일 저녁만 안 돼요)"
                 style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
             </div>
+            </>)}
           </>
         )}
 
