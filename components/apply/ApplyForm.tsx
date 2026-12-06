@@ -149,11 +149,11 @@ export default function ApplyForm() {
     headRef.current?.focus({ preventScroll: true })
   }, [step, moved])
   useEffect(() => () => window.clearTimeout(autoRef.current), [])
+  const pickRef = useRef<(typeof CLASS_OPTIONS)[number] | null>(null)
   // 모집 페이지에서 넘어온 경우(/apply?pick=meisner6) — 그 클래스를 미리 골라 둔다
   useEffect(() => {
     const pick = new URLSearchParams(window.location.search).get('pick')
-    const hit = pick && CLASS_OPTIONS.find((c) => c.detailNews === pick)
-    if (hit) setClasses((cur) => (cur.includes(hit.name) ? cur : [...cur, hit.name]))
+    pickRef.current = (pick && CLASS_OPTIONS.find((c) => c.detailNews === pick)) || null
   }, [])
 
   // 휴대폰·브라우저 «뒤로/앞으로» 버튼으로도 화면이 한 칸씩 움직인다 (페이지를 벗어나며 적은 내용이 날아가지 않게)
@@ -198,7 +198,8 @@ export default function ApplyForm() {
 
   function switchTrack(t: Track) {
     setTrack(t)
-    setClasses([])
+    const pre = pickRef.current
+    setClasses(pre && (pre.tracks as string[]).includes(t) ? [pre.name] : [])
     setError('')
   }
 
