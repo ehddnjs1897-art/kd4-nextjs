@@ -828,3 +828,16 @@
 .daysNote strong {
   color: var(--navy);
 }
+
+/* 고르기 줄 왼쪽 그림 (2026-12-06 대표 «각 선택항목 아이콘») — 안 고름: 남색 · 고름: 흰색 */
+.cIcon {
+  flex: 0 0 auto;
+  width: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+}
+.cRowOn .cIcon {
+  color: #fff;
+}

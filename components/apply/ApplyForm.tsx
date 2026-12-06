@@ -58,6 +58,18 @@ const TRACKS: { value: Track; label: string; sub: string; icon: IconKind }[] = [
   { value: 'other', label: '기타 서비스', sub: '개인 상담 · 프로필·영상 수정', icon: 'spark' },
 ]
 
+/** «지금 듣는 클래스» 줄 왼쪽 그림 */
+const CURRENT_ICONS: Record<string, IconKind> = {
+  '베이직 클래스': 'sprout',
+  '마이즈너 테크닉 정규 클래스': 'pair',
+  '액터스 리더 클래스': 'flag',
+  '출연영상 클래스': 'camera',
+  '출연영상 심화 클래스': 'camera',
+  '출연영상 1달 완성 클래스': 'calendar',
+  '오디션 테크닉 클래스': 'clapper',
+  '개인 레슨': 'person',
+}
+
 /** 한 화면에 질문 하나 — 신청 구분마다 지나가는 화면 순서 */
 type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay'
 const FLOW: Record<Track, StepKey[]> = {
@@ -470,7 +482,7 @@ export default function ApplyForm() {
             <h2 ref={headRef} tabIndex={-1} style={{ ...st.stepHint, fontSize: 16, margin: '0 4px 22px', outline: 'none', fontWeight: 400 }}>
               어떤 신청인지 골라 주세요.
             </h2>
-            <PickRows caption="신청 구분" single rows={TRACKS.map((t) => ({ value: t.value, label: t.label, note: t.sub }))}
+            <PickRows caption="신청 구분" single rows={TRACKS.map((t) => ({ value: t.value, label: t.label, note: t.sub, icon: t.icon }))}
               selected={picked ? [track] : []} onPick={(v) => pickTrack(v as Track)} />
           </>
         )}
@@ -516,7 +528,7 @@ export default function ApplyForm() {
                     {meta?.label}
                     {meta?.hint && <span className={s.grpHint}>{meta.hint}</span>}
                   </p>
-                  <PickRows caption={`지금 듣고 있는 클래스 — ${meta?.label ?? ''}`} rows={g.items.map((v) => ({ value: v }))}
+                  <PickRows caption={`지금 듣고 있는 클래스 — ${meta?.label ?? ''}`} rows={g.items.map((v) => ({ value: v, icon: CURRENT_ICONS[v] }))}
                     selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
                 </div>
               )
@@ -941,6 +953,13 @@ function PickRows({ caption, rows, selected, recommend, onPick, onInfo, single }
           <div key={r.value} className={`${s.cRow} ${on ? s.cRowOn : ''}`}>
             <button type="button" role={single ? 'radio' : 'checkbox'} aria-checked={on} onClick={() => onPick(r.value)}
               className={`${s.cPick} ${s.focusable}`} style={hasInfo ? undefined : { paddingRight: 14 }}>
+              {r.icon && (
+                <span className={s.cIcon} aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    {ICON_PATHS[r.icon]}
+                  </svg>
+                </span>
+              )}
               <span className={s.cText}>
                 <span className={s.cNameLine}>
                   <span className={s.cName}>{shown}</span>
