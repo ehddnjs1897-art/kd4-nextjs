@@ -59,8 +59,8 @@ const COACH_LEE = {
   role: '영국 마이즈너 테크닉 헤드코치',
   photo: '/apply/coach-headshot.webp',
   career: [
-    '영국 로열 센트럴 스쿨(Royal Central School of Speech and Drama) 배우 트레이닝·코칭 석사(MFA)',
-    '영국 East 15 Acting School, 로열 센트럴 액팅 코치',
+    '영국 The Royal Central School of Speech and Drama 배우 트레이닝·코칭 석사(MFA)',
+    '영국 East 15 Acting School 및 The Royal Central School of Speech and Drama 액팅 코치',
     '런던 The ActorTects 설립 · 2017년부터 영국과 한국에서 액팅 코치로 활동',
     '더블케이 연극학교, 세종대, 동국대, 경희대 워크숍·특강 진행',
   ],
@@ -78,6 +78,7 @@ export const APPLY_NEWS: ApplyNews[] = [
       '12월 28일(월) 개강 · 매주 월 18:00~21:00',
       '3개월 · 12회 과정 · 3월 29일 종강 (2/8 · 3/1 휴강)',
       '최대 정원 8명',
+      '수강료는 4회 기준 39만 원씩 3회 납부예요. (총 117만 원)',
       '기수제 원팀 수업이라 중간 드랍은 어려워요.',
     ],
     coach: COACH_LEE,
@@ -93,6 +94,8 @@ export const APPLY_NEWS: ApplyNews[] = [
       '처음 8주는 평가 테스트 기간이에요. 뷰포인트 · 미하일 체홉 · 마이즈너 테크닉 심화 워크숍을 한 뒤 씬 워크로 이어져요.',
       '8주 테스트가 끝나면 최종 합격자 10명을 선정해요.',
       '그다음 수업부터는 권동원 대표가 직접 진행해요.',
+      '정원 10명 · 월 수강료 25만 원',
+      '캐스팅 디렉터 · 조감독 비공식 오디션 기회가 있어요.',
     ],
     flow: ['심화 워크숍', '씬 워크', '최종 10명 선정', '대표 직강'],
     coach: COACH_LEE,
@@ -103,10 +106,10 @@ export const APPLY_NEWS: ApplyNews[] = [
     short: '신설 · 오직 1기수',
     badge: '신설',
     lines: [
-      '영국 로열 센트럴 드라마 스쿨의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 헤드코치가 진행해요.',
+      '영국 The Royal Central School of Speech and Drama의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 헤드코치가 진행해요.',
       '12주 · 총 36시간 (주 1회 3시간)',
       '수료하면 KD4 마이즈너 테크닉·출연영상 클래스의 공식 파트너 강사로 수업을 진행해요.',
-      '요일은 수요일 또는 목요일 낮 시간으로, 확정한 뒤 안내드려요.',
+      '매주 수요일 낮 클래스로 확정됐어요.',
     ],
     flow: ['12주 코치 과정', '수료', 'KD4 파트너 강사'],
     coach: COACH_LEE,
@@ -168,13 +171,13 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
   { name: '베이직 클래스', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
-  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치\n신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수요일 낮\n신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '8주 평가 테스트 뒤 최종 10명 선정\n화 18:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
   { name: '출연영상 클래스', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
   { name: '출연영상 1달 완성 클래스', tag: '수료 멤버', group: 'reel', icon: 'calendar', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
-  { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '독백 · 오디션 테크닉 · 모의 오디션', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
+  { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '오디션 독백 만들기 · 오디션 테크닉\n독백 영상 촬영 제공', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
   { name: '개인 레슨', tag: '1:1', group: 'audition', icon: 'person', note: '코치와 일정을 맞춰 진행', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
 ]
 
@@ -217,7 +220,8 @@ export const TIME_OPTIONS = [
 /** 안 되는 요일 고르기 */
 export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
 
-export const EXTRA_SERVICE_OPTIONS = ['프로필·출연영상 수정 서비스 (출연영상 5만 · 프로필 3만)', '레피티션 스터디']
+// 2026-12-06 대표: 레피티션 스터디는 지금 운영하지 않아 뺌
+export const EXTRA_SERVICE_OPTIONS = ['프로필·출연영상 수정 서비스 (출연영상 5만 · 프로필 3만)']
 export const OTHER_SERVICE_OPTIONS = ['1:1 개인 상담 (무료)', ...EXTRA_SERVICE_OPTIONS]
 
 export const SOURCE_OPTIONS = ['인스타그램', '네이버 블로그', '액터길드', '필름메이커스', 'OTR', '네이버·구글 검색', 'AI 추천', '지인소개']

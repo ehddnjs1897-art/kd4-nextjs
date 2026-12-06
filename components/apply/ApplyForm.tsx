@@ -52,15 +52,16 @@ const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 const TRACKS: { value: Track; label: string; sub: string; icon: IconKind }[] = [
   { value: 'new', label: '처음이에요', sub: 'KD4 수업이 처음인 분', icon: 'sprout' },
   { value: 'member', label: 'KD4 멤버', sub: '지금 수업을 듣고 있는 멤버', icon: 'person' },
-  { value: 'other', label: '기타 서비스', sub: '개인 상담 · 프로필·영상 수정 · 레피티션 스터디', icon: 'spark' },
+  { value: 'other', label: '기타 서비스', sub: '개인 상담 · 프로필·영상 수정', icon: 'spark' },
 ]
 
 /** 한 화면에 질문 하나 — 신청 구분마다 지나가는 화면 순서 */
 type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay'
 const FLOW: Record<Track, StepKey[]> = {
   // 2026-12-06 대표: 이름·연락처는 두 번째 화면
-  new: ['track', 'me', 'activity', 'classes', 'meisner', 'when', 'source', 'pay'],
-  member: ['track', 'me', 'current', 'classes', 'extras', 'when', 'pay'],
+  // 2026-12-06 대표: 희망 수업 시간은 클래스를 고른 바로 다음 화면
+  new: ['track', 'me', 'activity', 'classes', 'when', 'meisner', 'source', 'pay'],
+  member: ['track', 'me', 'current', 'classes', 'when', 'extras', 'pay'],
   other: ['track', 'me', 'services'],
 }
 
@@ -523,6 +524,7 @@ export default function ApplyForm() {
             {head('추가로 원하는 서비스가 있나요?', '없으면 그냥 넘어가세요')}
             <Group caption="추가로 원하는 서비스" options={opts(EXTRA_SERVICE_OPTIONS)}
               selected={extras} onPick={(v) => toggle(extras, setExtras, v)} />
+            {feedbackBox}
           </>
         )}
 
@@ -557,24 +559,26 @@ export default function ApplyForm() {
             </p>
 
             <p style={st.sub}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
-            <div style={st.card}>
-              <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
-                {WEEKDAYS.map((d) => {
-                  const on = days.includes(d)
-                  return (
-                    <button key={d} type="button" aria-pressed={on} aria-label={`${d}요일 안 됨`}
-                      onClick={() => toggle(days, setDays, d)} className={`${s.day} ${on ? s.dayOn : ''} ${s.focusable}`}>
-                      {d}
-                    </button>
-                  )
-                })}
-              </div>
-              <div style={st.sep} />
-              <div style={{ padding: '2px 16px' }}>
-                <input value={dayMemo} onChange={(e) => setDayMemo(e.target.value)} maxLength={200}
-                  aria-label="안 되는 요일·시간 추가 설명" placeholder="기타 (예: 화요일 저녁만 안 돼요)"
-                  style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
-              </div>
+            <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
+              {WEEKDAYS.map((d) => {
+                const on = days.includes(d)
+                return (
+                  <button key={d} type="button" aria-pressed={on} aria-label={`${d}요일 안 됨`}
+                    onClick={() => toggle(days, setDays, d)} className={`${s.day} ${on ? s.dayOn : ''} ${s.focusable}`}>
+                    {d}
+                  </button>
+                )
+              })}
+            </div>
+            <p className={s.daysNote} aria-live="polite">
+              {days.length > 0
+                ? <><strong>{WEEKDAYS.filter((d) => days.includes(d)).join(' · ')}요일</strong>은 수업이 어려워요</>
+                : '안 되는 요일이 없으면 그냥 넘어가세요'}
+            </p>
+            <div style={{ ...st.card, padding: '2px 16px' }}>
+              <input value={dayMemo} onChange={(e) => setDayMemo(e.target.value)} maxLength={200}
+                aria-label="안 되는 요일·시간 추가 설명" placeholder="기타 (예: 화요일 저녁만 안 돼요)"
+                style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0' }} />
             </div>
           </>
         )}

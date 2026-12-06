@@ -801,3 +801,30 @@
 .cRows .payPanel {
   margin: 8px 0 0;
 }
+
+/* 안 되는 요일 — 흰 상자 없이 버튼만 · 누르면 칸 전체 남색 + 아래에 고른 요일을 글로 */
+.days {
+  padding: 0;
+  margin: 0 0 8px;
+}
+.day {
+  height: 50px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.dayOn {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.daysNote {
+  margin: 0 4px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gray);
+  word-break: keep-all;
+}
+.daysNote strong {
+  color: var(--navy);
+}
