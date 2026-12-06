@@ -12,10 +12,10 @@
  */
 
 /** 신청 받는 달 (YYYY-MM) — enrollments.year_month 로 저장 */
-export const APPLY_YEAR_MONTH = '2027-01'
+export const APPLY_YEAR_MONTH = '2026-12'
 
 /** 페이지 제목 */
-export const APPLY_TITLE = '1월 수업 신청'
+export const APPLY_TITLE = '12월 수업 신청'
 
 /** 마감 안내 — 정해지면 '12월 ○일(○) 자정' 형식으로. null 이면 표시 안 함 */
 export const APPLY_DEADLINE_LABEL: string | null = null
