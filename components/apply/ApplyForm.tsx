@@ -1060,6 +1060,19 @@ function ClassDetail({ item }: { item: ClassItem }) {
           ))}
         </dl>
       )}
+      {item.instructor && (
+        <>
+          <p style={{ ...st.caption, marginTop: 16 }}>진행 코치</p>
+          <div style={{ ...st.card, padding: '14px 16px', marginBottom: 0 }}>
+            <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)', wordBreak: 'keep-all' }}>
+              {item.instructor === '권동원 대표' ? '권동원 대표 직강' : item.instructor}
+            </span>
+            {item.nameKo === '베이직 클래스' && (
+              <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 4 }}>낮반 박우진 코치 · 저녁반 홍수민 코치</span>
+            )}
+          </div>
+        </>
+      )}
     </>
   )
 }

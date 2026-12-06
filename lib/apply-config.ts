@@ -114,7 +114,7 @@ export const APPLY_NEWS: ApplyNews[] = [
     facts: [['수업', '매주 수요일'], ['시간', '13:00~16:00'], ['기간', '12주']],
     lines: [
       '영국 The Royal Central School of Speech and Drama의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 헤드코치가 진행해요.',
-      '12주 · 총 36시간 (주 1회 3시간)',
+      '1월 초 시작 · 12주 · 총 36시간 (주 1회 3시간)',
       '수료하면 KD4 마이즈너 테크닉·출연영상 클래스의 공식 파트너 강사로 수업을 진행해요.',
       '수업 녹음 · 녹화와 수업 내용의 외부 공유는 할 수 없어요.',
     ],
@@ -124,12 +124,16 @@ export const APPLY_NEWS: ApplyNews[] = [
   {
     key: 'reel1m',
     title: '출연영상 1달 클래스',
-    short: '조건 맞으면 3만 원 할인',
+    short: '고퀄리티 영상 제작 · 3만 원 할인 3가지',
+    facts: [['수업', '상시'], ['방식', '영상만 제작'], ['정원', '팀 매칭']],
     badge: '1달',
     lines: [
-      '1달 클래스를 고퀄리티 영상 제작으로 강화했어요.',
-      '다른 수업과 동시수강하거나, 1년 이상 수강한 멤버는 각 3만 원 할인돼요.',
-      '중복 할인은 되지 않아요.',
+      // 2026-12-06 대표: 할인·확대를 명확히 + «파트너 사전 매칭 2인 신청 시 각 3만 원 할인» 추가
+      '수업 없이 한 달 동안 출연영상만 만드는 클래스예요. 고퀄리티 영상 제작으로 확대했어요.',
+      '할인 ① 다른 수업과 동시에 수강하면 3만 원 할인',
+      '할인 ② 1년 이상 수강한 멤버는 3만 원 할인',
+      '할인 ③ 파트너를 미리 정해 2인이 함께 신청하면 각 3만 원 할인',
+      '할인은 한 가지만 적용돼요. (중복 할인 없음)',
     ],
   },
 ]
@@ -177,18 +181,18 @@ export interface ApplyClassOption {
 export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
   // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮(토 12~15)·저녁(토 15~18) / 마이즈너 6기·7기 / 출연영상 27기. 7기·27기 날짜는 대표 확정 뒤 채운다.
-  { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
-  { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '박우진 액팅 코치\n토 12:00~15:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', group: 'hobby', icon: 'sprout', note: '홍수민 액팅 코치\n토 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
   { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
-  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월 · 1월 초 시작', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 헤드코치 8주 평가 테스트\n화 18:00~21:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
-  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '예정', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '예정', group: 'reel', icon: 'camera', note: '권동원 대표 직강 · 전문 영화팀 촬영\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
-  { name: '출연영상 1달 완성 클래스', tag: '1달', group: 'reel', icon: 'calendar', note: '한 달 동안 고퀄리티 영상 제작', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
-  { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '오디션 독백 만들기 · 오디션 테크닉\n독백 영상 촬영 제공', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
-  { name: '개인 레슨', tag: '1:1', group: 'audition', icon: 'person', note: '코치와 일정을 맞춰 진행', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
+  { name: '출연영상 1달 완성 클래스', tag: '1달', group: 'reel', icon: 'calendar', note: '수업 없이 영상만 · 한 달 완성\n파트너와 2인 신청하면 각 3만 원 할인', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
+  { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '주세빈 액팅 코치\n오디션 독백 만들기 · 독백 영상 촬영 제공', tracks: ['new', 'member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
+  { name: '개인 레슨', tag: '1:1', group: 'audition', icon: 'person', note: '주세빈 · 이현재 액팅 코치\n코치와 일정을 맞춰 진행', tracks: ['new', 'member'], tile: '1:1', detailClass: '개인 레슨' },
 ]
 
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */
