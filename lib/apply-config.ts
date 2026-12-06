@@ -183,7 +183,7 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
   { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '예정', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
-  { name: '출연영상 1달 완성 클래스', tag: '수료 멤버', group: 'reel', icon: 'calendar', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
+  { name: '출연영상 1달 완성 클래스', tag: '1달', group: 'reel', icon: 'calendar', note: '한 달 동안 고퀄리티 영상 제작', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
   { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '오디션 독백 만들기 · 오디션 테크닉\n독백 영상 촬영 제공', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
   { name: '개인 레슨', tag: '1:1', group: 'audition', icon: 'person', note: '코치와 일정을 맞춰 진행', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
 ]
