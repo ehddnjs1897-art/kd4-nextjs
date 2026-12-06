@@ -192,15 +192,14 @@ export const CURRENT_CLASS_OPTIONS = [
   '오디션 테크닉 클래스',
   '액터스 리더 클래스',
   '개인 레슨',
-  '레피티션 스터디',
 ]
 
-/** «지금 듣고 있는 클래스» 화면의 묶음 — 이름은 CURRENT_CLASS_OPTIONS 와 같아야 한다 */
-export const CURRENT_CLASS_GROUPS: { label: string; items: string[] }[] = [
-  { label: '취미 클래스', items: ['베이직 클래스'] },
-  { label: '마이즈너 테크닉', items: ['마이즈너 테크닉 정규 클래스', '액터스 리더 클래스', '레피티션 스터디'] },
-  { label: '영상 포트폴리오', items: ['출연영상 클래스', '출연영상 심화 클래스', '출연영상 1달 완성 클래스'] },
-  { label: '오디션', items: ['오디션 테크닉 클래스', '개인 레슨'] },
+/** «지금 듣고 있는 클래스» 화면의 묶음 — key 는 CLASS_GROUPS 와 같게(묶음 이름·설명을 같이 쓴다), 이름은 CURRENT_CLASS_OPTIONS 와 같게 */
+export const CURRENT_CLASS_GROUPS: { key: ApplyClassGroup; items: string[] }[] = [
+  { key: 'hobby', items: ['베이직 클래스'] },
+  { key: 'meisner', items: ['마이즈너 테크닉 정규 클래스', '액터스 리더 클래스'] },
+  { key: 'reel', items: ['출연영상 클래스', '출연영상 심화 클래스', '출연영상 1달 완성 클래스'] },
+  { key: 'audition', items: ['오디션 테크닉 클래스', '개인 레슨'] },
 ]
 
 export const ACTIVITY_OPTIONS = ['연기 입문자 (연기 경험 없음)', '연기학원 다니는 중', '연영과 졸업', '배우로 활동 중']

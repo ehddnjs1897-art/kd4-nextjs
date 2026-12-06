@@ -515,13 +515,19 @@ export default function ApplyForm() {
         {key === 'current' && (
           <>
             {head('지금 듣고 있는 클래스를 골라 주세요', '여러 개 선택할 수 있어요')}
-            {CURRENT_CLASS_GROUPS.map((g) => (
-              <div key={g.label}>
-                <p className={s.grpLabel}>{g.label}</p>
-                <Group caption={`지금 듣고 있는 클래스 — ${g.label}`} options={opts(g.items)} tight
-                  selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
-              </div>
-            ))}
+            {CURRENT_CLASS_GROUPS.map((g) => {
+              const meta = CLASS_GROUPS.find((x) => x.key === g.key)
+              return (
+                <div key={g.key} style={{ marginBottom: 18 }}>
+                  <p className={s.grpLabel}>
+                    {meta?.label}
+                    {meta?.hint && <span className={s.grpHint}>{meta.hint}</span>}
+                  </p>
+                  <PickRows caption={`지금 듣고 있는 클래스 — ${meta?.label ?? ''}`} rows={g.items.map((v) => ({ value: v }))}
+                    selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
+                </div>
+              )
+            })}
             <div style={{ height: 8 }} />
           </>
         )}
@@ -720,20 +726,21 @@ function PaymentChoice({ uid, method, onMethod, receipt, onReceipt }: {
 }) {
   return (
     <>
-      <div role="radiogroup" aria-label="수강료 결제 방법" style={st.card}>
+      <div role="radiogroup" aria-label="수강료 결제 방법" className={s.cRows} style={{ marginBottom: 22 }}>
         {PAY_OPTIONS.map((m, i) => {
           const on = method === m
           return (
             <div key={m}>
-              {i > 0 && <div style={st.sep} />}
-              <button id={i === 0 ? `${uid}-pay` : undefined} type="button" role="radio" aria-checked={on}
-                onClick={() => onMethod(m)} className={s.focusable} style={st.rowBtn}>
-                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span style={{ fontSize: 16, color: 'var(--white)' }}>{m}</span>
-                  <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5 }}>{PAY_NOTES[m]}</span>
-                </span>
-                <Check on={on} round />
-              </button>
+              <div className={`${s.cRow} ${on ? s.cRowOn : ''}`}>
+                <button id={i === 0 ? `${uid}-pay` : undefined} type="button" role="radio" aria-checked={on}
+                  onClick={() => onMethod(m)} className={`${s.cPick} ${s.focusable}`} style={{ paddingRight: 14 }}>
+                  <span className={s.cText}>
+                    <span className={s.cName}>{m}</span>
+                    <span className={s.cNote}>{PAY_NOTES[m]}</span>
+                  </span>
+                  <span className={s.cState} aria-hidden="true">{on ? '선택됨' : '선택'}</span>
+                </button>
+              </div>
               {on && m === '카드결제' && (
                 <div className={s.payPanel}>
                   <p style={{ fontSize: 14, color: 'var(--white)', margin: 0, lineHeight: 1.65, wordBreak: 'keep-all' }}>
@@ -839,23 +846,8 @@ function Group({ n, caption, hint, options, selected, onPick, single, tight }: {
   return (
     <>
       {n != null && <Cap n={n} hint={hint}>{caption}</Cap>}
-      <div role={single ? 'radiogroup' : 'group'} aria-label={caption} style={tight ? { ...st.card, marginBottom: 16 } : st.card}>
-        {options.map((o, i) => {
-          const on = selected.includes(o.value)
-          return (
-            <div key={o.value}>
-              {i > 0 && <div style={st.sep} />}
-              <button type="button" role={single ? 'radio' : 'checkbox'} aria-checked={on} onClick={() => onPick(o.value)}
-                className={s.focusable} style={st.rowBtn}>
-                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span style={{ fontSize: 16, color: 'var(--white)' }}>{o.value}</span>
-                  {o.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5 }}>{o.note}</span>}
-                </span>
-                <Check on={on} round={single} />
-              </button>
-            </div>
-          )
-        })}
+      <div style={{ marginBottom: tight ? 16 : 22 }}>
+        <PickRows caption={caption} rows={options} selected={selected} onPick={onPick} single={single} />
       </div>
     </>
   )
@@ -917,43 +909,59 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
             {g.label}
             {g.hint && <span className={s.grpHint}>{g.hint}</span>}
           </p>
-          <div role="group" aria-label={`${caption} — ${g.label}`} className={s.cRows}>
-            {g.items.map((r) => {
-              const on = selected.includes(r.value)
-              const hasInfo = Boolean(r.detailClass || r.detailNews)
-              const rec = recommend === r.value
-              const shown = r.label ?? r.value
-              return (
-                <div key={r.value} className={`${s.cRow} ${on ? s.cRowOn : ''}`}>
-                  <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
-                    className={`${s.cPick} ${s.focusable}`}>
-                    <span className={s.cText}>
-                      <span className={s.cNameLine}>
-                        <span className={s.cName}>{shown}</span>
-                        {r.tag && <span className={s.cTag}>{r.tag}</span>}
-                        {rec && <span className={s.cTag}>추천</span>}
-                      </span>
-                      {r.note && <span className={s.cNote}>{r.note}</span>}
-                    </span>
-                    <span className={s.cState} aria-hidden="true">{on ? '선택됨' : '선택'}</span>
-                  </button>
-                  {hasInfo && (
-                    <button type="button" onClick={() => onInfo(r)} aria-label={`${shown} 자세히 보기`} aria-haspopup="dialog"
-                      className={`${s.cInfo} ${s.focusable}`}>
-                      <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                        <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
-                        <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                        <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+          <PickRows caption={`${caption} — ${g.label}`} rows={g.items} selected={selected} recommend={recommend} onPick={onPick} onInfo={onInfo} />
         </div>
       ))}
     </>
+  )
+}
+
+/** 클래스 한 줄씩 떨어진 버튼 — «지금 듣는 클래스»와 «수강할 클래스»가 같은 모양을 쓴다 */
+function PickRows({ caption, rows, selected, recommend, onPick, onInfo, single }: {
+  caption: string
+  rows: ClassRow[]
+  selected: string[]
+  recommend?: string
+  onPick: (v: string) => void
+  onInfo?: (r: ClassRow) => void
+  /** 하나만 고르는 질문 */
+  single?: boolean
+}) {
+  return (
+    <div role={single ? 'radiogroup' : 'group'} aria-label={caption} className={s.cRows}>
+      {rows.map((r) => {
+        const on = selected.includes(r.value)
+        const hasInfo = Boolean(onInfo && (r.detailClass || r.detailNews))
+        const rec = recommend === r.value
+        const shown = r.label ?? r.value
+        return (
+          <div key={r.value} className={`${s.cRow} ${on ? s.cRowOn : ''}`}>
+            <button type="button" role={single ? 'radio' : 'checkbox'} aria-checked={on} onClick={() => onPick(r.value)}
+              className={`${s.cPick} ${s.focusable}`} style={hasInfo ? undefined : { paddingRight: 14 }}>
+              <span className={s.cText}>
+                <span className={s.cNameLine}>
+                  <span className={s.cName}>{shown}</span>
+                  {r.tag && <span className={s.cTag}>{r.tag}</span>}
+                  {rec && <span className={s.cTag}>추천</span>}
+                </span>
+                {r.note && <span className={s.cNote}>{r.note}</span>}
+              </span>
+              <span className={s.cState} aria-hidden="true">{on ? '선택됨' : '선택'}</span>
+            </button>
+            {hasInfo && (
+              <button type="button" onClick={() => onInfo?.(r)} aria-label={`${shown} 자세히 보기`} aria-haspopup="dialog"
+                className={`${s.cInfo} ${s.focusable}`}>
+                <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
+                </svg>
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -988,7 +996,7 @@ function ClassIcon({ kind, bare }: { kind?: IconKind; bare?: boolean }) {
 }
 
 function TimeIcon({ kind, on }: { kind: 'sun' | 'moon' | 'both'; on: boolean }) {
-  const c = on ? 'var(--navy)' : '#8A877F'
+  const c = on ? '#fff' : '#8A877F'
   const sun = (
     <g stroke={c} strokeWidth="1.7" strokeLinecap="round">
       <circle cx="12" cy="12" r="4.2" />

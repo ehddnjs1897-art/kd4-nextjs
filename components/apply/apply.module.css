@@ -770,3 +770,34 @@
     transform: none;
   }
 }
+
+/* ── 모든 고르기 버튼을 같은 모양으로 (2026-12-06 대표 «전체 항목 통일») — 안 고름: 옅은 회베이지 · 고름: 칸 전체 남색 ── */
+.pick,
+.tile,
+.choice,
+.day {
+  background: #e6e6dc;
+}
+.pickOn,
+.tileOn,
+.choiceOn {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.pickOn span,
+.tileOn span,
+.choiceOn span {
+  color: #fff !important;
+}
+.pickOn svg {
+  stroke: #fff;
+}
+.choiceOn .checkPop {
+  background: #f0f0e8 !important;
+  color: var(--navy) !important;
+}
+
+.cRows .payPanel {
+  margin: 8px 0 0;
+}
