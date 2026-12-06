@@ -186,6 +186,7 @@ export default function ReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 32px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">03 — PROCESS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>제작 4단계</h2>
+            <p className="section-desc">코칭에서 준비한 장면을 영화팀과 촬영하고, 후반 편집을 거쳐 출연영상으로 완성합니다. <a href="#portfolio" style={{ textDecoration: 'underline' }}>수강생 완성작 보기</a></p>
           </div>
           <div style={{ maxWidth: '860px', margin: '0 auto' }}>
             <ClassListCard bg="var(--bg2)" rows={PROCESS.map(({ num, title, desc }) => ({ n: num, h: title, d: desc }))} />
@@ -294,9 +295,6 @@ export default function ReelPage() {
           <div style={{ maxWidth: '720px', margin: '0 auto 24px', textAlign: 'center' }}>
             <p className="section-eyebrow" lang="en">06 — INCLUDES</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>포함 사항</h2>
-            <p className="section-desc">
-              영상 소유권 KD4 보유 · 멤버는 캐스팅 활동에 자유롭게 사용
-            </p>
           </div>
           <div style={{ maxWidth: '860px', margin: '0 auto' }}>
             <ClassListCard bg="var(--bg2)" labelWidth={68} rows={INCLUDES.map((item) => ({ n: item.yes ? '포함' : '미포함', h: item.text }))} />

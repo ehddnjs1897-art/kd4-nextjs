@@ -183,6 +183,19 @@ export default function AuditionTechniqueClassPage() {
         </div>
       </section>
 
+      <section id="practice-example" aria-labelledby="practice-example-title" style={{ padding: '32px 0 48px', scrollMarginTop: 80 }}>
+        <div className="container" style={{ maxWidth: 860 }}>
+          <h2 id="practice-example-title" className="section-title-serif">오디션 독백, 이렇게 연습해 보세요</h2>
+          <p style={proseStyle}>〈타인은 지옥이다〉의 서문조를 예로 들어볼게요. 처음부터 무섭게 보이려 하기보다 상대의 행동을 어떻게 바꿀지 먼저 정해 봅니다.</p>
+          <ol style={{ ...proseStyle, paddingLeft: '1.5em', listStyle: 'decimal' }}>
+            <li>듣는 사람 정하기: 지금 내 말을 듣는 한 사람은 누구인가요?</li>
+            <li>목표 정하기: 장면이 끝날 때 상대가 무엇을 하거나 멈추기를 바라나요?</li>
+            <li>방법 바꿔 보기: 여유가 위협으로, 위협이 조롱으로 넘어가는 지점 두 곳을 짚고 상대를 대하는 방식을 바꿔 읽어 보세요.</li>
+          </ol>
+          <Link href="/monologues/a195868b-1876-4b53-a896-9f0c7df5322a" style={{ textDecoration: 'underline' }}>서문조 독백과 연습 질문 보기</Link>
+        </div>
+      </section>
+
       {/* ===== 액팅 코치 ===== */}
       <section aria-label="액팅 코치 소개" style={{ padding: 'clamp(48px, 9vw, 80px) 0', background: 'var(--bg2)' }}>
         <div className="container" style={{ maxWidth: '760px' }}>
