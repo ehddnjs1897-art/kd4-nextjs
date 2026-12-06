@@ -256,10 +256,10 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
   { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
   { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월 · 1월 초 시작', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 헤드코치 8주 평가 테스트\n화 18:00~21:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
-  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '예정', group: 'reel', icon: 'camera', note: '권동원 대표 직강 · 전문 영화팀 촬영\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '강화', group: 'reel', icon: 'camera', note: '권동원 대표 직강\n박우건 · 이상현 감독 협업으로 강화', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
-  { name: '출연영상 1달 완성 클래스', tag: '1달', group: 'reel', icon: 'calendar', note: '수업 없이 영상만 · 한 달 완성\n파트너와 2인 신청하면 각 3만 원 할인', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
+  { name: '출연영상 1달 완성 클래스', tag: '상시 신청', group: 'reel', icon: 'calendar', note: '수업 없이 영상만 · 한 달 완성\n파트너와 2인 신청하면 각 3만 원 할인', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
   { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '주세빈 액팅 코치\n오디션 독백 만들기 · 독백 영상 촬영 제공', tracks: ['new', 'member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
   { name: '개인 레슨', tag: '1:1', group: 'audition', icon: 'person', note: '주세빈 · 이현재 액팅 코치\n코치와 일정을 맞춰 진행', tracks: ['new', 'member'], tile: '1:1', detailClass: '개인 레슨' },
 ]
