@@ -53,8 +53,14 @@ export interface ApplyNews {
   /** 팝업 안 흐름 그림 (화살표로 이어짐) */
   flow?: string[]
   /** 팝업 안 코치 소개 */
-  coach?: { name: string; role: string; photo: string; career: string[] }
+  coach?: ApplyCoach
+  /** 코치가 둘일 때 두 번째 (리더 시즌4 = 8주 뒤 대표 직강) */
+  coach2?: ApplyCoach
+  /** 팝업 안 협업 감독 소개 */
+  directors?: ApplyCoach[]
 }
+
+export interface ApplyCoach { name: string; role: string; photo?: string; career: string[] }
 
 const COACH_LEE = {
   name: '이인영 헤드코치',
@@ -68,6 +74,67 @@ const COACH_LEE = {
   ],
 }
 
+
+// 2026-12-06 대표 «대표 직강이면 대표 코치 소개 넣어야 하고 상세에 전체 코치 소개 있어야지»
+// 이력은 lib/classes.ts 강사 프로필(DIRECTOR·SEBIN·HYUNJAE)과 캐스팅 카드에 이미 실린 내용만. 사진은 APPLY_OK_PHOTOS 규칙대로 싣지 않는다.
+const COACH_KWON: ApplyCoach = {
+  name: '권동원 대표 직강',
+  role: 'KD4 대표 · 액팅 코치 · 현역 배우',
+  career: [
+    'Disney+ 무빙2 (2026) · Netflix 중증외상센터 (2025)',
+    'LA Meisner Workshop 수료 · 한국 마이즈너 테크닉 아카데미 수료',
+    '유익액터스 대표 · 영화 경계선 제작·주연',
+    'K-웹드라마 어워드 연기상 수상 · LG 크리에이터 특별상',
+    '프로 배우 400명+ 액팅 코칭',
+  ],
+}
+const COACH_SEBIN: ApplyCoach = {
+  name: '주세빈 액팅 코치',
+  role: 'KD4 액팅 코치 · 오디션 테크닉',
+  career: [
+    'TV조선 "닥터신" 주연 · JTBC "디 엠파이어: 법의제국" 주연',
+    'tvN "여신강림" · OCN "미스터 기간제"',
+    '동국대학교 연극영화과 졸업 · 동국대학교 MFA 재학중',
+  ],
+}
+const COACH_HYUNJAE: ApplyCoach = {
+  name: '이현재 액팅 코치',
+  role: 'KD4 액팅 코치',
+  career: [
+    '중국 iQIYI(아이치이) 영화부문 신인상 — 한국인 최초 수상',
+    'NETFLIX "드라마월드2" · tvN "닥치고 꽃미남 밴드" 주연',
+    '청주대학교 예술대학원 연극영화학과 박사수료',
+  ],
+}
+const COACH_WOOJIN: ApplyCoach = {
+  name: '박우진 액팅 코치',
+  role: '베이직 낮반 · 토 12:00~15:00',
+  career: ['KBS "욕망의 덫" · MBC "가족관계증명서" · ENA "존버 닥터" 출연'],
+}
+const COACH_SUMIN: ApplyCoach = {
+  name: '홍수민 액팅 코치',
+  role: '베이직 저녁반 · 토 15:00~18:00',
+  career: [],
+}
+// 2026-12-06 대표: 출연영상·1달 클래스에 협업 감독 약력 — 노션 «2027 KD4 클래스 개편 안내»에 실린 내용 그대로
+export const APPLY_REEL_DIRECTORS: ApplyCoach[] = [
+  { name: '박우건 감독', role: '출연영상 협업 감독', career: ['2020 미쟝센 단편영화제 「4만번의 구타」 부문 최우수작품상'] },
+  { name: '이상현 감독', role: '출연영상 협업 감독 · 필름도모 운영', career: [
+    '단편 「쉿」(2011) 대단한단편영화제 대단한배우상',
+    '단편 「첩첩산중」(2016) 인디포럼 · 아시아나국제단편영화제 · 미쟝센단편영화제',
+  ] },
+]
+/** ⓘ 자세히 아래에 붙는 협업 감독 소개 — lib/classes.ts 의 nameKo 기준 */
+export const APPLY_CLASS_DIRECTORS: Record<string, ApplyCoach[]> = {
+  '출연영상 클래스': APPLY_REEL_DIRECTORS,
+}
+/** ⓘ 자세히(클래스 소개 팝업) 아래에 붙는 코치 소개 — lib/classes.ts 의 nameKo 기준 */
+export const APPLY_CLASS_COACHES: Record<string, ApplyCoach[]> = {
+  '베이직 클래스': [COACH_WOOJIN, COACH_SUMIN],
+  '출연영상 클래스': [COACH_KWON],
+  '오디션 테크닉 클래스': [COACH_SEBIN],
+  '개인 레슨': [COACH_SEBIN, COACH_HYUNJAE],
+}
 
 export const APPLY_NEWS: ApplyNews[] = [
   {
@@ -105,6 +172,7 @@ export const APPLY_NEWS: ApplyNews[] = [
     ],
     flow: ['심화 워크숍', '씬 워크', '최종 10명 선정', '대표 직강'],
     coach: COACH_LEE,
+    coach2: COACH_KWON,
   },
   {
     key: 'coach',
@@ -135,6 +203,7 @@ export const APPLY_NEWS: ApplyNews[] = [
       '할인 ③ 파트너를 미리 정해 2인이 함께 신청하면 각 3만 원 할인',
       '할인은 한 가지만 적용돼요. (중복 할인 없음)',
     ],
+    directors: APPLY_REEL_DIRECTORS,
   },
 ]
 

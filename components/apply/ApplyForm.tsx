@@ -17,6 +17,9 @@ import {
   APPLY_DETAIL_URL,
   APPLY_OK_PHOTOS,
   APPLY_NEWS,
+  APPLY_CLASS_COACHES,
+  APPLY_CLASS_DIRECTORS,
+  type ApplyCoach,
   type ApplyNews,
   CLASS_OPTIONS,
   CLASS_GROUPS,
@@ -1060,20 +1063,44 @@ function ClassDetail({ item }: { item: ClassItem }) {
           ))}
         </dl>
       )}
-      {item.instructor && (
+      {APPLY_CLASS_COACHES[item.nameKo] && (
         <>
           <p style={{ ...st.caption, marginTop: 16 }}>진행 코치</p>
-          <div style={{ ...st.card, padding: '14px 16px', marginBottom: 0 }}>
-            <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)', wordBreak: 'keep-all' }}>
-              {item.instructor === '권동원 대표' ? '권동원 대표 직강' : item.instructor}
-            </span>
-            {item.nameKo === '베이직 클래스' && (
-              <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 4 }}>낮반 박우진 코치 · 저녁반 홍수민 코치</span>
-            )}
-          </div>
+          {APPLY_CLASS_COACHES[item.nameKo].map((c) => <CoachCard key={c.name} coach={c} />)}
+        </>
+      )}
+      {APPLY_CLASS_DIRECTORS[item.nameKo] && (
+        <>
+          <p style={{ ...st.caption, marginTop: 8 }}>협업 감독</p>
+          {APPLY_CLASS_DIRECTORS[item.nameKo].map((c) => <CoachCard key={c.name} coach={c} />)}
         </>
       )}
     </>
+  )
+}
+
+function CoachCard({ coach }: { coach: ApplyCoach }) {
+  return (
+    <div style={{ ...st.card, padding: 16, marginBottom: 12 }}>
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: coach.career.length ? 12 : 0 }}>
+        {okPhoto(coach.photo) && (
+          <span style={{ position: 'relative', flexShrink: 0, width: 72, height: 90, borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
+            <Image src={coach.photo} alt={coach.name} fill sizes="72px" style={{ objectFit: 'cover' }} />
+          </span>
+        )}
+        <span>
+          <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{coach.name}</span>
+          <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 3 }}>{coach.role}</span>
+        </span>
+      </div>
+      {coach.career.length > 0 && (
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          {coach.career.map((c) => (
+            <li key={c} style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6, padding: '4px 0 4px 12px', borderLeft: '2px solid #CFD8E6', margin: '4px 0', wordBreak: 'keep-all' }}>{c}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -1111,24 +1138,14 @@ function NewsDetail({ item, onBack }: { item: ApplyNews; onBack?: () => void }) 
       {item.coach && (
         <>
           <p style={st.caption}>진행 코치</p>
-          <div style={{ ...st.card, padding: 16 }}>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
-              {okPhoto(item.coach.photo) && (
-                <span style={{ position: 'relative', flexShrink: 0, width: 72, height: 90, borderRadius: 10, overflow: 'hidden', background: '#E6E4DA' }}>
-                  <Image src={item.coach.photo} alt={item.coach.name} fill sizes="72px" style={{ objectFit: 'cover' }} />
-                </span>
-              )}
-              <span>
-                <span style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{item.coach.name}</span>
-                <span style={{ display: 'block', fontSize: 14, color: 'var(--gray)', marginTop: 3 }}>{item.coach.role}</span>
-              </span>
-            </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {item.coach.career.map((c) => (
-                <li key={c} style={{ fontSize: 14, color: 'var(--white)', lineHeight: 1.6, padding: '4px 0 4px 12px', borderLeft: '2px solid #CFD8E6', margin: '4px 0', wordBreak: 'keep-all' }}>{c}</li>
-              ))}
-            </ul>
-          </div>
+          <CoachCard coach={item.coach} />
+          {item.coach2 && <CoachCard coach={item.coach2} />}
+        </>
+      )}
+      {item.directors && (
+        <>
+          <p style={st.caption}>협업 감독</p>
+          {item.directors.map((c) => <CoachCard key={c.name} coach={c} />)}
         </>
       )}
       {APPLY_DETAIL_URL && (
