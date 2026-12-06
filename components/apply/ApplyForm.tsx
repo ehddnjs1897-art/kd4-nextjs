@@ -26,7 +26,6 @@ import {
   CURRENT_CLASS_GROUPS,
   APPLY_RECOMMEND,
   type ApplyClassIcon,
-  KEEP_GOING,
   REST_NEXT,
   CONSULT_OPTIONS,
   ACTIVITY_OPTIONS,
@@ -89,10 +88,7 @@ const classRows = (t: 'new' | 'member'): ClassRow[] =>
 
 /** 클래스 목록 위에 따로 두는 버튼 — 신규는 «먼저 상담», 멤버는 «수업 유지» */
 const CONSULT_ROWS: ClassRow[] = CONSULT_OPTIONS.map((v) => ({ value: v, icon: v.includes('전화') ? 'phone' : 'pin' }))
-const KEEP_ROWS: ClassRow[] = [
-  { value: KEEP_GOING, icon: 'bookmark' },
-  { value: REST_NEXT, icon: 'calendar' },
-]
+const REST_ROWS: ClassRow[] = [{ value: REST_NEXT, icon: 'calendar' }]
 const NEW_CLASS_ROWS: ClassRow[] = classRows('new')
 const MEMBER_CLASS_ROWS: ClassRow[] = classRows('member')
 
@@ -525,7 +521,7 @@ export default function ApplyForm() {
                 recommend={APPLY_RECOMMEND[activity]}
                 onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
             ) : (
-              <ClassGroup caption="이번 달 수강할 클래스" topCaption="그대로 이어가거나 쉬어 가요" top={KEEP_ROWS} rows={rows} selected={classes}
+              <ClassGroup caption="이번 달 수강할 클래스" bottomCaption="다음 달은 쉬어 가요" bottom={REST_ROWS} rows={rows} selected={classes}
                 onPick={(v) => {
                   // 휴면 신청은 다른 선택과 같이 고를 수 없다
                   if (v === REST_NEXT) return setClasses(classes.includes(REST_NEXT) ? [] : [REST_NEXT])
@@ -910,11 +906,14 @@ function Group({ n, caption, hint, options, selected, onPick, single, tight }: {
  *  ① 맨 위 버튼(신규 = 먼저 상담 · 멤버 = 수업 유지)  ② «또는 바로 신청» 아래 묶음별 클래스 목록
  *  왼쪽 그림 + 누구에게 맞는지 한 줄 · «지금 활동 상태» 답에 맞는 클래스에는 «추천»
  */
-function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, onPick, onInfo, onPath }: {
+function ClassGroup({ n, caption, topCaption, top, bottomCaption, bottom, rows, selected, recommend, onPick, onInfo, onPath }: {
   n?: number
   caption: string
-  topCaption: string
-  top: ClassRow[]
+  topCaption?: string
+  top?: ClassRow[]
+  /** 클래스 목록 맨 아래에 따로 두는 선택 (멤버 — 다음 달 휴면 신청) */
+  bottomCaption?: string
+  bottom?: ClassRow[]
   rows: ClassRow[]
   selected: string[]
   recommend?: string
@@ -938,6 +937,8 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
         </button>
       </div>
 
+      {top && top.length > 0 && (
+        <>
       <p style={st.sub}>{topCaption}</p>
       <div role="group" aria-label={topCaption} className={s.picks} style={{ gridTemplateColumns: `repeat(${top.length}, 1fr)` }}>
         {top.map((r) => {
@@ -954,6 +955,8 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
       </div>
 
       <div className={s.orLine} aria-hidden="true"><span>또는 바로 신청</span></div>
+        </>
+      )}
       <p style={{ ...st.opt, display: 'block', margin: '0 6px 12px' }}>여러 개 선택할 수 있어요</p>
 
       {groups.map((g, gi) => (
@@ -965,6 +968,25 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
           <PickRows caption={`${caption} — ${g.label}`} rows={g.items} selected={selected} recommend={recommend} onPick={onPick} onInfo={onInfo} />
         </div>
       ))}
+      {bottom && bottom.length > 0 && (
+        <div style={{ marginBottom: 22 }}>
+      <p style={st.sub}>{bottomCaption}</p>
+      <div role="group" aria-label={bottomCaption} className={s.picks} style={{ gridTemplateColumns: `repeat(${bottom.length}, 1fr)` }}>
+        {bottom.map((r) => {
+          const on = selected.includes(r.value)
+          return (
+            <button key={r.value} type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
+              className={`${s.pick} ${on ? s.pickOn : ''} ${s.focusable}`}>
+              <ClassIcon kind={r.icon} bare />
+              {/* 괄호 설명은 아랫줄로 — 좁은 화면에서 «(지금 / 클래스 그대로)»로 쪼개지지 않게 */}
+              <span>{r.value.split(' (')[0]}{r.value.includes(' (') && <><br /><small style={{ fontWeight: 500, fontSize: '0.82em', whiteSpace: 'nowrap' }}>{r.value.split(' (')[1].replace(')', '')}</small></>}</span>
+            </button>
+          )
+        })}
+      </div>
+
+        </div>
+      )}
     </>
   )
 }
