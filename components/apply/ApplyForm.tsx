@@ -27,6 +27,7 @@ import {
   APPLY_RECOMMEND,
   type ApplyClassIcon,
   KEEP_GOING,
+  REST_NEXT,
   CONSULT_OPTIONS,
   ACTIVITY_OPTIONS,
   MEISNER_OPTIONS,
@@ -71,12 +72,12 @@ const CURRENT_ICONS: Record<string, IconKind> = {
 }
 
 /** 한 화면에 질문 하나 — 신청 구분마다 지나가는 화면 순서 */
-type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay'
+type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay' | 'rest'
 const FLOW: Record<Track, StepKey[]> = {
   // 2026-12-06 대표: 이름·연락처는 두 번째 화면
   // 2026-12-06 대표: 희망 수업 시간은 클래스를 고른 바로 다음 화면
   new: ['track', 'me', 'activity', 'classes', 'when', 'meisner', 'source', 'pay'],
-  member: ['track', 'me', 'current', 'classes', 'when', 'extras', 'pay'],
+  member: ['track', 'me', 'current', 'classes', 'rest', 'when', 'extras', 'pay'],
   other: ['track', 'me', 'services'],
 }
 
@@ -88,7 +89,10 @@ const classRows = (t: 'new' | 'member'): ClassRow[] =>
 
 /** 클래스 목록 위에 따로 두는 버튼 — 신규는 «먼저 상담», 멤버는 «수업 유지» */
 const CONSULT_ROWS: ClassRow[] = CONSULT_OPTIONS.map((v) => ({ value: v, icon: v.includes('전화') ? 'phone' : 'pin' }))
-const KEEP_ROWS: ClassRow[] = [{ value: KEEP_GOING, icon: 'bookmark' }]
+const KEEP_ROWS: ClassRow[] = [
+  { value: KEEP_GOING, icon: 'bookmark' },
+  { value: REST_NEXT, icon: 'calendar' },
+]
 const NEW_CLASS_ROWS: ClassRow[] = classRows('new')
 const MEMBER_CLASS_ROWS: ClassRow[] = classRows('member')
 
@@ -110,6 +114,8 @@ export default function ApplyForm() {
   // 상담만 고른 신규 — 결제 화면을 건너뛴다
   const consultOnly = track === 'new' && classes.length > 0 && classes.every((c) => CONSULT_OPTIONS.includes(c))
   // 베이직만 고른 사람은 반(낮·저녁)에서 시간이 이미 정해진다 — 시간·요일 화면을 건너뛴다
+  // 다음 달 휴면 신청 — 사유만 적고 끝낸다 (시간·추가 서비스·결제 화면 없음)
+  const restOnly = track === 'member' && classes.includes(REST_NEXT)
   const basicTime = !basicOnly ? '' : basicCount === 2 ? '둘 다 상관없음' : classes[0].includes('저녁') ? '저녁 타임' : '낮 타임'
   const [extras, setExtras] = useState<string[]>([])
   const [services, setServices] = useState<string[]>([])
@@ -121,6 +127,7 @@ export default function ApplyForm() {
   const [days, setDays] = useState<string[]>([])
   const [dayMemo, setDayMemo] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [restReason, setRestReason] = useState('')
   const [payMethod, setPayMethod] = useState<PayMethod | ''>('')
   const [receipt, setReceipt] = useState('')
   const [consent, setConsent] = useState(false)
@@ -238,11 +245,15 @@ export default function ApplyForm() {
     } else if (track === 'member') {
       if (current.length === 0) return backTo('current', '지금 듣고 있는 클래스를 선택해 주세요.')
       if (classes.length === 0) return backTo('classes', '이번 달 수강할 클래스를 선택해 주세요.')
+      if (restOnly && !restReason.trim()) {
+        focusField(`${uid}-rest`)
+        return setError('휴면 사유를 적어 주세요.')
+      }
     } else if (services.length === 0) {
       return backTo('services', '원하시는 서비스를 선택해 주세요.')
     }
     const receiptDigits = receipt.replace(/\D/g, '')
-    if (track !== 'other' && !consultOnly) {
+    if (track !== 'other' && !consultOnly && !restOnly) {
       if (!payMethod) {
         focusField(`${uid}-pay`)
         return setError('수강료 결제 방법을 골라 주세요.')
@@ -265,8 +276,9 @@ export default function ApplyForm() {
           track, name: name.trim(), phone: digits, classes, current, extras, services,
           activity, meisner, source, referrer: source === '지인소개' ? referrer : '',
           time: basicOnly ? basicTime : time, unavailable, feedback, consent, website,
-          pay: track !== 'other' ? payMethod : '',
-          receipt: track !== 'other' && payMethod === '계좌이체' ? receiptDigits : '',
+          restReason: restOnly ? restReason.trim() : '',
+          pay: track !== 'other' && !restOnly ? payMethod : '',
+          receipt: track !== 'other' && !restOnly && payMethod === '계좌이체' ? receiptDigits : '',
         }),
       })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
@@ -301,7 +313,7 @@ export default function ApplyForm() {
 
   if (done) {
     const picked = (track === 'other' ? services : classes).map((v) => CLASS_OPTIONS.find((c) => c.name === v)?.label ?? v)
-    const paid = track !== 'other' && !consultOnly
+    const paid = track !== 'other' && !consultOnly && !restOnly
     return (
       <Shell>
         <div ref={doneRef}>
@@ -319,6 +331,7 @@ export default function ApplyForm() {
             {paid && payMethod === '계좌이체' && <><br />수강료는 아래 계좌로 보내 주세요.</>}
             {paid && payMethod === '카드결제' && <><br />카드 결제 링크는 적어 주신 연락처로 보내 드릴게요.</>}
             {consultOnly && <><br />상담 일정은 적어 주신 연락처로 안내해 드릴게요.</>}
+            {restOnly && <><br />다음 달 휴면 신청을 받았어요. 확인 후 연락드릴게요.</>}
           </p>
         </div>
         <p style={st.caption}>신청한 내용</p>
@@ -367,7 +380,9 @@ export default function ApplyForm() {
   }
 
   const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
-  const flow = FLOW[track].filter((k) => !(k === 'pay' && consultOnly) && !(k === 'when' && basicOnly))
+  const flow = FLOW[track].filter((k) =>
+    !(k === 'pay' && consultOnly) && !(k === 'when' && basicOnly)
+    && !(k === 'rest' && !restOnly) && !(restOnly && (k === 'when' || k === 'extras' || k === 'pay')))
   const cur = picked ? Math.min(step, flow.length - 1) : 0
   const key: StepKey = flow[cur]
   const last = picked && cur === flow.length - 1
@@ -424,6 +439,7 @@ export default function ApplyForm() {
       : key === 'meisner' && !meisner ? '마이즈너 테크닉 경험을 선택해 주세요.'
       : key === 'source' && !source ? 'KD4를 알게 된 경로를 선택해 주세요.'
       : key === 'current' && current.length === 0 ? '지금 듣고 있는 클래스를 선택해 주세요.'
+      : key === 'rest' && !restReason.trim() ? '휴면 사유를 적어 주세요.'
       : key === 'services' && services.length === 0 ? '원하시는 서비스를 선택해 주세요.'
       : key === 'me' && !name.trim() ? '이름을 적어 주세요.'
       : key === 'me' && !/^01[016789]\d{7,8}$/.test(digits) ? '연락처를 확인해 주세요. (예: 010-1234-5678)'
@@ -509,9 +525,24 @@ export default function ApplyForm() {
                 recommend={APPLY_RECOMMEND[activity]}
                 onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
             ) : (
-              <ClassGroup caption="이번 달 수강할 클래스" topCaption="지금 수업 그대로 이어가요" top={KEEP_ROWS} rows={rows} selected={classes}
-                onPick={(v) => toggle(classes, setClasses, v)} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
+              <ClassGroup caption="이번 달 수강할 클래스" topCaption="그대로 이어가거나 쉬어 가요" top={KEEP_ROWS} rows={rows} selected={classes}
+                onPick={(v) => {
+                  // 휴면 신청은 다른 선택과 같이 고를 수 없다
+                  if (v === REST_NEXT) return setClasses(classes.includes(REST_NEXT) ? [] : [REST_NEXT])
+                  toggle(classes.filter((x) => x !== REST_NEXT), setClasses, v)
+                }} onInfo={openRowDetail} onPath={() => setDetail({ kind: 'path' })} />
             )}
+          </>
+        )}
+
+        {key === 'rest' && (
+          <>
+            {head('휴면 사유를 적어 주세요', '다음 달을 쉬어 가는 이유를 알려 주세요')}
+            <div style={{ ...st.card, padding: '4px 16px' }}>
+              <textarea id={`${uid}-rest`} value={restReason} onChange={(e) => setRestReason(e.target.value)} maxLength={500} rows={5}
+                aria-label="휴면 사유" placeholder="예) 촬영 일정 · 개인 사정 · 복귀 예정 시기"
+                style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
+            </div>
           </>
         )}
 

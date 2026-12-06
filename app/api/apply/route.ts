@@ -16,6 +16,7 @@ import {
   APPLY_YEAR_MONTH,
   CLASS_OPTIONS,
   KEEP_GOING,
+  REST_NEXT,
   CONSULT_OPTIONS,
   CURRENT_CLASS_OPTIONS,
   ACTIVITY_OPTIONS,
@@ -124,8 +125,15 @@ export async function POST(request: NextRequest) {
       if (referrer) memo.push(`추천인: ${referrer}`)
     } else if (track === 'member') {
       enrollmentType = '기존 KD4 멤버'
-      selections = pick(d.classes, [KEEP_GOING, ...classNamesFor('member')])
+      selections = pick(d.classes, [KEEP_GOING, REST_NEXT, ...classNamesFor('member')])
       if (selections.length === 0) return NextResponse.json({ error: '이번 달 수강할 클래스를 선택해 주세요.' }, { status: 400 })
+      // 휴면 신청은 다른 선택과 같이 받지 않는다 — 사유가 꼭 있어야 한다
+      if (selections.includes(REST_NEXT)) {
+        selections = [REST_NEXT]
+        const reason = str(d.restReason, 500)
+        if (!reason) return NextResponse.json({ error: '휴면 사유를 적어 주세요.' }, { status: 400 })
+        memo.push(`휴면 사유: ${reason}`)
+      }
       const current = pick(d.current, CURRENT_CLASS_OPTIONS)
       if (current.length === 0) return NextResponse.json({ error: '지금 듣고 있는 클래스를 선택해 주세요.' }, { status: 400 })
       memo.push(`수강 중: ${current.join(', ')}`)
@@ -139,7 +147,8 @@ export async function POST(request: NextRequest) {
 
     // 상담만 고른 신규는 결제 방법을 묻지 않는다
     const consultOnly = track === 'new' && selections.every((x) => CONSULT_OPTIONS.includes(x))
-    if (track !== 'other' && !consultOnly) {
+    const restOnly = track === 'member' && selections.includes(REST_NEXT)
+    if (track !== 'other' && !consultOnly && !restOnly) {
       // 결제 방법 — 카드결제는 이 연락처로 결제 링크 보내기, 계좌이체는 현금영수증 번호
       const pay = one(d.pay, PAY_OPTIONS)
       if (!pay) return NextResponse.json({ error: '수강료 결제 방법을 골라 주세요.' }, { status: 400 })
@@ -153,7 +162,7 @@ export async function POST(request: NextRequest) {
         memo.push('결제: 카드결제 (결제 링크 보내기)')
       }
     }
-    if (track !== 'other') {
+    if (track !== 'other' && !restOnly) {
       if (time) memo.push(`시간대: ${time}`)
       if (unavailable) memo.push(`불가능 요일: ${unavailable}`)
     }
@@ -189,7 +198,7 @@ export async function POST(request: NextRequest) {
         class_name,
         year_month: APPLY_YEAR_MONTH,
         amount: 0,
-        status: '확정',
+        status: restOnly ? '휴강' : '확정',
         payment_status: '결제대기',
         memo: memoText,
       }))

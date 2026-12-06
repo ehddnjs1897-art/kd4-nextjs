@@ -269,6 +269,9 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */
 export const KEEP_GOING = '수업 유지 (지금 클래스 그대로)'
 
+/** 기존 멤버 — 다음 달을 쉬어 갈 때 (2026-12-06 대표). 고르면 사유를 적는 화면으로 넘어간다 */
+export const REST_NEXT = '다음 달 휴면 신청'
+
 /** 신규 — 수업 대신 상담만 원할 때 */
 export const CONSULT_OPTIONS = ['방문 상담', '전화 상담']
 
