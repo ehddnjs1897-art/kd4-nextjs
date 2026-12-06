@@ -145,7 +145,7 @@ export type ApplyClassIcon = 'sprout' | 'pair' | 'camera' | 'calendar' | 'flag' 
 
 /** «지금 활동 상태» 답에 따라 «추천» 표시를 붙일 클래스 */
 export const APPLY_RECOMMEND: Record<string, string> = {
-  '연기 입문자 (연기 경험 없음)': '베이직 클래스',
+  '연기 입문자 (연기 경험 없음)': '베이직 클래스 (낮)',
 }
 
 export interface ApplyClassOption {
@@ -173,11 +173,14 @@ export interface ApplyClassOption {
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
-  { name: '베이직 클래스', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮·저녁 / 마이즈너 6기·7기 / 출연영상 27기. 날짜는 대표 확정 뒤 채운다.
+  { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', tag: '예정', group: 'hobby', icon: 'sprout', note: '연기 입문\n요일·시간 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
-  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 헤드코치 8주 평가 테스트\n화 18:00~21:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
-  { name: '출연영상 클래스', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '예정', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
   { name: '출연영상 1달 완성 클래스', tag: '수료 멤버', group: 'reel', icon: 'calendar', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
