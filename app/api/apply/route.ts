@@ -213,6 +213,30 @@ export async function POST(request: NextRequest) {
         const sent = await sendSMS(adminPhone, lines.join('\n').slice(0, 900)).catch(() => false)
         if (!sent) console.error('[POST /api/apply] 대표 알림 문자가 나가지 않았습니다 (신청은 저장됨)')
       }
+
+      // 구글시트에도 한 줄 (2026-12-06) — Make 웹훅이 시트에 행을 붙인다. 실패해도 신청은 이미 저장돼 있다.
+      const sheetHook = process.env.APPLY_SHEET_WEBHOOK_URL
+      if (sheetHook && /^https:\/\/hook\.[a-z0-9]+\.make\.com\//.test(sheetHook)) {
+        const strip = (m: string) => m.replace(/ · 현금영수증 \d+/, '')
+        const rest = memo.slice(1).map(strip)
+        const payload = {
+          at: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 16),
+          name,
+          phone,
+          type: enrollmentType,
+          classes: fresh.join(', '),
+          pay: (rest.find((m) => m.startsWith('결제: ')) ?? '').replace('결제: ', ''),
+          memo: rest.filter((m) => !m.startsWith('결제: ')).join(' | ').slice(0, 1500),
+        }
+        await fetch(sheetHook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(4000),
+        })
+          .then((r) => { if (!r.ok) console.error('[POST /api/apply] 구글시트 기록 실패', r.status) })
+          .catch(() => console.error('[POST /api/apply] 구글시트 기록 실패 (신청은 저장됨)'))
+      }
     }
 
     ipDebounce.set(ip, now)
