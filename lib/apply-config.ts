@@ -173,9 +173,9 @@ export interface ApplyClassOption {
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
-  // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮·저녁 / 마이즈너 6기·7기 / 출연영상 27기. 날짜는 대표 확정 뒤 채운다.
-  { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
-  { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', tag: '예정', group: 'hobby', icon: 'sprout', note: '연기 입문\n요일·시간 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮(토 12~15)·저녁(토 15~18) / 마이즈너 6기·7기 / 출연영상 27기. 7기·27기 날짜는 대표 확정 뒤 채운다.
+  { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
   { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
   { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
@@ -219,8 +219,8 @@ export const MEISNER_OPTIONS = ['6개월 이상 훈련했음', '접해본 적 �
 
 /** 희망 시간대 — 낮 = 12:00 시작, 저녁 = 18:00 시작 (베이직은 토 12:00 / 15:00) */
 export const TIME_OPTIONS = [
-  { value: '낮 타임', label: '낮', note: '12:00 시작', basic: '베이직 토 12:00~15:00' },
-  { value: '저녁 타임', label: '저녁', note: '18:00 시작', basic: '베이직 토 15:00~18:00' },
+  { value: '낮 타임', label: '낮', note: '12:00 시작', basic: '토 12:00~15:00' },
+  { value: '저녁 타임', label: '저녁', note: '18:00 시작', basic: '토 15:00~18:00' },
   { value: '둘 다 상관없음', label: '둘 다 OK', note: '아무 때나', basic: '' },
 ]
 

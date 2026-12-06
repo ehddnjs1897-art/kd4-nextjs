@@ -89,6 +89,9 @@ export default function ApplyForm() {
   const [phone, setPhone] = useState('')
   const [classes, setClasses] = useState<string[]>([])
   const [current, setCurrent] = useState<string[]>([])
+  const basicCount = classes.filter((c) => c.startsWith('베이직 클래스')).length
+  const basicOnly = basicCount > 0 && basicCount === classes.length
+  const basicMixed = basicCount > 0 && !basicOnly
   const [extras, setExtras] = useState<string[]>([])
   const [services, setServices] = useState<string[]>([])
   const [activity, setActivity] = useState('')
@@ -544,19 +547,23 @@ export default function ApplyForm() {
             <div role="radiogroup" aria-label="희망 시간대" className={s.tiles}>
               {TIME_OPTIONS.map((t, i) => {
                 const on = time === t.value
+                // 베이직만 고른 사람은 베이직 시간으로 보여 준다 (낮 토 12~15 · 저녁 토 15~18)
+                const note = basicOnly && t.basic ? t.basic : t.note
                 return (
-                  <button key={t.value} type="button" role="radio" aria-checked={on} aria-label={`${t.value} ${t.note}`}
+                  <button key={t.value} type="button" role="radio" aria-checked={on} aria-label={`${t.value} ${note}`}
                     onClick={() => setTime(on ? '' : t.value)} className={`${s.tile} ${on ? s.tileOn : ''} ${s.focusable}`}>
                     <TimeIcon kind={i === 0 ? 'sun' : i === 1 ? 'moon' : 'both'} on={on} />
                     <span style={{ fontSize: 16, fontWeight: 600 }}>{t.label}</span>
-                    <span style={{ fontSize: 12, color: 'var(--gray)' }}>{t.note}</span>
+                    <span style={{ fontSize: 12, color: 'var(--gray)' }}>{note}</span>
                   </button>
                 )
               })}
             </div>
-            <p style={{ fontSize: 13, color: 'var(--gray)', margin: '0 6px 22px', lineHeight: 1.6 }}>
-              베이직 클래스는 토요일 낮 12:00~15:00 · 저녁 15:00~18:00
-            </p>
+            {basicMixed ? (
+              <p style={{ fontSize: 13, color: 'var(--gray)', margin: '0 6px 22px', lineHeight: 1.6 }}>
+                베이직 클래스는 토요일<br />낮 12:00~15:00 · 저녁 15:00~18:00
+              </p>
+            ) : <div style={{ height: 14 }} />}
 
             <p style={st.sub}>수업이 안 되는 요일 <span style={st.opt}>있으면 눌러 주세요</span></p>
             <div className={s.days} role="group" aria-label="수업이 안 되는 요일">
