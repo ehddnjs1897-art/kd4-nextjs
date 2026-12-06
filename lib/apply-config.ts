@@ -176,13 +176,15 @@ export const APPLY_NEWS: ApplyNews[] = [
   },
   {
     key: 'coach',
-    title: '마이즈너 테크닉 액팅코치 양성 과정',
+    title: '마이즈너 테크닉 액팅코치 육성 과정',
     short: '신설 · 오직 1기수',
     badge: '신설',
-    facts: [['수업', '매주 수요일'], ['시간', '13:00~16:00'], ['기간', '12주']],
+    // 2026-12-06 대표: 이름 = «액팅코치 육성 과정» · 일정은 12월 중 확정 일자 안내 · 수요일 낮 수업
+    facts: [['수업', '수요일 낮'], ['일정', '12월 중 안내'], ['기간', '12주']],
     lines: [
       '영국 The Royal Central School of Speech and Drama의 액팅코치 커리큘럼을 그대로 가져왔어요. 이인영 헤드코치가 진행해요.',
-      '1월 초 시작 · 12주 · 총 36시간 (주 1회 3시간)',
+      '수요일 낮 수업 · 일정은 12월 중 확정 일자를 안내해 드려요.',
+      '12주 · 총 36시간 (주 1회 3시간)',
       '수료하면 KD4 마이즈너 테크닉·출연영상 클래스의 공식 파트너 강사로 수업을 진행해요.',
       '수업 녹음 · 녹화와 수업 내용의 외부 공유는 할 수 없어요.',
     ],
@@ -254,7 +256,7 @@ export const CLASS_OPTIONS: ApplyClassOption[] = [
   { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', group: 'hobby', icon: 'sprout', note: '홍수민 액팅 코치\n토 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
   { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
-  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월 · 1월 초 시작', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수 13:00~16:00\n신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 육성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수요일 낮 수업\n일정은 12월 중 확정 일자 안내 · 신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 헤드코치 8주 평가 테스트\n화 18:00~21:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
   { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '강화', group: 'reel', icon: 'camera', note: '권동원 대표 직강\n박우건 · 이상현 감독 협업으로 강화', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
