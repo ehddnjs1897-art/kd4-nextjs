@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { SITE_URL } from '@/lib/constants'
+import { sendSMS } from '@/lib/sms'
 import {
   APPLY_OPEN,
   APPLY_YEAR_MONTH,
@@ -192,6 +193,22 @@ export async function POST(request: NextRequest) {
       if (error) {
         console.error('[POST /api/apply] 저장 실패', error.code, error.message, error.details)
         return NextResponse.json({ error: '신청 처리 중 오류가 발생했습니다. 카카오 채널로 알려 주세요.' }, { status: 500 })
+      }
+
+      // 대표에게 바로 알림 (2026-12-06) — 저장이 끝난 새 신청만. 문자가 실패해도 신청은 이미 저장돼 있다.
+      const adminPhone = process.env.ADMIN_PHONE_NUMBER
+      if (adminPhone) {
+        const clean = (v: string) => v.replace(/[\r\n\t]/g, ' ')
+        const lines = [
+          `[KD4 수업 신청] ${clean(name)} / ${phone}`,
+          `구분: ${enrollmentType}`,
+          `신청: ${fresh.map(clean).join(', ')}`,
+          // 현금영수증 번호는 문자에 싣지 않는다 (DB memo 에만)
+          ...memo.slice(1).map((m) => clean(m.replace(/ · 현금영수증 \d+/, ''))),
+        ]
+        await sendSMS(adminPhone, lines.join('\n').slice(0, 900)).catch((err) =>
+          console.error('[POST /api/apply] 대표 알림 문자 실패:', err instanceof Error ? err.message : '알 수 없는 오류')
+        )
       }
     }
 
