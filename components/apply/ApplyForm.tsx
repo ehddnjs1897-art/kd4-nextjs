@@ -20,11 +20,11 @@ import {
   type ApplyNews,
   CLASS_OPTIONS,
   CLASS_GROUPS,
+  CURRENT_CLASS_GROUPS,
   APPLY_RECOMMEND,
   type ApplyClassIcon,
   KEEP_GOING,
   CONSULT_OPTIONS,
-  CURRENT_CLASS_OPTIONS,
   ACTIVITY_OPTIONS,
   MEISNER_OPTIONS,
   TIME_OPTIONS,
@@ -40,7 +40,7 @@ import {
 type Track = 'new' | 'member' | 'other'
 interface Option { value: string; note?: string }
 type IconKind = ApplyClassIcon | 'pin' | 'phone' | 'bookmark' | 'spark'
-interface ClassRow extends Option { group?: string; icon?: IconKind; detailClass?: string; detailNews?: string }
+interface ClassRow extends Option { label?: string; tag?: string; group?: string; icon?: IconKind; detailClass?: string; detailNews?: string }
 type Detail =
   | { kind: 'class'; item: ClassItem }
   | { kind: 'news'; item: ApplyNews; fromList?: boolean }
@@ -58,15 +58,16 @@ const TRACKS: { value: Track; label: string; sub: string; icon: IconKind }[] = [
 /** 한 화면에 질문 하나 — 신청 구분마다 지나가는 화면 순서 */
 type StepKey = 'track' | 'activity' | 'classes' | 'meisner' | 'when' | 'source' | 'current' | 'extras' | 'services' | 'me' | 'pay'
 const FLOW: Record<Track, StepKey[]> = {
-  new: ['track', 'activity', 'classes', 'meisner', 'when', 'source', 'me', 'pay'],
-  member: ['track', 'current', 'classes', 'extras', 'when', 'me', 'pay'],
-  other: ['track', 'services', 'me'],
+  // 2026-12-06 대표: 이름·연락처는 두 번째 화면
+  new: ['track', 'me', 'activity', 'classes', 'meisner', 'when', 'source', 'pay'],
+  member: ['track', 'me', 'current', 'classes', 'extras', 'when', 'pay'],
+  other: ['track', 'me', 'services'],
 }
 
 const opts = (list: readonly string[]): Option[] => list.map((v) => ({ value: v }))
 const classRows = (t: 'new' | 'member'): ClassRow[] =>
   CLASS_OPTIONS.filter((c) => c.tracks.includes(t)).map((c) => ({
-    value: c.name, note: c.note, group: c.group, icon: c.icon, detailClass: c.detailClass, detailNews: c.detailNews,
+    value: c.name, label: c.label, tag: c.tag, note: c.note, group: c.group, icon: c.icon, detailClass: c.detailClass, detailNews: c.detailNews,
   }))
 
 /** 클래스 목록 위에 따로 두는 버튼 — 신규는 «먼저 상담», 멤버는 «수업 유지» */
@@ -413,6 +414,18 @@ export default function ApplyForm() {
     next()
   }
 
+  /** 남기고 싶은 말 (멤버 · 기타 서비스) — 이름·연락처가 앞으로 가서, 뒤쪽 화면 맨 아래에 둔다 */
+  const feedbackBox = (
+    <>
+      <p style={st.sub}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
+      <div style={{ ...st.card, padding: '4px 16px' }}>
+        <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
+          aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
+          style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
+      </div>
+    </>
+  )
+
   const head = (title: string, hint?: string) => (
     <>
       <h2 ref={headRef} tabIndex={-1} style={st.stepTitle}>{title}</h2>
@@ -502,8 +515,14 @@ export default function ApplyForm() {
         {key === 'current' && (
           <>
             {head('지금 듣고 있는 클래스를 골라 주세요', '여러 개 선택할 수 있어요')}
-            <Group caption="지금 듣고 있는 클래스" options={opts(CURRENT_CLASS_OPTIONS)}
-              selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
+            {CURRENT_CLASS_GROUPS.map((g) => (
+              <div key={g.label}>
+                <p className={s.grpLabel}>{g.label}</p>
+                <Group caption={`지금 듣고 있는 클래스 — ${g.label}`} options={opts(g.items)} tight
+                  selected={current} onPick={(v) => toggle(current, setCurrent, v)} />
+              </div>
+            ))}
+            <div style={{ height: 8 }} />
           </>
         )}
 
@@ -520,6 +539,7 @@ export default function ApplyForm() {
             {head('어떤 서비스를 원하세요?', '여러 개 선택할 수 있어요')}
             <Group caption="원하는 서비스" options={opts(OTHER_SERVICE_OPTIONS)}
               selected={services} onPick={(v) => toggle(services, setServices, v)} />
+            {feedbackBox}
           </>
         )}
 
@@ -606,16 +626,6 @@ export default function ApplyForm() {
                   inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" style={st.inlineInput} enterKeyHint={last ? 'done' : 'next'} onKeyDown={onEnter} />
               </label>
             </div>
-            {track !== 'new' && (
-              <>
-                <p style={st.sub}>남기고 싶은 말 <span style={st.opt}>선택</span></p>
-                <div style={{ ...st.card, padding: '4px 16px' }}>
-                  <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={500} rows={3}
-                    aria-label="남기고 싶은 말" placeholder="수업 의견, 궁금한 점"
-                    style={{ ...st.inlineInput, textAlign: 'left', width: '100%', padding: '14px 0', resize: 'vertical', lineHeight: 1.6 }} />
-                </div>
-              </>
-            )}
           </>
         )}
 
@@ -815,7 +825,7 @@ function Cap({ n, hint, children }: { n: number; hint?: string; children: React.
   )
 }
 
-function Group({ n, caption, hint, options, selected, onPick, single }: {
+function Group({ n, caption, hint, options, selected, onPick, single, tight }: {
   n?: number
   caption: string
   hint?: string
@@ -823,11 +833,13 @@ function Group({ n, caption, hint, options, selected, onPick, single }: {
   selected: string[]
   onPick: (v: string) => void
   single?: boolean
+  /** 묶음 여러 개를 이어 붙일 때 — 아래 여백을 줄인다 */
+  tight?: boolean
 }) {
   return (
     <>
       {n != null && <Cap n={n} hint={hint}>{caption}</Cap>}
-      <div role={single ? 'radiogroup' : 'group'} aria-label={caption} style={st.card}>
+      <div role={single ? 'radiogroup' : 'group'} aria-label={caption} style={tight ? { ...st.card, marginBottom: 16 } : st.card}>
         {options.map((o, i) => {
           const on = selected.includes(o.value)
           return (
@@ -900,41 +912,41 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
       <p style={{ ...st.opt, display: 'block', margin: '0 6px 12px' }}>여러 개 선택할 수 있어요</p>
 
       {groups.map((g, gi) => (
-        <div key={g.key}>
-          <p style={st.sub}>{g.label}</p>
-          <div role="group" aria-label={`${caption} — ${g.label}`} style={{ ...st.card, marginBottom: gi === groups.length - 1 ? 22 : 14 }}>
-            {g.items.map((r, i) => {
+        <div key={g.key} style={{ marginBottom: gi === groups.length - 1 ? 22 : 18 }}>
+          <p className={s.grpLabel}>
+            {g.label}
+            {g.hint && <span className={s.grpHint}>{g.hint}</span>}
+          </p>
+          <div role="group" aria-label={`${caption} — ${g.label}`} className={s.cRows}>
+            {g.items.map((r) => {
               const on = selected.includes(r.value)
               const hasInfo = Boolean(r.detailClass || r.detailNews)
               const rec = recommend === r.value
+              const shown = r.label ?? r.value
               return (
-                <div key={r.value}>
-                  {i > 0 && <div style={{ ...st.sep, marginLeft: 16 }} />}
-                  <div style={{ display: 'flex', alignItems: 'center', background: rec ? '#F4F7FB' : undefined }}>
-                    <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
-                      className={s.focusable} style={{ ...st.rowBtn, flex: 1, minWidth: 0, gap: 12, paddingRight: hasInfo ? 4 : 16 }}>
-                      <ClassIcon kind={r.icon} />
-                      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <span style={{ fontSize: 16, color: 'var(--white)', lineHeight: 1.4, wordBreak: 'keep-all' }}>
-                          {r.value}
-                          {rec && <span className={s.recBadge}>추천</span>}
-                        </span>
-                        {r.note && <span style={{ fontSize: 13, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{r.note}</span>}
+                <div key={r.value} className={`${s.cRow} ${on ? s.cRowOn : ''}`}>
+                  <button type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
+                    className={`${s.cPick} ${s.focusable}`}>
+                    <span className={s.cText}>
+                      <span className={s.cNameLine}>
+                        <span className={s.cName}>{shown}</span>
+                        {r.tag && <span className={s.cTag}>{r.tag}</span>}
+                        {rec && <span className={s.cTag}>추천</span>}
                       </span>
-                      <Check on={on} />
+                      {r.note && <span className={s.cNote}>{r.note}</span>}
+                    </span>
+                    <span className={s.cState} aria-hidden="true">{on ? '선택됨' : '선택'}</span>
+                  </button>
+                  {hasInfo && (
+                    <button type="button" onClick={() => onInfo(r)} aria-label={`${shown} 자세히 보기`} aria-haspopup="dialog"
+                      className={`${s.cInfo} ${s.focusable}`}>
+                      <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                        <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
+                        <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                        <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
+                      </svg>
                     </button>
-                    {hasInfo && (
-                      <button type="button" onClick={() => onInfo(r)} aria-label={`${r.value} 자세히 보기`} aria-haspopup="dialog"
-                        className={s.focusable}
-                        style={{ flexShrink: 0, width: 44, height: 44, marginRight: 6, border: 'none', background: 'none', color: 'var(--navy)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 22 }}>
-                        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                          <circle cx="11" cy="11" r="9.2" stroke="currentColor" strokeWidth="1.5" />
-                          <path d="M11 10v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                          <circle cx="11" cy="6.9" r="1.1" fill="currentColor" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
               )
             })}

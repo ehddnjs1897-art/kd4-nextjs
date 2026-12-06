@@ -632,3 +632,140 @@
   background: var(--bg);
   border-top: 1px solid transparent;
 }
+
+/* ── 클래스 고르기: 묶음 이름 + 한 줄씩 떨어진 버튼 (2026-12-06 대표 «수업 간 구별») ── */
+.grpLabel {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0 4px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.grpHint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray);
+}
+.cRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cRow {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: #e6e6dc;
+  color: var(--white);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.cRowOn {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.cPick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 11px 10px 11px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cPick:active {
+  transform: scale(0.985);
+}
+.cText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cNameLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.cName {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.32;
+  word-break: keep-all;
+}
+.cTag {
+  padding: 2px 7px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cNote {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gray);
+  word-break: keep-all;
+}
+.cState {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cInfo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 44px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 22px;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+}
+.cRowOn .cTag {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+.cRowOn .cNote {
+  color: rgba(255, 255, 255, 0.85);
+}
+.cRowOn .cState {
+  background: #f0f0e8;
+  border-color: #f0f0e8;
+}
+.cRowOn .cInfo {
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cRow {
+    transition: none;
+  }
+  .cPick:active {
+    transform: none;
+  }
+}

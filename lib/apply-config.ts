@@ -126,10 +126,11 @@ export type ApplyTrack = 'new' | 'member'
 
 /** 클래스 목록의 묶음 — 위에서부터 이 순서로 보인다 */
 export const CLASS_GROUPS = [
-  { key: 'start', label: '처음 시작' },
-  { key: 'after', label: '수료·선발 멤버' },
-  { key: 'new', label: '새 과정' },
-  { key: 'solo', label: '1:1 레슨' },
+  { key: 'hobby', label: '취미 클래스', hint: '연기가 처음이어도 괜찮아요' },
+  { key: 'meisner', label: '마이즈너 테크닉', hint: '기수제 · 정해진 기간 동안' },
+  { key: 'reel', label: '영상 포트폴리오', hint: '촬영한 결과물이 남아요' },
+  { key: 'audition', label: '오디션', hint: '' },
+  { key: 'solo', label: '1:1', hint: '' },
 ] as const
 export type ApplyClassGroup = (typeof CLASS_GROUPS)[number]['key']
 export type ApplyClassIcon = 'sprout' | 'pair' | 'camera' | 'calendar' | 'flag' | 'clapper' | 'person' | 'cap'
@@ -142,6 +143,10 @@ export const APPLY_RECOMMEND: Record<string, string> = {
 export interface ApplyClassOption {
   /** enrollments.class_name 으로 저장되는 이름 */
   name: string
+  /** 화면에 보이는 이름 — 없으면 name 그대로 (저장되는 이름은 바뀌지 않는다) */
+  label?: string
+  /** 이름 옆 작은 꼬리표 — 기간·시작 시기 */
+  tag?: string
   /** 이름 아래 작은 설명 */
   note?: string
   /** 어느 구분에서 보일지 */
@@ -159,16 +164,17 @@ export interface ApplyClassOption {
 }
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
-  { name: '베이직 클래스', group: 'start', icon: 'sprout', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
-  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', group: 'start', icon: 'pair', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
-  { name: '출연영상 클래스', group: 'start', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
+  { name: '베이직 클래스', group: 'hobby', icon: 'sprout', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
+  { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
+  { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 코치 워크숍 · 화 18:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
+  { name: '출연영상 클래스', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
-  // { name: '출연영상 심화 클래스', group: 'after', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
-  { name: '출연영상 1달 완성 클래스', group: 'after', icon: 'calendar', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
-  { name: '액터스 리더 클래스 시즌4', group: 'after', icon: 'flag', note: '테스트 8주 · 이인영 코치 워크숍', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
-  { name: '오디션 테크닉 클래스', group: 'start', icon: 'clapper', note: '독백 · 오디션 테크닉 · 모의 오디션', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
-  { name: '개인 레슨', group: 'solo', icon: 'person', note: '1:1', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
-  { name: '마이즈너 테크닉 액팅 코치 과정', group: 'new', icon: 'cap', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
+  // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
+  { name: '출연영상 1달 완성 클래스', tag: '수료 멤버', group: 'reel', icon: 'calendar', note: '출연영상 1회 이상 수료자', tracks: ['member'], tile: '1달', detailNews: 'reel1m' },
+  { name: '오디션 테크닉 클래스', group: 'audition', icon: 'clapper', note: '독백 · 오디션 테크닉 · 모의 오디션', tracks: ['member'], tile: '오디션', detailClass: '오디션 테크닉 클래스' },
+  { name: '개인 레슨', group: 'solo', icon: 'person', note: '코치와 일정을 맞춰 진행', tracks: ['member'], tile: '1:1', detailClass: '개인 레슨' },
 ]
 
 /** 기존 멤버 — 지금 수업 그대로 다음 달도 이어갈 때 */
@@ -188,6 +194,15 @@ export const CURRENT_CLASS_OPTIONS = [
   '액터스 리더 클래스',
   '개인 레슨',
   '레피티션 스터디',
+]
+
+/** «지금 듣고 있는 클래스» 화면의 묶음 — 이름은 CURRENT_CLASS_OPTIONS 와 같아야 한다 */
+export const CURRENT_CLASS_GROUPS: { label: string; items: string[] }[] = [
+  { label: '취미 클래스', items: ['베이직 클래스'] },
+  { label: '마이즈너 테크닉', items: ['마이즈너 테크닉 정규 클래스', '액터스 리더 클래스', '레피티션 스터디'] },
+  { label: '영상 포트폴리오', items: ['출연영상 클래스', '출연영상 심화 클래스', '출연영상 1달 완성 클래스'] },
+  { label: '오디션', items: ['오디션 테크닉 클래스'] },
+  { label: '1:1', items: ['개인 레슨'] },
 ]
 
 export const ACTIVITY_OPTIONS = ['연기 입문자 (연기 경험 없음)', '연기학원 다니는 중', '연영과 졸업', '배우로 활동 중']
