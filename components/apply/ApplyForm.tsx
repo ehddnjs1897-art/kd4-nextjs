@@ -463,22 +463,8 @@ export default function ApplyForm() {
             <h2 ref={headRef} tabIndex={-1} style={{ ...st.stepHint, fontSize: 16, margin: '0 4px 22px', outline: 'none', fontWeight: 400 }}>
               어떤 신청인지 골라 주세요.
             </h2>
-            <div role="radiogroup" aria-label="신청 구분" className={s.choices}>
-              {TRACKS.map((t) => {
-                const on = picked && track === t.value
-                return (
-                  <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => pickTrack(t.value)}
-                    className={`${s.choice} ${on ? s.choiceOn : ''} ${s.focusable}`}>
-                    <ClassIcon kind={t.icon} />
-                    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--white)' }}>{t.label}</span>
-                      <span style={{ fontSize: 14, color: 'var(--gray)', lineHeight: 1.5, wordBreak: 'keep-all' }}>{t.sub}</span>
-                    </span>
-                    <Check on={on} round />
-                  </button>
-                )
-              })}
-            </div>
+            <PickRows caption="신청 구분" single rows={TRACKS.map((t) => ({ value: t.value, label: t.label, note: t.sub }))}
+              selected={picked ? [track] : []} onPick={(v) => pickTrack(v as Track)} />
           </>
         )}
 
