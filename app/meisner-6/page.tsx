@@ -58,9 +58,9 @@ export default function Meisner6Page() {
         </div>
 
         <ul className={s.facts}>
-          <li><span>개강</span><b>12월 28일(월)</b></li>
-          <li><span>수업</span><b>월 18:00~21:00</b></li>
-          <li><span>정원</span><b>8명</b></li>
+          <li><span>개강</span><b>12월 28일<br />월요일</b></li>
+          <li><span>수업</span><b>매주 월<br />18:00~21:00</b></li>
+          <li><span>정원</span><b>8명<br />3개월 12회</b></li>
         </ul>
 
         <h2 className={s.h2}>이인영 헤드코치</h2>
@@ -106,7 +106,7 @@ export default function Meisner6Page() {
         <div className={s.card}>
           <ul className={s.list}>
             <li><b>기수제 원팀 수업</b>이라 중간 드랍은 어려워요.</li>
-            <li>수업 <b>녹음 · 녹화</b>와 수업 내용의 <b>외부 공유</b>는 할 수 없어요.</li>
+            <li>수업 <b>녹음 · 녹화</b>와 수업 내용의 <b>외부 공유</b>는 <span className={s.nw}>할 수 없어요.</span></li>
             <li>정원 8명이 차면 마감돼요.</li>
           </ul>
         </div>
