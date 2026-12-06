@@ -946,7 +946,8 @@ function ClassGroup({ n, caption, topCaption, top, rows, selected, recommend, on
             <button key={r.value} type="button" role="checkbox" aria-checked={on} onClick={() => onPick(r.value)}
               className={`${s.pick} ${on ? s.pickOn : ''} ${s.focusable}`}>
               <ClassIcon kind={r.icon} bare />
-              <span>{r.value}</span>
+              {/* 괄호 설명은 아랫줄로 — 좁은 화면에서 «(지금 / 클래스 그대로)»로 쪼개지지 않게 */}
+              <span>{r.value.split(' (')[0]}{r.value.includes(' (') && <><br /><small style={{ fontWeight: 500, fontSize: '0.82em', whiteSpace: 'nowrap' }}>{r.value.split(' (')[1].replace(')', '')}</small></>}</span>
             </button>
           )
         })}
