@@ -1067,6 +1067,16 @@ function ClassDetail({ item }: { item: ClassItem }) {
 function NewsDetail({ item, onBack }: { item: ApplyNews; onBack?: () => void }) {
   return (
     <>
+      {item.facts && item.facts.length > 0 && (
+        <dl style={{ display: 'grid', gridTemplateColumns: `repeat(${item.facts.length}, 1fr)`, gap: 0, margin: '0 0 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden' }}>
+          {item.facts.map(([k, v], i) => (
+            <div key={k} style={{ padding: '12px 6px', textAlign: 'center', borderLeft: i > 0 ? '1px solid #ECEAE0' : 'none' }}>
+              <dt style={{ fontSize: 12, color: 'var(--gray)', marginBottom: 4 }}>{k}</dt>
+              <dd style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--white)', whiteSpace: 'nowrap' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px' }}>
         {item.lines.map((l) => (
           <li key={l} style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--white)', lineHeight: 1.6, padding: '5px 0', wordBreak: 'keep-all' }}>
