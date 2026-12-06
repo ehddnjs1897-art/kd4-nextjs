@@ -112,6 +112,8 @@ export default function ApplyForm() {
   // 베이직만 고른 사람은 반(낮·저녁)에서 시간이 이미 정해진다 — 시간·요일 화면을 건너뛴다
   // 다음 달 휴면 신청 — 사유만 적고 끝낸다 (시간·추가 서비스·결제 화면 없음)
   const restOnly = track === 'member' && classes.includes(REST_NEXT)
+  // 시간이 이미 정해진 클래스(마이즈너 정규 6기)만 고른 경우 — 시간·요일 화면을 건너뛴다
+  const fixedOnly = classes.length > 0 && classes.every((c) => CLASS_OPTIONS.find((o) => o.name === c)?.detailNews === 'meisner6')
   const basicTime = !basicOnly ? '' : basicCount === 2 ? '둘 다 상관없음' : classes[0].includes('저녁') ? '저녁 타임' : '낮 타임'
   const [extras, setExtras] = useState<string[]>([])
   const [services, setServices] = useState<string[]>([])
@@ -268,7 +270,7 @@ export default function ApplyForm() {
     }
     if (!consent) return setError('개인정보 수집·이용에 동의해 주세요.')
 
-    const unavailable = basicOnly ? '' : [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
+    const unavailable = basicOnly || fixedOnly ? '' : [days.length ? `${days.join(', ')}요일` : '', dayMemo.trim()].filter(Boolean).join(' / ')
 
     setLoading(true)
     try {
@@ -278,7 +280,7 @@ export default function ApplyForm() {
         body: JSON.stringify({
           track, name: name.trim(), phone: digits, classes, current, extras, services,
           activity, meisner, source, referrer: source === '지인소개' ? referrer : '',
-          time: basicOnly ? basicTime : time, unavailable, feedback, consent, website,
+          time: basicOnly ? basicTime : fixedOnly ? '' : time, unavailable, feedback, consent, website,
           restReason: restOnly ? restReason.trim() : '',
           pay: track !== 'other' && !restOnly ? payMethod : '',
           receipt: track !== 'other' && !restOnly && payMethod === '계좌이체' ? receiptDigits : '',
@@ -384,7 +386,7 @@ export default function ApplyForm() {
 
   const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
   const flow = FLOW[track].filter((k) =>
-    !(k === 'pay' && consultOnly) && !(k === 'when' && basicOnly)
+    !(k === 'pay' && consultOnly) && !(k === 'when' && (basicOnly || fixedOnly))
     && !(k === 'rest' && !restOnly) && !(restOnly && (k === 'when' || k === 'extras' || k === 'pay')))
   const cur = picked ? Math.min(step, flow.length - 1) : 0
   const key: StepKey = flow[cur]
