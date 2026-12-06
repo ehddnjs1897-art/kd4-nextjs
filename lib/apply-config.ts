@@ -78,8 +78,8 @@ const COACH_LEE = {
 // 2026-12-06 대표 «대표 직강이면 대표 코치 소개 넣어야 하고 상세에 전체 코치 소개 있어야지»
 // 이력은 lib/classes.ts 강사 프로필(DIRECTOR·SEBIN·HYUNJAE)과 캐스팅 카드에 이미 실린 내용만. 사진은 APPLY_OK_PHOTOS 규칙대로 싣지 않는다.
 const COACH_KWON: ApplyCoach = {
-  name: '권동원 대표 직강',
-  role: 'KD4 대표 · 액팅 코치 · 현역 배우',
+  name: '권동원 대표',
+  role: '대표 직강 · 액팅 코치 · 현역 배우',
   career: [
     'Disney+ 무빙2 (2026) · Netflix 중증외상센터 (2025)',
     'LA Meisner Workshop 수료 · 한국 마이즈너 테크닉 아카데미 수료',
@@ -176,7 +176,7 @@ export const APPLY_NEWS: ApplyNews[] = [
   },
   {
     key: 'coach',
-    title: '마이즈너 테크닉 액팅 코치 과정',
+    title: '마이즈너 테크닉 액팅코치 양성 과정',
     short: '신설 · 오직 1기수',
     badge: '신설',
     facts: [['수업', '매주 수요일'], ['시간', '13:00~16:00'], ['기간', '12주']],
@@ -191,7 +191,7 @@ export const APPLY_NEWS: ApplyNews[] = [
   },
   {
     key: 'reel1m',
-    title: '출연영상 1달 클래스',
+    title: '출연영상 1달 완성 클래스',
     short: '고퀄리티 영상 제작 · 3만 원 할인 3가지',
     facts: [['수업', '상시'], ['방식', '영상만 제작'], ['정원', '팀 매칭']],
     badge: '1달',

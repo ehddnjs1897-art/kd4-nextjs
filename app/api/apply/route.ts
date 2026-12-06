@@ -41,7 +41,7 @@ function originAllowed(origin: string | null): boolean {
 }
 
 const ipDebounce = new Map<string, number>()
-const DEBOUNCE_MS = 20_000
+const DEBOUNCE_MS = 5_000 // 스튜디오 와이파이에서 멤버들이 연달아 신청해도 막히지 않게 (2026-12-06)
 
 function str(v: unknown, max: number): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : ''
@@ -137,7 +137,9 @@ export async function POST(request: NextRequest) {
       if (selections.length === 0) return NextResponse.json({ error: '원하시는 서비스를 선택해 주세요.' }, { status: 400 })
     }
 
-    if (track !== 'other') {
+    // 상담만 고른 신규는 결제 방법을 묻지 않는다
+    const consultOnly = track === 'new' && selections.every((x) => CONSULT_OPTIONS.includes(x))
+    if (track !== 'other' && !consultOnly) {
       // 결제 방법 — 카드결제는 이 연락처로 결제 링크 보내기, 계좌이체는 현금영수증 번호
       const pay = one(d.pay, PAY_OPTIONS)
       if (!pay) return NextResponse.json({ error: '수강료 결제 방법을 골라 주세요.' }, { status: 400 })
@@ -150,6 +152,8 @@ export async function POST(request: NextRequest) {
       } else {
         memo.push('결제: 카드결제 (결제 링크 보내기)')
       }
+    }
+    if (track !== 'other') {
       if (time) memo.push(`시간대: ${time}`)
       if (unavailable) memo.push(`불가능 요일: ${unavailable}`)
     }
@@ -206,9 +210,8 @@ export async function POST(request: NextRequest) {
           // 현금영수증 번호는 문자에 싣지 않는다 (DB memo 에만)
           ...memo.slice(1).map((m) => clean(m.replace(/ · 현금영수증 \d+/, ''))),
         ]
-        await sendSMS(adminPhone, lines.join('\n').slice(0, 900)).catch((err) =>
-          console.error('[POST /api/apply] 대표 알림 문자 실패:', err instanceof Error ? err.message : '알 수 없는 오류')
-        )
+        const sent = await sendSMS(adminPhone, lines.join('\n').slice(0, 900)).catch(() => false)
+        if (!sent) console.error('[POST /api/apply] 대표 알림 문자가 나가지 않았습니다 (신청은 저장됨)')
       }
     }
 

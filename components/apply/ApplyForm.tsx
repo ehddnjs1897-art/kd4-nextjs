@@ -107,6 +107,10 @@ export default function ApplyForm() {
   const basicCount = classes.filter((c) => c.startsWith('베이직 클래스')).length
   const basicOnly = basicCount > 0 && basicCount === classes.length
   const basicMixed = basicCount > 0 && !basicOnly
+  // 상담만 고른 신규 — 결제 화면을 건너뛴다
+  const consultOnly = track === 'new' && classes.length > 0 && classes.every((c) => CONSULT_OPTIONS.includes(c))
+  // 베이직만 고른 사람은 반(낮·저녁)에서 시간이 이미 정해진다 — 시간·요일 화면을 건너뛴다
+  const basicTime = !basicOnly ? '' : basicCount === 2 ? '둘 다 상관없음' : classes[0].includes('저녁') ? '저녁 타임' : '낮 타임'
   const [extras, setExtras] = useState<string[]>([])
   const [services, setServices] = useState<string[]>([])
   const [activity, setActivity] = useState('')
@@ -238,7 +242,7 @@ export default function ApplyForm() {
       return backTo('services', '원하시는 서비스를 선택해 주세요.')
     }
     const receiptDigits = receipt.replace(/\D/g, '')
-    if (track !== 'other') {
+    if (track !== 'other' && !consultOnly) {
       if (!payMethod) {
         focusField(`${uid}-pay`)
         return setError('수강료 결제 방법을 골라 주세요.')
@@ -260,7 +264,7 @@ export default function ApplyForm() {
         body: JSON.stringify({
           track, name: name.trim(), phone: digits, classes, current, extras, services,
           activity, meisner, source, referrer: source === '지인소개' ? referrer : '',
-          time, unavailable, feedback, consent, website,
+          time: basicOnly ? basicTime : time, unavailable, feedback, consent, website,
           pay: track !== 'other' ? payMethod : '',
           receipt: track !== 'other' && payMethod === '계좌이체' ? receiptDigits : '',
         }),
@@ -290,13 +294,14 @@ export default function ApplyForm() {
       {detail?.kind === 'news' && (
         <NewsDetail item={detail.item} onBack={detail.fromList ? () => setDetail({ kind: 'newsList' }) : undefined} />
       )}
-      {detail?.kind === 'newsList' && <NewsList onPick={(n) => setDetail({ kind: 'news', item: n, fromList: true })} />}
+      {detail?.kind === 'newsList' && <NewsList memberOnly={track === 'member'} onPick={(n) => setDetail({ kind: 'news', item: n, fromList: true })} />}
       {detail?.kind === 'path' && <PathDetail />}
     </Sheet>
   )
 
   if (done) {
-    const picked = track === 'other' ? services : classes
+    const picked = (track === 'other' ? services : classes).map((v) => CLASS_OPTIONS.find((c) => c.name === v)?.label ?? v)
+    const paid = track !== 'other' && !consultOnly
     return (
       <Shell>
         <div ref={doneRef}>
@@ -311,8 +316,9 @@ export default function ApplyForm() {
           <h1 style={{ ...st.title, marginBottom: 10 }}>신청이 접수됐어요</h1>
           <p style={st.lead}>
             {name.trim()}님, 신청해 주셔서 고마워요.
-            {track !== 'other' && payMethod === '계좌이체' && <><br />수강료는 아래 계좌로 보내 주세요.</>}
-            {track !== 'other' && payMethod === '카드결제' && <><br />카드 결제 링크는 적어 주신 연락처로 보내 드릴게요.</>}
+            {paid && payMethod === '계좌이체' && <><br />수강료는 아래 계좌로 보내 주세요.</>}
+            {paid && payMethod === '카드결제' && <><br />카드 결제 링크는 적어 주신 연락처로 보내 드릴게요.</>}
+            {consultOnly && <><br />상담 일정은 적어 주신 연락처로 안내해 드릴게요.</>}
           </p>
         </div>
         <p style={st.caption}>신청한 내용</p>
@@ -324,7 +330,7 @@ export default function ApplyForm() {
             </div>
           ))}
         </div>
-        {track !== 'other' && payMethod === '계좌이체' && (
+        {paid && payMethod === '계좌이체' && (
           <>
             <p style={st.caption}>수강료 계좌</p>
             <div style={{ ...st.card, padding: '14px 16px' }}>
@@ -336,7 +342,7 @@ export default function ApplyForm() {
             </div>
           </>
         )}
-        {track !== 'other' && payMethod === '카드결제' && (
+        {paid && payMethod === '카드결제' && (
           <>
             <p style={st.caption}>수강료 결제</p>
             <div style={{ ...st.card, padding: '14px 16px' }}>
@@ -361,7 +367,7 @@ export default function ApplyForm() {
   }
 
   const rows = track === 'new' ? NEW_CLASS_ROWS : MEMBER_CLASS_ROWS
-  const flow = FLOW[track]
+  const flow = FLOW[track].filter((k) => !(k === 'pay' && consultOnly) && !(k === 'when' && basicOnly))
   const cur = picked ? Math.min(step, flow.length - 1) : 0
   const key: StepKey = flow[cur]
   const last = picked && cur === flow.length - 1
@@ -1203,7 +1209,7 @@ function NewsButton({ onOpen }: { onOpen: () => void }) {
 }
 
 /** 개편 소식 팝업 — 카드를 누르면 그 소식 자세히 */
-function NewsList({ onPick }: { onPick: (n: ApplyNews) => void }) {
+function NewsList({ onPick, memberOnly }: { onPick: (n: ApplyNews) => void; memberOnly: boolean }) {
   function pick(n: ApplyNews) {
     onPick(n)
     requestAnimationFrame(() => document.querySelector('[role="dialog"]')?.scrollTo({ top: 0 }))
@@ -1211,7 +1217,7 @@ function NewsList({ onPick }: { onPick: (n: ApplyNews) => void }) {
   return (
     <>
       <div className={s.newsGrid}>
-        {APPLY_NEWS.map((n) => (
+        {APPLY_NEWS.filter((n) => memberOnly || !['leader4', 'coach'].includes(n.key)).map((n) => (
           <button key={n.key} type="button" className={s.newsCard} onClick={() => pick(n)}>
             <span className={s.newsBadge} aria-hidden="true">{n.badge}</span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '11px 12px 13px' }}>
