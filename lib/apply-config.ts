@@ -164,8 +164,8 @@ export interface ApplyClassOption {
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
-  { name: '베이직 클래스', group: 'hobby', icon: 'sprout', note: '연기 입문 · 토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
-  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 액팅코치 · 12/28(월) 개강 · 월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
+  { name: '베이직 클래스', group: 'hobby', icon: 'sprout', note: '연기 입문\n토 12:00~15:00 / 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
+  { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 액팅코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
   { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 양성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '신설 · 오직 1기수', tracks: ['new', 'member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 코치 워크숍 · 화 18:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
   { name: '출연영상 클래스', group: 'reel', icon: 'camera', note: '전문 영화팀과 포트폴리오 영상 촬영', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },

@@ -722,6 +722,7 @@
   line-height: 1.45;
   color: var(--gray);
   word-break: keep-all;
+  white-space: pre-line; /* 설명 줄바꿈은 lib/apply-config.ts 의 \\n 자리에서 */
 }
 .cState {
   flex-shrink: 0;
