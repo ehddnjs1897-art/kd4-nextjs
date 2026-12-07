@@ -217,7 +217,7 @@ export default function AboutPage() {
         </h2>
         <p className="section-desc" style={{ fontFamily: 'var(--font-sans)', fontSize: '1rem', color: 'var(--secondary)', lineHeight: 1.85, textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
           기업에는 CRM·ERP·LMS가 있지만, 배우를 위한 운영 시스템은 없었습니다.
-          KD4는 배우의 성장을 운영하는 <span lang="en">Actor Management System</span>을 만듭니다.
+          KD4는 배우의 성장을 운영하는 <span lang="en">Actor Accelerating System</span>을 만듭니다.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {STEPS.map(step => (
