@@ -17,7 +17,7 @@ import PageJsonLd from '@/components/seo/PageJsonLd'
 import { LAST_UPDATED } from '@/lib/last-updated'
 import { buildBreadcrumb, buildWebPage, buildFaqPage } from '@/lib/seo-schemas'
 import { HOME_FAQS } from '@/lib/faq-data'
-import FaqAccordion from '@/components/join/FaqAccordion'
+import FaqDetails from '@/components/seo/FaqDetails'
 import { SITE_URL } from '@/lib/constants'
 const HeroScene = dynamic(() => import("@/components/hero/HeroScene"), {
   ssr: false,
@@ -905,7 +905,7 @@ export default function HomePage() {
             <p className="section-eyebrow"><span lang="en">FAQ</span></p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>자주 묻는 질문</h2>
           </div>
-          <FaqAccordion items={HOME_FAQS} />
+          <FaqDetails items={HOME_FAQS} />
           <p style={{ textAlign: 'center', marginTop: '24px' }}>
             <Link href="/faq" style={{ color: 'var(--navy)', fontWeight: 600 }}>질문 전체 보기 →</Link>
           </p>
