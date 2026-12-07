@@ -9,15 +9,15 @@ import { buildBreadcrumb, buildWebPage } from '@/lib/seo-schemas'
 export const metadata: Metadata = {
   title: '스튜디오 소개 — 마이즈너 연기학원 KD4',
   description:
-    '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 운영합니다. 교육·실행·관리·커리어·커뮤니티 5개 레이어의 Actor Accelerating System. KD4 액팅 스튜디오 소개. 서울 신촌 이대역 도보 3분.',
+    '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 가속합니다. 교육·실행·관리·커리어·커뮤니티 5개 레이어의 Actor Accelerating System. KD4 액팅 스튜디오 소개. 서울 신촌 이대역 도보 3분.',
   robots: { index: true, follow: true },
   alternates: { canonical: `${SITE_URL}/about` },
-  keywords: ['KD4 액팅 스튜디오', '마이즈너 테크닉', '신촌 연기학원', '권동원', '연기 코칭', '연기 스튜디오 소개', '배우 양성', 'Actor Accelerating System', '배우 성장 운영', 'AMS 배우 관리 시스템'],
+  keywords: ['KD4 액팅 스튜디오', '마이즈너 테크닉', '신촌 연기학원', '권동원', '연기 코칭', '연기 스튜디오 소개', '배우 양성', 'Actor Accelerating System', '배우 성장 가속', 'AMS 배우 관리 시스템'],
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/about`,
     title: '스튜디오 소개 | KD4 액팅 스튜디오',
-    description: '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 운영합니다. 세계에서 가장 뛰어난 Actor Accelerating System을 만듭니다.',
+    description: '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 가속합니다. 세계에서 가장 뛰어난 Actor Accelerating System을 만듭니다.',
     locale: 'ko_KR',
     siteName: 'KD4 액팅 스튜디오',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: 'KD4 액팅 스튜디오', type: 'image/jpeg' }],
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: '스튜디오 소개 | KD4 액팅 스튜디오',
-    description: '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 운영합니다.',
+    description: '마이즈너 테크닉과 연기하지 않는 연기를 중심으로, 배우의 성장을 가속합니다.',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: 'KD4 액팅 스튜디오', type: 'image/jpeg' }],
   },
 }
@@ -67,7 +67,7 @@ const STEPS = [
   },
 ]
 
-// Actor Accelerating System — 배우의 성장을 운영하는 5개 레이어
+// Actor Accelerating System — 배우의 성장을 가속하는 5개 레이어
 const LAYERS = [
   { num: '01', name: '교육', desc: '오프라인 수업 · 개인레슨 · 마스터클래스' },
   { num: '02', name: '실행', desc: '촬영 · 출연영상 · 독백 · 레피티션 · 장면' },
@@ -208,16 +208,16 @@ export default function AboutPage() {
       <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '0 24px' }} />
 
       {/* ── ACTOR ACCELERATING SYSTEM ── */}
-      <section aria-label="배우의 성장을 운영하는 방식" style={{ maxWidth: '900px', margin: '0 auto', padding: 'clamp(48px, 8vw, 96px) 24px' }}>
+      <section aria-label="배우의 성장을 가속하는 방식" style={{ maxWidth: '900px', margin: '0 auto', padding: 'clamp(48px, 8vw, 96px) 24px' }}>
         <p style={{ fontFamily: 'var(--font-display), Oswald, sans-serif', fontSize: '0.75rem', letterSpacing: '0.25em', color: 'var(--gold)', textTransform: 'uppercase', marginBottom: '16px', textAlign: 'center' }}>
           <span lang="en">ACTOR ACCELERATING SYSTEM</span>
         </p>
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.5rem, 4vw, 2rem)', fontWeight: 700, textAlign: 'center', marginBottom: '20px' }}>
-          배우의 성장을 운영합니다
+          배우의 성장을 가속합니다
         </h2>
         <p className="section-desc" style={{ fontFamily: 'var(--font-sans)', fontSize: '1rem', color: 'var(--secondary)', lineHeight: 1.85, textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
           기업에는 CRM·ERP·LMS가 있지만, 배우를 위한 운영 시스템은 없었습니다.
-          KD4는 배우의 성장을 운영하는 <span lang="en">Actor Management System</span>을 만듭니다.
+          KD4는 배우의 성장을 가속하는 <span lang="en">Actor Management System</span>을 만듭니다.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {STEPS.map(step => (
@@ -249,7 +249,7 @@ export default function AboutPage() {
 
         {/* 5개 레이어 — Actor Accelerating System 아키텍처 */}
         <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '1rem', fontWeight: 700, color: 'var(--white)', textAlign: 'center', margin: 'clamp(48px, 7vw, 72px) 0 24px', letterSpacing: '0.02em' }}>
-          KD4는 5개 레이어로 배우의 성장을 운영합니다
+          KD4는 5개 레이어로 배우의 성장을 가속합니다
         </h3>
         <ul role="list" style={{ display: 'flex', flexDirection: 'column', gap: '10px', listStyle: 'none', margin: 0, padding: 0 }}>
           {LAYERS.map(layer => (
