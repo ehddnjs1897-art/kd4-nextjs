@@ -15,7 +15,9 @@ import { CASTING_PHOTOS, castingWork } from "@/lib/casting-photos"
 import { buildInstantClasses } from "@/lib/join-instant"
 import PageJsonLd from '@/components/seo/PageJsonLd'
 import { LAST_UPDATED } from '@/lib/last-updated'
-import { buildBreadcrumb, buildWebPage } from '@/lib/seo-schemas'
+import { buildBreadcrumb, buildWebPage, buildFaqPage } from '@/lib/seo-schemas'
+import { HOME_FAQS } from '@/lib/faq-data'
+import FaqAccordion from '@/components/join/FaqAccordion'
 import { SITE_URL } from '@/lib/constants'
 const HeroScene = dynamic(() => import("@/components/hero/HeroScene"), {
   ssr: false,
@@ -232,6 +234,8 @@ export default function HomePage() {
       <PageJsonLd schemas={[
         buildBreadcrumb([{ name: '홈', url: SITE_URL }]),
         buildWebPage({ idPath: '#webpage', url: SITE_URL, name: '신촌 연기학원 KD4 액팅 스튜디오 — 마이즈너·출연영상', description: '서울 신촌 마이즈너 테크닉 기반 연기학원. 연기 훈련부터 출연영상 포트폴리오 제작, 캐스팅 연계까지. 배우를 성장시키는 KD4 액팅 스튜디오.', about: { '@id': `${SITE_URL}#org` }, dateModified: LAST_UPDATED.home, speakableCssSelectors: ['h1', 'h2'] }),
+        // 화면의 «자주 묻는 질문» 5문항과 같은 데이터 (lib/faq-data.ts 정본, 2026-12-07)
+        buildFaqPage(HOME_FAQS, SITE_URL),
       ]} />
       {/* ── 1. HERO (Dennis Snellenberg style) ───────────────────────────────── */}
       <section
@@ -893,6 +897,20 @@ export default function HomePage() {
         </div>
       </section>
       */}
+
+      {/* ── 8.5 FAQ — 화면 5문항 = FAQPage 스키마 (2026-12-07) ─────────────── */}
+      <section aria-label="자주 묻는 질문" style={{ padding: 'clamp(64px, 10vw, 96px) 24px', background: 'var(--bg2)' }}>
+        <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+            <p className="section-eyebrow"><span lang="en">FAQ</span></p>
+            <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>자주 묻는 질문</h2>
+          </div>
+          <FaqAccordion items={HOME_FAQS} />
+          <p style={{ textAlign: 'center', marginTop: '24px' }}>
+            <Link href="/faq" style={{ color: 'var(--navy)', fontWeight: 600 }}>질문 전체 보기 →</Link>
+          </p>
+        </div>
+      </section>
 
       {/* ── 9. CTA ──────────────────────────────────────────────────────────── */}
       <section
