@@ -24,13 +24,13 @@ const KAKAO_URL = 'https://pf.kakao.com/_ximxdqn'
 /** 데이터 원본은 lib/classes.ts 하나 — 가격·정원을 이 파일에 다시 적지 않는다 */
 const ONE_MONTH = CLASSES.find((c) => c.nameKo === '출연영상 1달 완성 클래스')!
 
-/** 신청 자격 — 2026-10-06 대표: «마이즈너 테크닉 정규 및 출연영상 클래스 수료한 배우들만 신청가능, *훈련된 배우들의 포트폴리오 만들기 프로젝트» */
-const TAGLINE = '훈련된 배우들의 포트폴리오 만들기 프로젝트'
+/** 신청 자격 — 2026-12-07 대표 «전부 오픈해서 할거야»(누구나 신청). 이전 2026-10-06 대표: «마이즈너 테크닉 정규 및 출연영상 클래스 수료한 배우들만 신청가능, *훈련된 배우들의 포트폴리오 만들기 프로젝트» */
+const TAGLINE = '배우의 포트폴리오 만들기 프로젝트'
 
 export const metadata: Metadata = {
   title: '출연영상 1달 완성 클래스 — 수업 없이 포트폴리오 촬영만, 1개월',
   description:
-    `훈련된 배우들의 포트폴리오 만들기 프로젝트. 마이즈너 테크닉 정규·출연영상 클래스 수료자를 위한 1개월 촬영 전용 워크숍. 별도 수업 없이 레퍼런스 취합 → 맞춤형 시나리오 → 테스트 촬영 → 본 촬영. 컷 편집 / 롱테이크 택 1. 클래스 비용 ${wonOf('출연영상 1달 완성 클래스')}. 서울 신촌 KD4 액팅 스튜디오.`,
+    `배우의 포트폴리오 만들기 프로젝트. 수업 없이 한 달 동안 출연영상만 만드는 1개월 촬영 전용 클래스. 누구나 신청 가능. 별도 수업 없이 레퍼런스 취합 → 맞춤형 시나리오 → 테스트 촬영 → 본 촬영. 컷 편집 / 롱테이크 택 1. 클래스 비용 ${wonOf('출연영상 1달 완성 클래스')}. 서울 신촌 KD4 액팅 스튜디오.`,
   keywords: [
     '출연영상 1달',
     '출연영상 1달 완성',
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: PAGE_URL,
     title: '출연영상 1달 완성 클래스 — 훈련된 배우들의 포트폴리오 만들기 | KD4',
-    description: '마이즈너 테크닉 정규·출연영상 클래스 수료자를 위한 1개월 촬영 전용 워크숍. 레퍼런스 → 맞춤 시나리오 → 테스트 촬영 → 본 촬영.',
+    description: '수업 없이 한 달 동안 출연영상만 만드는 1개월 촬영 전용 클래스. 누구나 신청 가능. 레퍼런스 → 맞춤 시나리오 → 테스트 촬영 → 본 촬영.',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: '출연영상 1달 완성 클래스 — 훈련된 배우들의 포트폴리오 만들기 | KD4', type: 'image/jpeg' }],
     locale: 'ko_KR',
     siteName: 'KD4 액팅 스튜디오',
@@ -54,14 +54,14 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: '출연영상 1달 완성 클래스 — KD4',
-    description: '마이즈너 테크닉 정규·출연영상 클래스 수료자를 위한 1개월 촬영 전용 워크숍. 레퍼런스 → 맞춤 시나리오 → 테스트 촬영 → 본 촬영.',
+    description: '수업 없이 한 달 동안 출연영상만 만드는 1개월 촬영 전용 클래스. 누구나 신청 가능. 레퍼런스 → 맞춤 시나리오 → 테스트 촬영 → 본 촬영.',
     images: [{ url: `${SITE_URL}/og-heart.jpg`, width: 1200, height: 630, alt: '출연영상 1달 완성 클래스 — KD4', type: 'image/jpeg' }],
   },
 }
 
 /** 노션 원본 「출연영상 1달」·단톡방 안내 공지 기준 */
 const WHAT_IS: ListRow[] = [
-  { n: '수업', h: '수업 없이 촬영만', d: '마이즈너 테크닉 정규·출연영상 클래스 수료 배우 대상' },
+  { n: '수업', h: '수업 없이 촬영만', d: '수료 여부와 상관없이 누구나 신청 가능' },
   { n: '형식', h: '컷 편집 / 롱테이크 택 1', d: '둘 중 하나를 골라 촬영' },
   { n: '파트너', h: '레퍼런스로 파트너 결정', d: '시너지가 맞는 파트너와 한 편 완성' },
 ]
@@ -84,7 +84,7 @@ const INCLUDES: ListRow[] = [
 
 /** 유의사항 — 노션 원본·단톡방 공지 기준, 신청 자격은 2026-10-06 대표 지시 */
 const NOTICE_ROWS: ListRow[] = [
-  { n: '자격', h: '마이즈너 테크닉 정규·출연영상 클래스 수료 배우만 신청 가능', d: `*${TAGLINE}` },
+  { n: '자격', h: '누구나 신청 가능', d: `*${TAGLINE}` },
   { n: '진행', h: '1개월 집중 과정 · 중간 드랍이 어렵습니다', d: '파트너와 호흡을 맞추는 촬영 특성상' },
   { n: '레퍼런스', h: '구글독스로 취합해 전달', d: '공유 권한이 「링크가 있는 모든 사용자 · 편집자」가 아니면 검토가 어렵습니다' },
 ]
@@ -92,7 +92,7 @@ const NOTICE_ROWS: ListRow[] = [
 const ONE_MONTH_FAQ: FaqItem[] = [
   {
     q: '누가 신청할 수 있나요?',
-    a: `${TAGLINE}라서, 마이즈너 테크닉 정규 클래스 및 출연영상 클래스를 수료한 배우만 신청할 수 있습니다. 신청은 카카오채널로 받습니다. 처음이라면 마이즈너 테크닉 정규 클래스나 출연영상 클래스부터 시작해 주세요.`,
+    a: `누구나 신청할 수 있습니다. 수업 수료 여부와 상관없이 ${TAGLINE}에 참여할 수 있고, 신청은 카카오채널로 받습니다. 훈련부터 함께 하고 싶다면 마이즈너 테크닉 정규 클래스나 출연영상 클래스를 권합니다.`,
   },
   {
     q: '수업이 없다는 건 무슨 뜻인가요?',
@@ -147,7 +147,7 @@ export default function OneMonthReelPage() {
             idPath: '/one-month-reel-class#webpage',
             url: PAGE_URL,
             name: '출연영상 1달 완성 클래스 — 훈련된 배우들의 포트폴리오 만들기 | KD4 액팅 스튜디오',
-            description: '마이즈너 테크닉 정규·출연영상 클래스 수료자를 위한 1개월 촬영 전용 워크숍. 레퍼런스 취합 → 맞춤형 시나리오 → 테스트 촬영 → 본 촬영.',
+            description: '수업 없이 한 달 동안 출연영상만 만드는 1개월 촬영 전용 클래스. 누구나 신청 가능. 레퍼런스 취합 → 맞춤형 시나리오 → 테스트 촬영 → 본 촬영.',
             mainEntity: { '@id': `${PAGE_URL}#course-1-month-film-class` },
             dateModified: LAST_UPDATED.oneMonthReel,
             speakableCssSelectors: ['h1', '.section-desc', '.faq-answer'],
@@ -186,7 +186,7 @@ export default function OneMonthReelPage() {
             {TAGLINE}
           </p>
           <p style={{ fontSize: 'clamp(0.82rem, 2.1vw, 0.92rem)', color: 'rgba(255,255,255,0.7)', marginBottom: '32px', letterSpacing: '0.02em', wordBreak: 'keep-all' }}>
-            마이즈너 테크닉 정규·출연영상 클래스 수료자 전용 · 클래스 비용 ₩{ONE_MONTH.price}
+            누구나 신청 가능 · 클래스 비용 ₩{ONE_MONTH.price}
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <JoinCTALink href={KAKAO_URL} kind="external" channel="kakao" location="one-month-reel-hero" label="카카오채널로 신청" className="btn-primary" style={{ background: '#fff', color: 'var(--navy)' }}>
@@ -273,7 +273,7 @@ export default function OneMonthReelPage() {
             <p className="section-eyebrow" lang="en">04 — DETAILS</p>
             <h2 className="section-title-serif" style={{ marginBottom: '12px' }}>클래스 정보</h2>
           </div>
-          <ClassSpecCard cls={ONE_MONTH} options={{ course: '1개월', extra: [{ label: '촬영 형식', value: '컷 편집 / 롱테이크 택 1' }, { label: '신청 자격', value: '마이즈너 정규·출연영상 수료자' }] }}>
+          <ClassSpecCard cls={ONE_MONTH} options={{ course: '1개월', extra: [{ label: '촬영 형식', value: '컷 편집 / 롱테이크 택 1' }, { label: '신청 자격', value: '누구나 신청 가능' }] }}>
             <div style={{ marginBottom: '20px' }}>
               <ClassListCard rows={ONE_MONTH.bullets.map((b) => ({ h: b }))} bg="var(--bg2)" />
             </div>
@@ -314,7 +314,7 @@ export default function OneMonthReelPage() {
               신청은 카카오채널로
             </h2>
             <p className="section-desc" style={{ marginBottom: '24px' }}>
-              수료 배우 전용 · 상담 폼 대신 카카오채널로 신청
+              누구나 신청 가능 · 카카오채널로 신청
             </p>
             <JoinCTALink href={KAKAO_URL} kind="external" channel="kakao" location="one-month-reel-apply" label="카카오채널로 신청하기" style={KAKAO_BUTTON}>
               <Image src="/icons/kakao.png" alt="" aria-hidden="true" width={18} height={18} style={{ objectFit: 'contain' }} />
@@ -327,7 +327,7 @@ export default function OneMonthReelPage() {
               KD4 액팅 스튜디오 대표 권동원 드림
             </p>
             <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid var(--border)' }}>
-              <p style={{ fontSize: '0.86rem', color: 'var(--gray)', marginBottom: '0' }}>아직 수료 전이라면</p>
+              <p style={{ fontSize: '0.86rem', color: 'var(--gray)', marginBottom: '0' }}>훈련부터 함께 하고 싶다면</p>
               <div style={{ display: 'flex', gap: '0 20px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link href="/meisner-technique-class#form" style={{ color: 'var(--navy)', fontWeight: 700, fontSize: '0.92rem', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
                   마이즈너 테크닉 정규 클래스 상담 <span aria-hidden="true">→</span>
