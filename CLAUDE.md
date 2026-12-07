@@ -224,6 +224,15 @@ lib/storage.ts에 R2 구현 추가 (TODO 표시됨)
 - 이미지 업로드: 클라이언트에서 5MB 사전 체크
 - 배우 편집: server에서 actor_id 본인 여부 반드시 검증
 
+### 🧭 작업 순서 4단계 — 매번 지킴 (2026-12-07 대표 지시, ECC 방식 차용)
+코드를 고칠 때는 아래 순서를 건너뛰지 않는다. 각 단계 결과를 대표 보고에 한 줄씩 남긴다.
+1. **계획** — 무엇을 왜 고치는지, 손댈 파일 목록, 화면·문구가 바뀌는지(바뀌면 대표 확인 대상) 먼저 적는다.
+2. **테스트** — `npx tsc --noEmit` 0개(함정 ⓔ) + 바뀐 화면은 로컬/미리보기에서 직접 열어 확인. 테스트가 있는 영역은 테스트 먼저.
+3. **새 눈으로 검토** — 직접 짠 코드를 스스로 통과시키지 않는다. 서브에이전트(또는 `/code-review`)에 **결론 없이 diff만** 넘겨 다시 읽게 한다.
+4. **확인** — 커밋 전 `.claude/skills/verification-loop`(빌드·타입·린트·테스트·비밀키 grep·diff 6단계) 보고서 PASS, push 뒤엔 Vercel `list_deployments` READY(함정 ⓕ).
+- 설정·비밀키 점검: `.claude/skills/security-scan`(AgentShield). **읽기 전용 기본 점검만** — `--fix`·`--opus`·`--deep`·`--injection`·`--sandbox`·`--supply-chain-online` 금지(설정을 바꾸거나 외부로 보냄). 정기 점검은 `KD4-HUB/02-automations/kd4-security-scan.sh`.
+- 원본: npm `ecc-universal@2.2.3`(github.com/affaan-m/ECC, MIT)에서 위 2개 안내서만 복사. ECC 설치기는 안 씀(2개만 골라도 자동업데이트 스크립트 등 114개를 같이 깖, 12/7 확인).
+
 ### 🚨 반복 사고 함정 (MISTAKES.md 발췌)
 
 > 출처: `KD4-HUB/04-ops/mistakes/MISTAKES.md` (전체 실수 기록은 원본 참조)
