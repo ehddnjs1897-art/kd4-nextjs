@@ -26,8 +26,8 @@ const cls = (nameKo: string) => {
   if (!c) throw new Error(`llms.txt: lib/classes.ts에 «${nameKo}» 없음`)
   return c
 }
-// 영문 문장에 한글 단위('80건')가 섞이지 않게 숫자 부분만 쓴다
-const stat = (label: string) => (KD4_STATS.find((s) => s.label === label)?.value ?? '').replace(/건$/, '')
+// 영문 문장에 한글 단위('100건+')가 섞이지 않게 숫자 부분만 쓴다
+const stat = (label: string) => (KD4_STATS.find((s) => s.label === label)?.value ?? '').replace('건', '')
 /** '월 4회' + '3시간' → '4 sessions/month, 3 hours each' (숫자를 못 읽으면 빈 문자열) */
 const scheduleEn = (c: { schedule: string; duration: string }) => {
   const n = c.schedule.match(/(\d+)\s*회/)?.[1]
@@ -114,7 +114,7 @@ Profile: ${SITE_URL}/acting-coaches
 3. Casting connections — introductions to casting directors and assistant directors
 4. Public actor database at ${SITE_URL}/actors (${ACTOR_DB_COUNT} actors as of ${COUNTS_AS_OF})
 5. Small cohorts — regular classes of 6-8 (Actor's Leader Class: 10)
-6. Studio figures stated on the website: ${stat('누적 코칭 배우')} actors coached, ${stat('출연영상 제작')} reels produced, ${stat('현직 배우 수료')} graduates, ${stat('최근 캐스팅')} recent castings
+6. Studio figures stated on the website: ${stat('누적 코칭 배우')} actors coached, ${stat('출연영상 제작')} reels produced, ${stat('현직 배우 수료')} graduates, ${stat('누적 캐스팅 연계')} cumulative casting connections
 
 ## Monologue Script Archive (독백 대본 아카이브)
 
@@ -150,7 +150,7 @@ Q: Is there a trial class or refund policy?
 A: A free consultation covers curriculum, pricing, and scheduling before signing up. Mid-course changes and refunds follow each class's enrollment agreement, explained during the consultation.
 
 Q: Does KD4 help members connect with real productions?
-A: KD4 works with casting director Lee Sangwon to provide regular audition opportunities. The website lists ${stat('최근 캐스팅')} recent castings.
+A: KD4 works with casting director Lee Sangwon to provide regular audition opportunities. The website lists ${stat('누적 캐스팅 연계')} cumulative casting connections.
 
 ## Member Reviews (verbatim excerpts from public reviews at ${SITE_URL}/reviews)
 
