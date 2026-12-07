@@ -213,7 +213,7 @@ export default function AboutPage() {
           <span lang="en">ACTOR ACCELERATING SYSTEM</span>
         </p>
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.5rem, 4vw, 2rem)', fontWeight: 700, textAlign: 'center', marginBottom: '20px' }}>
-          배우의 성장을 운영합니다
+          배우의 성장을 가속합니다
         </h2>
         <p className="section-desc" style={{ fontFamily: 'var(--font-sans)', fontSize: '1rem', color: 'var(--secondary)', lineHeight: 1.85, textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
           기업에는 CRM·ERP·LMS가 있지만, 배우를 위한 운영 시스템은 없었습니다.
