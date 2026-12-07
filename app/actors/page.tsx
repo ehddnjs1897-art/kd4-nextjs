@@ -365,7 +365,7 @@ export default async function ActorsPage({ searchParams }: PageProps) {
   // KD4 AMS(배우 관리 시스템)의 커리어 레이어 — 프로필·오디션·캐스팅
   const dynamicSubtitle = h1Segments.length > 0
     ? `KD4 AMS 커리어 레이어 — ${h1Segments.join(' ')} 훈련된 배우를 캐스팅해보세요.`
-    : 'KD4가 성장을 가속하는 배우들의 커리어 레이어. 훈련된 배우를 캐스팅해보세요.'
+    : 'KD4가 성장을 운영하는 배우들의 커리어 레이어. 훈련된 배우를 캐스팅해보세요.'
 
   function filterHref(key: string, value: string) {
     const next = new URLSearchParams()
