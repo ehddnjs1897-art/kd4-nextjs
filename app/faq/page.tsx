@@ -277,6 +277,7 @@ export default function FaqPage() {
                       color: 'var(--secondary)',
                       lineHeight: 1.8,
                       margin: 0,
+                      whiteSpace: 'pre-line', // 답변 안의 줄바꿈을 그대로 보여 준다 (2026-12-10)
                     }}
                   >
                     {item.a}
