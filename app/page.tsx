@@ -233,7 +233,7 @@ export default function HomePage() {
       />
       <PageJsonLd schemas={[
         buildBreadcrumb([{ name: '홈', url: SITE_URL }]),
-        buildWebPage({ idPath: '#webpage', url: SITE_URL, name: '신촌 연기학원 KD4 액팅 스튜디오 — 마이즈너·출연영상', description: '서울 신촌 마이즈너 테크닉 기반 연기학원. 연기 훈련부터 출연영상 포트폴리오 제작, 캐스팅 연계까지. 배우를 성장시키는 KD4 액팅 스튜디오.', about: { '@id': `${SITE_URL}#org` }, dateModified: LAST_UPDATED.home, speakableCssSelectors: ['h1', 'h2'] }),
+        buildWebPage({ idPath: '#webpage', url: SITE_URL, name: '신촌 연기학원 KD4 액팅 스튜디오 — 마이즈너·출연영상', description: '서울 신촌의 성인 연기학원. 마이즈너 테크닉 기반 매체연기(카메라 연기) 훈련부터 출연영상 포트폴리오 제작, 캐스팅 연계까지. 배우를 성장시키는 KD4 액팅 스튜디오.', about: { '@id': `${SITE_URL}#org` }, dateModified: LAST_UPDATED.home, speakableCssSelectors: ['h1', 'h2'] }),
         // 화면의 «자주 묻는 질문» 5문항과 같은 데이터 (lib/faq-data.ts 정본, 2026-12-07)
         buildFaqPage(HOME_FAQS, SITE_URL),
       ]} />

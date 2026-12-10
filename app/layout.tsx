@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: '%s | KD4 액팅 스튜디오',
   },
   description:
-    '서울 신촌 마이즈너 테크닉 기반 연기학원. 연기 훈련부터 출연영상 포트폴리오 제작, 캐스팅 연계까지. 배우의 성장을 운영하는 KD4 액팅 스튜디오 — Actor Accelerating System.',
+    '서울 신촌의 성인 연기학원. 마이즈너 테크닉 기반 매체연기(카메라 연기) 훈련부터 출연영상 포트폴리오 제작, 캐스팅 연계까지. 배우의 성장을 운영하는 KD4 액팅 스튜디오 — Actor Accelerating System.',
   keywords: [
     '연기학원', '마이즈너 테크닉', '신촌 연기학원', '배우 포트폴리오',
     '출연영상 제작', '캐스팅 연계', '연기 입문', '배우 훈련',
