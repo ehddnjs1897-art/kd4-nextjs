@@ -251,14 +251,14 @@ export interface ApplyClassOption {
 
 export const CLASS_OPTIONS: ApplyClassOption[] = [
   // 2026-12-06 대표: 묶음 = 취미 클래스 / 마이즈너 테크닉(정규 6기 3개월 · 액팅코치 양성 과정 3개월 · 리더 시즌4 5개월 1월 시작) — 기간을 꼬리표로
-  // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮(토 12~15)·저녁(토 15~18) / 마이즈너 6기·7기 / 출연영상 27기. 7기·27기 날짜는 대표 확정 뒤 채운다.
+  // 2026-12-06 대표: 처음 신청하는 사람이 세부적으로 고르게 — 베이직 낮(토 12~15)·저녁(토 15~18) / 마이즈너 6기·7기 / 출연영상 27기. 2026-12-07 대표: 7기 = 대표 직강·4개월·1월 중순·수 또는 목 저녁 / 27기 = 1월 초중순·금요일 낮. 정확한 날짜는 확정 뒤 채운다.
   { name: '베이직 클래스 (낮)', label: '베이직 클래스 · 낮반', group: 'hobby', icon: 'sprout', note: '박우진 액팅 코치\n토 12:00~15:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '베이직 클래스 (저녁)', label: '베이직 클래스 · 저녁반', group: 'hobby', icon: 'sprout', note: '홍수민 액팅 코치\n토 15:00~18:00', tracks: ['new', 'member'], tile: '입문', detailClass: '베이직 클래스' },
   { name: '마이즈너 테크닉 정규 6기 · 특별 클래스', label: '마이즈너 정규 6기 · 특별 클래스', tag: '3개월', group: 'meisner', icon: 'pair', note: '이인영 헤드코치 · 12/28(월) 개강\n월 18:00~21:00', tracks: ['new', 'member'], tile: '6기', detailNews: 'meisner6' },
-  { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '예정', group: 'meisner', icon: 'pair', note: '6기 다음 기수\n개강일 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
+  { name: '마이즈너 테크닉 정규 7기', label: '마이즈너 정규 7기', tag: '4개월', group: 'meisner', icon: 'pair', note: '권동원 대표 직강 · 1월 중순 개강\n수요일 또는 목요일 저녁 · 확정되면 먼저 안내', tracks: ['new', 'member'], tile: '7기' },
   { name: '마이즈너 테크닉 액팅 코치 과정', label: '마이즈너 테크닉 액팅코치 육성 과정', tag: '3개월', group: 'meisner', icon: 'cap', note: '이인영 헤드코치 · 수요일 낮 수업\n일정은 12월 중 확정 일자 안내 · 신설 · 오직 1기수', tracks: ['member'], tile: '신설', detailNews: 'coach' },
   { name: '액터스 리더 클래스 시즌4', label: '리더 클래스 시즌4', tag: '5개월 · 1월 시작', group: 'meisner', icon: 'flag', note: '이인영 헤드코치 8주 평가 테스트\n화 18:00~21:00', tracks: ['member'], tile: '시즌4', detailNews: 'leader4' },
-  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '강화', group: 'reel', icon: 'camera', note: '권동원 대표 직강\n박우건 · 이상현 감독 협업으로 강화', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
+  { name: '출연영상 클래스', label: '출연영상 클래스 27기', tag: '강화', group: 'reel', icon: 'camera', note: '권동원 대표 직강 · 1월 초중순 개강 · 금요일 낮\n박우건 · 이상현 감독 협업으로 강화', tracks: ['new', 'member'], tile: '영상', detailClass: '출연영상 클래스' },
   // 2026-12-02 대표 «출연영상 심화는 일단 다 없애놔» — 잠깐 숨김. 다시 열 때 주석만 풀면 된다.
   // { name: '출연영상 심화 클래스', group: 'reel', icon: 'camera', note: '출연영상 1회 이상 수료자', tracks: ['new', 'member'], tile: '심화', detailClass: '출연영상 심화 클래스' },
   { name: '출연영상 1달 완성 클래스', tag: '상시 신청', group: 'reel', icon: 'calendar', note: '수업 없이 영상만 · 한 달 완성\n파트너와 2인 신청하면 각 3만 원 할인', tracks: ['new', 'member'], tile: '1달', detailNews: 'reel1m' },
