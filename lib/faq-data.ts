@@ -11,6 +11,10 @@ const classOf = (nameKo: string) => {
 const FAQ_BASIC = classOf('베이직 클래스')
 const FAQ_MEISNER = classOf('마이즈너 테크닉 정규 클래스')
 const FAQ_REEL = classOf('출연영상 클래스')
+const FAQ_AUDITION = classOf('오디션 테크닉 클래스')
+/** 클래스 소개 문구(quote·bullets)를 lib/classes.ts에서 그대로 읽는다 — 손으로 옮겨 적지 않는다 (2026-12-10 대표 «클래스 소개에 있는 텍스트 그대로») */
+const introOf = (c: { nameKo: string; quote: string; bullets: string[] }) =>
+  `${c.nameKo} — ${c.quote.replace(/\.$/, '')}. ${c.bullets.join(', ')}.`
 
 export const FAQS: { q: string; a: string; href?: string; linkLabel?: string }[] = [
   {
@@ -30,6 +34,12 @@ export const FAQS: { q: string; a: string; href?: string; linkLabel?: string }[]
   {
     q: '수업료는 얼마인가요?',
     a: `클래스별로 다릅니다. 베이직 클래스 월 ${wonOf('베이직 클래스')}, 마이즈너 테크닉 정규 클래스 월 ${wonOf('마이즈너 테크닉 정규 클래스')}(4개월 코스), 출연영상 클래스 월 ${wonOf('출연영상 클래스')}(3개월 코스)입니다. 일시납 패키지 선택 시 10만원 추가 할인이 있으며, 재수강·앰배서더 등 다양한 할인 혜택도 운영합니다. 상담 시 자세히 안내드립니다.`,
+  },
+  {
+    // 2026-12-10 AI 검색 «매체연기 수업» 질문 대응 — 답은 클래스 소개 문구 그대로
+    q: '매체연기(카메라 연기) 수업이 있나요?',
+    href: '/classes', linkLabel: '전체 클래스 보기',
+    a: `네. KD4는 마이즈너 테크닉 기반으로 매체연기(카메라 연기)를 훈련합니다. ${introOf(FAQ_MEISNER)} ${introOf(FAQ_REEL)} ${introOf(FAQ_AUDITION)}`,
   },
   {
     q: '체험할 수 있는 방법이 있나요?',
