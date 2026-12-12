@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
 import { MessageCircle, CheckCircle, Check } from 'lucide-react'
 import { CLASSES, DIRECTOR } from '@/lib/classes'
+import { trackFirstCardSave } from '@/lib/monologue-consult'
 import { analytics } from '@/lib/analytics'
 import { SOURCE_VALUES, MEISNER_OPTIONS } from '@/lib/form-options'
 import { normalizeUtmSource } from '@/lib/utm'
@@ -335,6 +336,7 @@ export default function JoinForm({ initialClass, kakaoAlt = false }: { initialCl
     // 저장 성공 확인 후 Lead 발화 (2026-06-09 fix: 성공 후 이동)
     // 2026-11-14: 인스타 고정 라벨 → 실제 유입 출처. 인스타 유입은 기존 값 그대로(메타 보고 연속성)
     const leadSrc = normalizeUtmSource(utmRef.current.utm_source)
+    trackFirstCardSave(dbSaved)
     analytics.lead({
       source: !leadSrc ? 'join_form_direct' : leadSrc === 'instagram' ? 'join_form_instagram_ad' : `join_form_${leadSrc}`,
       className: selectedClass || undefined,

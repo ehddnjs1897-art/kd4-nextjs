@@ -3,12 +3,13 @@
 import { useState, useEffect, useMemo, useDeferredValue, useRef, Fragment } from 'react'
 import Link from 'next/link'
 import type { MonologueListItem } from '@/lib/monologues'
+import FirstConsultCard from '@/components/monologues/FirstConsultCard'
 import VisitorCTA from '@/components/monologues/VisitorCTA'
 import PosterAd, { POSTER_ROTATION } from '@/components/monologues/PosterAd'
 
 const PAGE_SIZE = 48
 // 포스터 광고 칸 (2026-10-06 대표 지시 «상담 CTA를 늘리고 포스터처럼 띄워라») — 6번째 카드 뒤부터 12장마다 한 칸,
-// 상담·마이즈너·출연영상·베이직·캐스팅 순으로 돌린다. 결과가 8편 미만인 검색에는 끼우지 않는다.
+// 첫 칸은 오디션 상담, 이후 마이즈너·출연영상·베이직·캐스팅 순으로 돌린다. 결과가 8편 미만인 검색에는 끼우지 않는다.
 const POSTER_FIRST = 6
 const POSTER_EVERY = 12
 // 카드 이미지(1400×1400 PNG ~230KB) → Vercel 이미지 최적화기 경유(640px WebP, ~20KB).
@@ -259,7 +260,7 @@ export default function MonologuesSearchGrid({
               </div>
             </Link>
             {filtered.length >= 8 && i >= POSTER_FIRST - 1 && (i - (POSTER_FIRST - 1)) % POSTER_EVERY === 0 && (
-              <PosterAd
+              i === POSTER_FIRST - 1 ? <FirstConsultCard /> : <PosterAd
                 posterKey={POSTER_ROTATION[((i - (POSTER_FIRST - 1)) / POSTER_EVERY) % POSTER_ROTATION.length]}
                 layout="cell"
                 placement="list"
