@@ -6,6 +6,7 @@ import { PRICE_CHANGE_AT } from '@/lib/classes'
 import type { InstantClass } from '@/lib/join-instant'
 import { openConsult } from '@/lib/consult-instant'
 import JoinCTALink from './JoinCTALink'
+import ClassCheck from './ClassCheck'
 import JoinClassIcon from './JoinClassIcon'
 import s from './ClassPicker.module.css'
 
@@ -64,6 +65,8 @@ export default function ClassPicker({
         <p className={s.lead}>
           클래스를 누르면 <span className={s.nowrap}>수강료와 상담 신청이 바로 열려요.</span>
         </p>
+
+        {isTop && <ClassCheck classes={classes} />}
 
         <ul className={s.grid} role="list">
           {classes.map((c) => (
